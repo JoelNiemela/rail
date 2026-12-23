@@ -1,6 +1,6 @@
 # Inkrail
 
-A railway-building board game on a hex board, for 2 to 4 players on one screen. Any seat can be a bot. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
+A railway-building board game on a hex board, for 2 to 6 players on one screen. Any seat can be a bot. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
 
 ## Start
 
@@ -24,6 +24,8 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 ## Play
 
 The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has the western USA, South Sweden, France, Germany, Stockholm, Switzerland, Great Britain, a random map, and any maps you saved in the Map editor. Random maps are the size of the western USA map. South Sweden names its 45 stations by playing cards instead of dice numbers.
+
+Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, or the Laurin rulebook of 1993. Up to six can play. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
 When the game is over, **One More Turn** lets you keep playing just for fun.
 

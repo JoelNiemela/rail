@@ -4,14 +4,21 @@
 const RULES = {
   startCoins: 20, linkBonus: 6, plain: 1, mountain: 3, ridge: 2, river: 2,
   joinFee: 1, sideFee: 2, cityFee: 3, leave: 3,
-  races: 18, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10
+  races: 18, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10,
+  ferryCost: 6, ferryFee: 5, seaTurn: 1, specialEvery: 3.5, minorBonus: 3,
+  ownDie: 0, lastCity: 0, buildIncome: 0, winAt: 0
 };
+// The two rulebooks on offer. Laurin's (1993) is the base; Schmidt's (1984) is the one Alga's Rail was made from.
+const RULESETS = { laurin: {}, schmidt: { leave: 0, lastCity: 2, minRun: 6, buildEvery: 1, buildIncome: 1, ownDie: 1, ferryFee: 3, seaTurn: 0, specialEvery: 4 } };
+const RULESET_NAMES = { laurin: 'Laurin (1993)', schmidt: 'Schmidt and Alga (1984)' };
 const RULE_TEXT = {
   startCoins: 'Starting money', linkBonus: 'First to a city', plain: 'Track: plain', mountain: 'Track: into or out of mountains', ridge: 'Extra: mountain to mountain', river: 'Extra: river',
   joinFee: 'Fee: joining a rival', sideFee: 'Fee: alongside, per half hex', cityFee: 'Fee: alongside, city to city', leave: 'Cities left when building ends',
-  races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then'
+  races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then',
+  ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
+  ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)'
 };
-const NAMES = ['Red', 'Blue', 'Green', 'Violet'];
+const NAMES = ['Red', 'Blue', 'Green', 'Violet', 'Orange', 'Grey'];
 const TOWNS = ['Brambleford', 'Ostwick', 'Kettle Point', 'Marrowby', 'Tinholm', 'Sallow Quay', 'Dunmere', 'Pepperton', 'Larkhaven', 'Grausund', 'Fennick', 'Old Moss', 'Birchlow', 'Cinder Hill', 'Wrensea', 'Hobb', 'Quillby', 'Nettleport', 'Skarvik', 'Upper Dray', 'Loomis Cross', 'Tarn End', 'Yarrow', 'Plumstone', 'Eskerby', 'Low Withen', 'Gorsefield', 'Hallinge', 'Mossgate', 'Teasel Bridge', 'Corrand', 'Vinterby', 'Redmarsh', 'Appleholt', 'Stonewick', 'Farrowdale'];
 
 // ---------- random numbers: the seed lives in the state, so games replay exactly ----------
@@ -51,17 +58,30 @@ function trackCost(m, a, b, R = RULES) {
 }
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const cloneMap = m => ({ name: m.name, ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
+const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs'];
+const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(m[k]))])), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
   if (!x || typeof x !== 'object') throw Error('That is not a map.');
   const w = x.w | 0, h = x.h | 0;
-  if (w < 6 || h < 6 || w > 60 || h > 60) throw Error('Map size must be from 6 × 6 to 60 × 60.');
+  if (w < 6 || h < 6 || w > 80 || h > 80) throw Error('Map size must be from 6 × 6 to 80 × 80.');
   const t = typeof x.t === 'string' ? x.t.replace(/\^/g, 'M') : ''; // maps saved before hills were removed
   if (typeof x.t !== 'string' || x.t.length !== w * h || /[^.M~]/.test(t)) throw Error('The terrain text does not match the map size.');
   const m = { name: String(x.name || 'Untitled').slice(0, 40), w, h, t, rivers: [], towns: [] };
   for (const k of x.rivers || []) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.rivers.push(key(a, b)); }
-  for (const t of x.towns || []) if (Number.isInteger(t.at) && LAND.includes(m.t[t.at] || '?') && !townAt(m, t.at)) m.towns.push({ at: t.at, name: String(t.name || 'Town').slice(0, 24), ...(Array.isArray(t.nos) && { nos: t.nos.map(Number).filter(n => STATIONS.includes(n) || CARDS.includes(n)).slice(0, 6) }) });
+  for (const t of x.towns || []) if (Number.isInteger(t.at) && LAND.includes(m.t[t.at] || '?') && !townAt(m, t.at)) m.towns.push({ at: t.at, name: String(t.name || 'Town').slice(0, 24), ...(Array.isArray(t.nos) && { nos: t.nos.map(Number).filter(n => STATIONS.includes(n) || CARDS.includes(n) || SERIAL(n)).slice(0, 6) }) });
+  // ports: named places without a station. ferries: sea routes between two land hexes. specials: races to places off the map.
+  const land = i => Number.isInteger(i) && LAND.includes(m.t[i] || '?'), text = (v, n) => String(v ?? '').replace(/[<>&"']/g, '').slice(0, n);
+  if (Array.isArray(x.ports)) m.ports = x.ports.map(p => Array.isArray(p) ? { at: p[0], name: p[1] } : p).filter(p => p && land(p.at)).map(p => ({ at: p.at, name: text(p.name, 24) || 'Port' }));
+  if (Array.isArray(x.ferries)) m.ferries = x.ferries.filter(f => f && Array.isArray(f.path) && f.path.length > 2 && land(f.path[0]) && land(f.path.at(-1)) && f.path.every((h, k) => (!k || adjacent(m, f.path[k - 1], h)) && (k === 0 || k === f.path.length - 1 || m.t[h] === '~')))
+    .map(f => ({ name: text(f.name, 40) || 'Ferry', path: f.path.slice(), ...(f.cost >= 0 && { cost: +f.cost }), ...(f.fee >= 0 && { fee: +f.fee }) }));
+  if (x.specials && Array.isArray(x.specials.runs)) {
+    const runs = x.specials.runs.map(q => ({ name: text(q?.name, 40), roll: text(q?.roll, 6), to: (Array.isArray(q?.to) ? q.to : []).filter(land) })).filter(q => q.name && q.to.length), per = x.specials.per;
+    if (runs.length) m.specials = { ...(Array.isArray(per) && per[0] > 0 && per[1] > per[0] && { per: [+per[0], +per[1]] }), runs };
+  }
+  if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
+  if (x.pairs) m.pairs = true; // minor towns share a station number, two by two
+  if (Array.isArray(x.notes)) m.notes = x.notes.slice(0, 20).map(n => text(n, 400));
   if (Array.isArray(x.starts)) m.starts = x.starts.filter(i => townAt(m, i));
   if (Array.isArray(x.abroad)) m.abroad = x.abroad.filter(r => Array.isArray(r) && r.every(i => Number.isInteger(i) && i >= 0 && i < w * h)).map(r => [r[0], r[1]]);
   return m;
@@ -153,11 +173,12 @@ function generate({ seed = 1, w = 39, h = 35, sea = 25, rough = 25, towns = 29, 
 // Every station number from 11 to 66 belongs to one city. Fills in what a drawn or generated map leaves open.
 // Maps with more than 36 stations name them by playing cards instead; those keep the cards they came with.
 const STATIONS = [1, 2, 3, 4, 5, 6].flatMap(a => [1, 2, 3, 4, 5, 6].map(b => a * 10 + b));
+const SERIAL = n => Number.isInteger(n) && n > 1000 && n < 2000; // plain station numbers 1 to 999, for maps with very many stations
 const CARDS = [1, 2, 3, 4].flatMap(s => Array.from({ length: 12 }, (_, i) => s * 100 + i + 2));
-const stationName = n => n > 100 ? '♣♦♥♠'[Math.floor(n / 100) - 1] + (['J', 'Q', 'K'][n % 100 - 11] || n % 100) : String(n);
+const stationName = n => n > 1000 ? String(n - 1000) : n > 100 ? '♣♦♥♠'[Math.floor(n / 100) - 1] + (['J', 'Q', 'K'][n % 100 - 11] || n % 100) : String(n);
 function withStations(map) {
-  const m = cloneMap(map), T = m.towns, used = new Set(), cards = T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = cards ? CARDS : STATIONS;
-  for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && !used.has(n) && used.add(n));
+  const m = cloneMap(map), T = m.towns, used = new Set(), serial = T.some(t => t.nos?.some(SERIAL)), cards = serial || T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = serial ? Array.from({ length: 998 }, (_, i) => 1001 + i) : cards ? CARDS : STATIONS;
+  const seen = {}; for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && (m.pairs ? (seen[n] = (seen[n] || 0) + 1) <= 3 && used.add(n) : !used.has(n) && used.add(n)));
   const free = ALL.filter(n => !used.has(n));
   if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, Math.ceil(free.length / (T.length - i))); });
   for (const t of T) if (!t.nos.length) { const big = T.reduce((a, b) => b.nos.length > a.nos.length ? b : a), n = free.shift() ?? (big.nos.length > 1 ? big.nos.pop() : 0); if (n) t.nos.push(n); }
@@ -177,18 +198,48 @@ const d6 = S => S.force[0] || 1 + Math.floor(rand(S) * 6);
 const abroad = new WeakMap();
 const isAbroad = (m, i) => { let s = abroad.get(m); if (!s) { s = new Set(); for (const [a, b] of m.abroad || []) for (let k = a; k <= b; k++) s.add(k); abroad.set(m, s); } return s.has(i); };
 const nos = t => t.nos || [];
-const homes = S => { const s = (S.map.starts || []).filter(i => townAt(S.map, i)); return s.length ? s : S.map.towns.map(t => t.at); };
+const sharing = (m, n) => m.towns.filter(t => nos(t).includes(n)).map(t => t.at); // the towns a station number stands for
+const minor = (m, i) => !!m.pairs && nos(townAt(m, i) || {}).some(n => sharing(m, n).length > 1);
+const homes = S => { // the starting cities; on some maps all start in one city or all in the others
+  const s = (S.map.starts || []).filter(i => townAt(S.map, i)), all = s.length ? s : S.map.towns.map(t => t.at), solo = S.map.soloStart, first = S.players[0].home;
+  return solo === undefined || first < 0 || !all.includes(solo) ? all : first === solo ? [solo] : all.filter(i => i !== solo);
+};
+// ferries: bought once, then open to every train
+const ferryMaps = new WeakMap();
+const ferryEdge = (m, a, b) => { let s = ferryMaps.get(m); if (!s) { s = new Map(); (m.ferries || []).forEach((f, i) => f.path.forEach((h, k) => k && s.set(key(f.path[k - 1], h), i))); ferryMaps.set(m, s); } return s.get(key(a, b)); };
+const owners = (S, a, b) => { const L = S.lines[key(a, b)]; if (L?.length) return L; const f = ferryEdge(S.map, a, b), o = f === undefined ? undefined : S.ferries?.[f]; return o === undefined ? null : [o]; }; // whose track or ferry joins two hexes
+const ferryPrice = (S, i) => S.map.ferries[i].cost ?? S.rules.ferryCost;
+function canBuyFerry(S, i, pi = S.turn) {
+  const f = S.map.ferries?.[i], p = S.players[pi];
+  if (!f) return 'There is no such ferry.';
+  if (S.phase !== 'act') return 'Ferries are bought while building.';
+  if (S.ferries?.[i] !== undefined) return S.players[S.ferries[i]].name + ' owns that ferry.';
+  if (!touches(S, pi, f.path[0]) && !touches(S, pi, f.path.at(-1))) return 'Build a line to one of its ports first.';
+  if (p.coins < ferryPrice(S, i)) return 'That ferry costs ' + ferryPrice(S, i) + ' coins from your account.';
+  return '';
+}
+function buyFerry(S, i) { // paid from the account, not from the die
+  const err = canBuyFerry(S, i); if (err) return err;
+  const f = S.map.ferries[i]; me(S).coins -= ferryPrice(S, i); (S.ferries ||= {})[i] = S.turn;
+  for (const h of [f.path[0], f.path.at(-1)]) if (townAt(S.map, h)) S.linked[h] ??= S.turn; // no bonus for a city reached by sea
+  say(S, S.turn, 'buys the ferry ' + f.name + ' for ' + ferryPrice(S, i));
+  if (closing(S)) endBuilding(S);
+  return '';
+}
+const ferriesOnOffer = (S, pi = S.turn) => (S.map.ferries || []).map((_, i) => i).filter(i => !canBuyFerry(S, i, pi));
 const at = (S, i, pi) => neighbours(S.map)[i].some(j => j >= 0 && S.lines[key(i, j)]?.includes(pi));
 const touches = (S, pi, i) => S.players[pi].home === i || at(S, i, pi);
 const unlinked = S => S.map.towns.filter(t => S.linked[t.at] === undefined);
 const richest = (S, up) => S.players.map((_, i) => i).sort((a, b) => (S.players[b].coins - S.players[a].coins) * (up ? -1 : 1) || a - b);
 
-function newGame(map, { bots = [false, true, true], seed = 1, rules = {} } = {}) {
-  const r = { ...RULES, ...rules };
+function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, ruleset = '' } = {}) {
+  rules = { ...RULESETS[ruleset], ...rules };
+  const r = { ...RULES, ...rules }, sp = map.specials;
+  if (sp && !('races' in rules)) r.races = RULES.races + Math.min(6, sp.runs.length); // special runs come on top of the usual races
   return {
-    mode: 'rail', map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
+    mode: 'rail', ruleset, map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
     players: bots.map((bot, i) => ({ name: NAMES[i], bot, coins: r.startCoins, ink: 0, home: -1, at: -1, won: 0, fees: 0, drawn: 0 })),
-    lines: {}, linked: {}, winner: -1, log: [], use: {},
+    lines: {}, ferries: {}, usedRuns: [], linked: {}, winner: -1, log: [], use: {},
     lead: 0, acted: 0, late: null, ran: 0, used: [], race: null
   };
 }
@@ -203,11 +254,11 @@ function chooseHome(S, i) {
   if (S.turn + 1 < S.players.length) S.turn++; else { S.turn = S.lead = 0; S.phase = 'roll'; }
   return '';
 }
-function roll(S) { // one roll is everyone's budget for the round
+function roll(S) { // one roll is everyone's budget for the round, or each player rolls their own
   if (S.phase !== 'roll') return 'You have already rolled.';
-  const v = d6(S); S.dice = [v]; S.acted = 0; S.phase = 'act';
-  for (const p of S.players) p.ink = v;
-  say(S, S.turn, 'rolled ' + v + ' for everyone');
+  const v = d6(S), own = S.rules.ownDie; S.dice = [v]; if (!own || S.turn === S.lead) S.acted = 0; S.phase = 'act';
+  for (const p of own ? [me(S)] : S.players) p.ink = v;
+  say(S, S.turn, 'rolled ' + v + (own ? '' : ' for everyone'));
   return '';
 }
 function joinFees(S, a, b, pi = S.turn, on = (i, q) => at(S, i, q)) { // [[rival, units]] for drawing from a, already in the network, to b
@@ -215,6 +266,7 @@ function joinFees(S, a, b, pi = S.turn, on = (i, q) => at(S, i, q)) { // [[rival
   for (let q = 0; q < S.players.length; q++) {
     if (q === pi) continue;
     let f = 0;
+    if (isAbroad(S.map, a) || isAbroad(S.map, b)) continue; // no fees abroad
     if (!B && on(b, q) && S.players[pi].home !== b && !on(b, pi)) f += r.joinFee;
     if (L.includes(q)) f += A && B ? r.cityFee : r.sideFee * (!A + !B);
     if (f) out.push([q, f]);
@@ -227,10 +279,11 @@ function canDraw(S, a, b, pi = S.turn) {
   if (!adjacent(S.map, a, b)) return 'Track joins neighbouring hexes.';
   const c = trackCost(S.map, a, b, S.rules), p = S.players[pi];
   if (c === Infinity) return 'You cannot build across the sea.';
-  if (isAbroad(S.map, a) || isAbroad(S.map, b)) return 'You cannot build abroad.';
   if (S.lines[key(a, b)]?.includes(pi)) return 'You already have track there.';
   const A = touches(S, pi, a), B = touches(S, pi, b);
   if (!A && !B) return 'Build on from your own network.';
+  const fa = isAbroad(S.map, a), fb = isAbroad(S.map, b); // a line may end on the first hex across a border
+  if (fa && fb || fa && !B || fb && !A) return 'Abroad, a line ends on the first hex across the border.';
   if (c > p.ink) return 'That costs ' + c + ' and you have ' + p.ink + ' left to spend.';
   const f = sum(A ? joinFees(S, a, b, pi) : joinFees(S, b, a, pi));
   if (f + (S.late ? c : 0) > p.coins) return 'That needs ' + (f + (S.late ? c : 0)) + ' coins from your account.';
@@ -239,8 +292,8 @@ function canDraw(S, a, b, pi = S.turn) {
 function putLine(S, a, b, pi) {
   (S.lines[key(a, b)] ||= []).push(pi);
   for (const i of [a, b]) if (townAt(S.map, i) && S.linked[i] === undefined) {
-    S.linked[i] = pi; S.players[pi].coins += S.rules.linkBonus;
-    say(S, pi, 'is first to ' + townName(S.map, i) + ', +' + S.rules.linkBonus + ' coins');
+    const v = minor(S.map, i) ? S.rules.minorBonus ?? 3 : S.rules.linkBonus; S.linked[i] = pi; S.players[pi].coins += v;
+    say(S, pi, 'is first to ' + townName(S.map, i) + ', +' + v + ' coins');
   }
 }
 function draw(S, a, b) {
@@ -251,27 +304,38 @@ function draw(S, a, b) {
   for (const [q, f] of fees) { p.coins -= f; S.players[q].coins += f; S.players[q].fees += f; }
   if (fees.length) say(S, S.turn, 'paid ' + fees.map(([q, f]) => f + ' to ' + S.players[q].name).join(' and ') + ' for a junction');
   p.drawn++; putLine(S, a, b, S.turn);
-  if (!S.late && unlinked(S).length <= S.rules.leave) {
-    for (const q of S.players) q.ink = 0;
-    say(S, S.turn, 'ends the building phase'); S.dice = null; nextRace(S);
-  }
+  if (closing(S)) endBuilding(S);
   return '';
 }
 function endTurn(S) {
   if (S.phase !== 'act') return S.phase === 'roll' ? 'Roll for this round first.' : 'Nothing to end now.';
   const n = S.players.length; me(S).ink = 0;
   if (S.late) { S.late.shift(); if (S.late.length) lateTurn(S); else { S.late = null; nextRace(S); } return ''; }
-  if (++S.acted < n) { S.turn = (S.turn + 1) % n; return ''; }
-  S.round++; S.lead = (S.lead + 1) % n; S.turn = S.lead; S.dice = null; S.phase = 'roll';
+  if (++S.acted < n) { S.turn = (S.turn + 1) % n; if (S.rules.ownDie) { S.phase = 'roll'; S.dice = null; } return ''; }
+  S.round++;
+  if (S.lastAt !== undefined && S.round > S.lastAt || S.round > 90) { S.lead = (S.lead + 1) % n; S.turn = S.lead; return endBuilding(S); } // the last cities were given their rounds
+  S.lead = (S.lead + 1) % n; S.turn = S.lead; S.dice = null; S.phase = 'roll';
   return '';
 }
-function lateTurn(S) { S.phase = 'act'; S.turn = S.late[0]; me(S).ink = Math.max(0, Math.min(S.rules.buildMax, me(S).coins)); }
+function lateTurn(S) { S.phase = 'act'; S.turn = S.late[0]; me(S).ink = Math.max(0, Math.min(S.rules.buildIncome ? income(S, S.turn) : S.rules.buildMax, me(S).coins)); }
+const income = (S, pi) => S.players[pi].coins - (S.base?.[pi] ?? S.players[pi].coins); // what the last race brought in
+function endBuilding(S) { for (const q of S.players) q.ink = 0; say(S, S.turn, 'ends the building phase'); S.dice = null; S.lastAt = undefined; nextRace(S); return ''; }
+function closing(S) { // true once building is over; with one city left the players may get a few more rounds
+  if (S.late) return false; const left = unlinked(S).length, r = S.rules;
+  if (left <= r.leave) return true;
+  if (r.lastCity > 0 && left <= r.leave + 1 && S.lastAt === undefined) S.lastAt = S.round + r.lastCity;
+  return false;
+}
 
 // ---------- races ----------
-const step = (S, a, b) => 1 + (S.map.t[b] !== '.' && S.map.t[a] === '.' ? S.rules.climb : 0);
-function gap(S, a, b) { // hexes along anyone's track
-  const d = { [a]: 0 }, q = [a], nb = neighbours(S.map);
-  for (const u of q) { if (u === b) return d[u]; for (const v of nb[u]) if (v >= 0 && d[v] === undefined && S.lines[key(u, v)]?.length) { d[v] = d[u] + 1; q.push(v); } }
+const sea = (S, i) => S.map.t[i] === '~';
+const step = (S, a, b) => 1 + (sea(S, a) !== sea(S, b) ? 1 : S.map.t[b] === 'M' && S.map.t[a] === '.' ? S.rules.climb : 0); // one more to climb, to embark and to land
+const ends = q => q.tos || [q.to], starts = q => q.froms || [q.from];
+const orList = (S, hs) => hs.map(h => townName(S.map, h)).join(' or ');
+const raceName = (S, q = S.race) => orList(S, starts(q)) + ' to ' + (q.name || orList(S, ends(q)));
+function gap(S, a, b) { // hexes along anyone's track or ferry, to b or to the nearest of several
+  const q = [].concat(a), d = Object.fromEntries(q.map(h => [h, 0])), nb = neighbours(S.map), T = new Set([].concat(b));
+  for (const u of q) { if (T.has(u)) return d[u]; for (const v of nb[u]) if (v >= 0 && d[v] === undefined && owners(S, u, v)) { d[v] = d[u] + 1; q.push(v); } }
   return Infinity;
 }
 function drawStation(S, not) { // two dice, read as tens and ones; rolled again if used up
@@ -281,16 +345,17 @@ function drawStation(S, not) { // two dice, read as tens and ones; rolled again 
 function nextRace(S) {
   S.race = null;
   for (;;) {
+    S.base = S.players.map(p => p.coins);
     if (S.extra) { if (!drawStation(S)) S.used = []; } // playing on: the numbers go back in when they run out
     else if (S.ran >= S.rules.races || !drawStation(S)) return finish(S);
     S.ran++;
-    const a = drawStation(S), link = i => S.linked[i] !== undefined; let b = null;
-    for (let k = 0; k < 300 && !b; k++) { const x = drawStation(S, a[0]); if (!x) break; if (x[1] !== a[1] && !(gap(S, a[1], x[1]) < S.rules.minRun)) b = x; }
+    if (special(S)) return;
+    const a = drawStation(S), link = i => S.linked[i] !== undefined, A = sharing(S.map, a[0]); let b = null, B = [];
+    for (let k = 0; k < 300 && !b; k++) { const x = drawStation(S, a[0]); if (!x) break; B = sharing(S.map, x[0]); if (!B.some(h => A.includes(h)) && !(gap(S, A, B) < S.rules.minRun)) b = x; }
     S.used.push(a[0]); if (b) S.used.push(b[0]);
-    const T = b && townName(S.map, a[1]) + ' to ' + townName(S.map, b[1]);
-    const who = S.turn;
-    if (b && link(a[1]) && link(b[1]) && gap(S, a[1], b[1]) < Infinity) {
-      S.race = { from: a[1], to: b[1], nos: [a[0], b[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
+    const who = S.turn, fa = A.filter(link), fb = B.filter(link), T = b && orList(S, A) + ' to ' + orList(S, B);
+    if (b && fa.length && fb.length && gap(S, fa, fb) < Infinity) {
+      S.race = { from: fa[0], to: fb[0], ...(A.length > 1 && { froms: fa }), ...(B.length > 1 && { tos: fb }), nos: [a[0], b[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
       S.phase = 'enter'; S.turn = S.race.order[0]; S.dice = null;
       say(S, who, 'sees race ' + S.ran + ' called: ' + T); skipIdle(S); 
       if (S.phase !== 'enter' || S.race) return;
@@ -300,46 +365,69 @@ function nextRace(S) {
     if (afterRace(S)) return;
   }
 }
+function special(S) { // a race from a drawn city to somewhere off the map; true if one was held or called off
+  const sp = S.map.specials, n = S.ran; if (!sp || S.extra) return false;
+  const e = sp.per ? sp.per[1] / sp.per[0] : S.rules.specialEvery || 3.5; if (Math.floor(n / e) === Math.floor((n - 1) / e)) return false;
+  const open = sp.runs.map((_, i) => i).filter(i => !(S.usedRuns ||= []).includes(i)); if (!open.length) return false;
+  const i = open[Math.floor(rand(S) * open.length)], run = sp.runs[i], a = drawStation(S), who = S.turn; S.usedRuns.push(i); S.used.push(a[0]);
+  const A = sharing(S.map, a[0]), fa = A.filter(h => S.linked[h] !== undefined), tos = run.to.filter(h => !A.includes(h) && !(gap(S, A, h) < S.rules.minRun)), T = orList(S, A) + ' to ' + run.name;
+  if (fa.length && tos.length && gap(S, fa, tos) < Infinity) {
+    S.race = { from: fa[0], to: tos[0], ...(A.length > 1 && { froms: fa }), tos, name: run.name, nos: [a[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
+    S.phase = 'enter'; S.turn = S.race.order[0]; S.dice = null;
+    say(S, who, 'sees special race ' + n + ' called: ' + T); skipIdle(S);
+    if (S.phase !== 'enter' || S.race) return true;
+    return afterRace(S) || (nextRace(S), true);
+  }
+  say(S, who, 'sees special race ' + n + ' cancelled: ' + T + ' is not connected');
+  return afterRace(S) || (nextRace(S), true);
+}
 function afterRace(S) { // true if something other than the next race follows
-  if (!S.extra && S.ran >= S.rules.races) { finish(S); return true; }
+  if (!S.extra && (S.ran >= S.rules.races || S.rules.winAt > 0 && S.players.some(p => p.coins >= S.rules.winAt))) { finish(S); return true; }
   if (S.ran % S.rules.buildEvery) return false;
-  S.race = null; S.dice = null; S.late = richest(S, true); lateTurn(S); return true;
+  const late = richest(S, true).filter(i => !S.rules.buildIncome || income(S, i) > 0); if (!late.length) return false;
+  S.race = null; S.dice = null; S.late = late; lateTurn(S); return true;
 }
 function finish(S) {
   S.phase = 'over'; S.race = null; S.late = null; S.winner = richest(S)[0];
   say(S, S.winner, 'wins with ' + S.players[S.winner].coins + ' coins');
 }
-function search(S, pi, from, to, w) { // quickest path when a unit of fees counts as w moves
-  const nb = neighbours(S.map), D = { [from]: 0 }, P = {}, H = [[0, from]], done = new Set();
-  while (H.length) {
+function search(S, pi, from, to, w) { // quickest path that uses some of the player's own track, when a unit of fees counts as w moves
+  const nb = neighbours(S.map), T = new Set([].concat(to)), F = [].concat(from), D = Object.fromEntries(F.map(h => [h * 2, 0])), P = {}, H = F.map(h => [0, h * 2]), done = new Set(); let end = -1;
+  while (H.length) { // a state is a hex, doubled, plus 1 once own track has been used
     let k = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[k][0]) k = i;
-    const [d, u] = H[k]; H[k] = H.at(-1); H.pop();
-    if (done.has(u)) continue; done.add(u); if (u === to) break;
+    const [d, s] = H[k], u = s >> 1; H[k] = H.at(-1); H.pop();
+    if (done.has(s)) continue; done.add(s); if (s & 1 && T.has(u)) { end = s; break; }
     for (const v of nb[u]) {
-      const L = v >= 0 && S.lines[key(u, v)]; if (!L?.length) continue;
-      const x = d + step(S, u, v) + (L.includes(pi) ? 0 : w * S.rules.runFee);
-      if (!(D[v] <= x)) { D[v] = x; P[v] = u; H.push([x, v]); }
+      const L = v >= 0 && owners(S, u, v); if (!L) continue;
+      const mine = L.includes(pi), f = ferryEdge(S.map, u, v) !== undefined && !S.lines[key(u, v)]?.length;
+      const x = d + step(S, u, v) + (mine ? 0 : w * (f ? (sea(S, u) ? 0 : S.rules.ferryFee / 2) : S.rules.runFee)), t = v * 2 + (s & 1 || (mine && !f ? 1 : 0));
+      if (!(D[t] <= x)) { D[t] = x; P[t] = s; H.push([x, t]); }
     }
   }
-  if (D[to] === undefined) return null;
-  const p = [to]; while (p[0] !== from) p.unshift(P[p[0]]); return p;
+  if (end < 0) return null;
+  const p = [end]; while (P[p[0]] !== undefined) p.unshift(P[p[0]]); return p.map(x => x >> 1);
 }
 function price(S, pi, path) { // what a route costs, or null if the rules forbid it
-  const q = S.race, r = S.rules, fees = {}; let own = 0, moves = 0;
-  if (path[0] !== q.from || path.at(-1) !== q.to) return null;
+  const q = S.race, r = S.rules, hexes = {}, boats = {}, fees = {}; let own = 0, moves = 0;
+  if (!starts(q).includes(path[0]) || !ends(q).includes(path.at(-1))) return null;
   for (let i = 1; i < path.length; i++) {
-    const L = S.lines[key(path[i - 1], path[i])]; if (!L?.length) return null;
-    moves += step(S, path[i - 1], path[i]);
-    if (L.includes(pi)) own++; else { const c = [...L].sort((a, b) => (fees[a] || 0) - (fees[b] || 0))[0]; fees[c] = (fees[c] || 0) + r.runFee; }
+    const a = path[i - 1], b = path[i], L = owners(S, a, b); if (!L) return null;
+    moves += step(S, a, b);
+    if (!S.lines[key(a, b)]?.length) { const f = ferryEdge(S.map, a, b); if (!L.includes(pi)) (boats[L[0]] ||= new Set()).add(f); continue; } // a rival ferry costs its fee once
+    if (L.includes(pi)) { own++; continue; }
+    const c = [...L].sort((x, y) => (hexes[x]?.size || 0) - (hexes[y]?.size || 0))[0]; (hexes[c] ||= new Set()).add(a).add(b); // every hex of rival track counts, a half hex too
   }
+  for (const k in hexes) fees[k] = hexes[k].size * r.runFee;
+  if (Object.values(fees).some(f => f > r.runFeeCap)) return null;
+  for (const k in boats) for (const f of boats[k]) fees[k] = (fees[k] || 0) + (S.map.ferries[f].fee ?? r.ferryFee);
   const fee = Object.values(fees).reduce((a, b) => a + b, 0);
-  return !own || fee > S.players[pi].coins || Object.values(fees).some(f => f > r.runFeeCap) ? null : { path, fees, fee, moves };
+  return !own || fee > S.players[pi].coins ? null : { path, fees, fee, moves };
 }
 function routes(S, pi = S.turn, via = -1) { // legal routes on offer, quickest first
-  const out = [], q = S.race; if (!q) return out;
+  const out = [], q = S.race; if (!q) return out; const T = ends(q), F = starts(q);
   for (const w of [0, .3, .7, 1.5, 4, 50]) {
-    let path = via >= 0 && via !== q.from && via !== q.to ? search(S, pi, q.from, via, w) : search(S, pi, q.from, q.to, w);
-    if (path && path.at(-1) !== q.to) { const b = search(S, pi, via, q.to, w); path = b && [...path, ...b.slice(1)]; }
+    let path = via >= 0 && !F.includes(via) && !T.includes(via) ? search(S, pi, F, via, w) : search(S, pi, F, T, w);
+    if (path && !T.includes(path.at(-1))) { const b = search(S, pi, via, T, w); path = b && [...path, ...b.slice(1)]; }
     if (!path || out.some(o => o.path.join() === path.join())) continue;
     const o = price(S, pi, path); if (o) out.push(o);
   }
@@ -360,7 +448,7 @@ function skipIdle(S) { // pass over anyone with no legal route, then start the r
     settle(S); return;
   }
   q.run.sort((a, b) => S.players[b.p].coins - S.players[a.p].coins || a.p - b.p);
-  for (const x of q.run) S.players[x.p].at = q.from;
+  for (const x of q.run) S.players[x.p].at = x.path[0];
   q.i = 0; q.round = 1; S.phase = 'run'; S.turn = q.run[0].p;
 }
 function enter(S, path) { // path from routes(), or null to sit out
@@ -381,15 +469,15 @@ function prize(S, pi, n, why) { S.players[pi].coins += n; S.players[pi].won += w
 function settle(S) { S.race = null; S.dice = null; S.phase = 'enter'; afterRace(S); }
 function runRoll(S) { // one die moves the train along its declared route
   if (S.phase !== 'run') return 'No race is running.';
-  const q = S.race, x = q.run.find(y => y.p === S.turn), v = d6(S), p = me(S); let n = v;
+  const q = S.race, x = q.run.find(y => y.p === S.turn), v = d6(S), p = me(S); let n = v - (sea(S, x.path[x.k]) ? S.rules.seaTurn || 0 : 0); // a turn begun at sea loses one
   while (n > 0 && x.k < x.path.length - 1) {
     const c = step(S, x.path[x.k], x.path[x.k + 1]) - x.half;
-    if (n < c) { x.half += n; n = 0; break; } // waits on the hex border
+    if (n < c) { x.half += Math.max(0, n); n = 0; break; } // waits on the hex border
     n -= c; x.half = 0; x.k++; const e = key(x.path[x.k - 1], x.path[x.k]); S.use[e] = (S.use[e] || 0) + 1;
   }
   p.at = x.path[x.k]; S.dice = [v];
-  if (x.k === x.path.length - 1) { x.left = n; q.fin.push({ p: S.turn, round: q.round, left: n }); }
-  say(S, S.turn, 'rolled ' + v + (x.left >= 0 ? ' and arrives in ' + townName(S.map, q.to) + ' with ' + n + ' to spare' : ''));
+  if (x.k === x.path.length - 1) { n = Math.max(0, n); x.left = n; q.fin.push({ p: S.turn, round: q.round, left: n }); }
+  say(S, S.turn, 'rolled ' + v + (x.left >= 0 ? ' and arrives in ' + (q.name || townName(S.map, x.path.at(-1))) + ' with ' + n + ' to spare' : ''));
   const next = q.run.slice(q.i + 1).findIndex(y => y.left < 0);
   if (next >= 0) { q.i += 1 + next; S.turn = q.run[q.i].p; return ''; }
   if (q.fin.length < Math.min(2, q.run.length)) { q.round++; q.i = q.run.findIndex(y => y.left < 0); S.turn = q.run[q.i].p; return ''; }
@@ -410,9 +498,9 @@ function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere o
   const put = (i, d) => { (B[Math.round(d * 2)] ||= []).push(i); };
   for (let i = 0; i < n; i++) if (p.home === i || on(i, pi)) { D[i] = 0; put(i, 0); }
   for (let k = 0; k < B.length; k++) for (const u of B[k] || []) { // costs are whole or half numbers
-    if (Math.round(D[u] * 2) !== k) continue;
+    if (Math.round(D[u] * 2) !== k || isAbroad(m, u)) continue; // a line ends on the first hex abroad
     for (const v of nb[u]) {
-      if (v < 0 || isAbroad(m, v) || S.lines[key(u, v)]?.includes(pi)) continue;
+      if (v < 0 || S.lines[key(u, v)]?.includes(pi)) continue;
       const c = trackCost(m, u, v, S.rules); if (c === Infinity) continue;
       const d = D[u] + c + sum(joinFees(S, u, v, pi, on)) * (S.late ? 1 : .5);
       if (d < D[v]) { D[v] = d; P[v] = u; put(v, d); }
@@ -425,9 +513,16 @@ function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere o
     const path = [t.at]; while (P[path[0]] >= 0) path.unshift(P[path[0]]);
     goals.push({ score: v / (D[t.at] + 2), cost: D[t.at], path });
   }
+  const spot = (hs, v) => { // the nearest of some hexes, as a lesser goal
+    const h = hs.filter(i => D[i] < Infinity).sort((a, b) => D[a] - D[b])[0]; if (h === undefined || !(D[h] > 0)) return;
+    const path = [h]; while (P[path[0]] >= 0) path.unshift(P[path[0]]); goals.push({ score: v / (D[h] + 2), cost: D[h], path });
+  };
+  (m.specials?.runs || []).forEach((q, i) => { if (!S.usedRuns?.includes(i) && !q.to.some(h => D[h] === 0)) spot(q.to, 5); });
+  (m.ferries || []).forEach((f, i) => { if (S.ferries?.[i] === undefined) spot([f.path[0], f.path.at(-1)].filter(h => !isAbroad(m, h)), 4); });
   return goals.sort((a, b) => b.score - a.score);
 }
 function botBuild(S) {
+  const boat = ferriesOnOffer(S)[0]; if (boat !== undefined && me(S).coins >= ferryPrice(S, boat) + 14) { buyFerry(S, boat); return 'ferry'; }
   const p = me(S), goals = p.ink > 0 ? buildPlan(S) : [];
   for (const g of goals) {
     if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || !S.extra && S.rules.races - S.ran < 4 || g.score < .8)) continue; // finish what is paid for
@@ -456,5 +551,5 @@ function botStep(S) {
   runRoll(S); return 'run';
 }
 
-root.Rail = { PRESETS, RULES, RULE_TEXT, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
+root.Rail = { PRESETS, RULES, RULE_TEXT, RULESETS, RULESET_NAMES, raceName, raceStarts: starts, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, canBuyFerry, buyFerry, ferriesOnOffer, ferryEdge, raceEnds: ends, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
 })(globalThis);

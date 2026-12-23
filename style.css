@@ -2,7 +2,7 @@
 --wall:light-dark(#cfe5ee,#10242d);--on-wall:light-dark(#1b1a17,#dceef5);--title:light-dark(#5b2391,#c79bf2);
 --sheet:light-dark(#fff,#17191a);--ink:light-dark(#1b1a17,#f3f2ec);--soft:light-dark(#5d5a52,#b3b0a5);--rule:light-dark(#d9d6cc,#3b3d3d);
 --metal:light-dark(#2b93d1,#1f5f86);--metal2:light-dark(#2b93d1,#1f5f86);--tint:light-dark(#fdf3cc,#2b2814);
---p0:light-dark(#d8232f,#ff6a6e);--p1:light-dark(#1560d4,#6aa8ff);--p2:light-dark(#0d8a45,#4fd486);--p3:light-dark(#8a2fc0,#d08cff);
+--p0:light-dark(#d8232f,#ff6a6e);--p1:light-dark(#1560d4,#6aa8ff);--p2:light-dark(#0d8a45,#4fd486);--p3:light-dark(#8a2fc0,#d08cff);--p4:light-dark(#c9650a,#ffa64d);--p5:light-dark(#5b6168,#b9c0c7);
 --sea:light-dark(#58aee0,#1d5878);--river:light-dark(#1f8fd6,#4aa5dc);--dot:light-dark(#8d897d,#77776f);--grid:light-dark(#eceae2,#26292a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}

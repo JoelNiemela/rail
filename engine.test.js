@@ -41,18 +41,59 @@ function rules() {
   assert.equal(R.draw(S, 24, 25), ''); assert.equal(S.players[1].coins, 20); assert.equal(R.draw(S, 24, 17), ''); assert.equal(R.draw(S, 17, 16), ''); assert.equal(S.players[1].coins, 19);
   // first to a city, and no building abroad
   S = mk(); R.chooseHome(S, 0); R.chooseHome(S, 7); S.lines = { '0_8': [0], '8_16': [0], '16_24': [0], '24_32': [0] }; S.force = [6, 0]; R.roll(S);
-  R.draw(S, 32, 40); assert.equal(S.players[0].coins, 26); S.map.abroad = [[33, 33]]; S.map = R.cloneMap(S.map); assert.match(R.draw(S, 32, 33), /abroad/);
+  R.draw(S, 32, 40); assert.equal(S.players[0].coins, 26); S.map.abroad = [[33, 34]]; S.map = R.cloneMap(S.map);
+  assert.equal(R.draw(S, 32, 33), ''); assert.match(R.draw(S, 33, 34), /border/); assert.match(R.draw(S, 33, 25), /border/); // a line ends on the first hex abroad
   // races: a straight line of 0..7 owned by both
   const race = (n, rules, lines) => { const S = mk(n, rules); for (let i = 0; i < n; i++) R.chooseHome(S, 0); S.lines = lines; S.linked = { 0: 0, 7: 0, 40: 0, 47: 0 }; S.phase = 'enter'; S.ran = 1;
     S.race = { from: 0, to: 7, nos: [11, 12], order: S.players.map((_, i) => i), i: 0, run: [], round: 0, fin: [] }; S.turn = 0; return S; };
   const line = who => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => [i + '_' + (i + 1), who(i)]));
   S = race(2, { races: 1 }, line(i => i < 5 ? [0] : [1]));
-  let r = R.routes(S, 0); assert.equal(r.length, 1); assert.equal(r[0].moves, 8); assert.deepEqual(r[0].fees, { 1: 2 }); // 7 hexes and one climb
-  assert.deepEqual(R.routes(S, 1)[0].fees, { 0: 5 });
-  assert(R.enter(S, [0, 1, 2])); assert.equal(R.enter(S, r[0].path), ''); assert.deepEqual(S.players.map(p => p.coins), [18, 22]);
-  R.enter(S, null); assert.equal(S.phase, 'over'); assert.deepEqual(S.players.map(p => p.coins), [38, 22]); // alone: the prize is automatic
+  let r = R.routes(S, 0); assert.equal(r.length, 1); assert.equal(r[0].moves, 8); assert.deepEqual(r[0].fees, { 1: 3 }); // 7 hexes and one climb; three hexes of rival track, the half hex too
+  assert.deepEqual(R.routes(S, 1)[0].fees, { 0: 6 });
+  assert(R.enter(S, [0, 1, 2])); assert.equal(R.enter(S, r[0].path), ''); assert.deepEqual(S.players.map(p => p.coins), [17, 23]);
+  R.enter(S, null); assert.equal(S.phase, 'over'); assert.deepEqual(S.players.map(p => p.coins), [37, 23]); // alone: the prize is automatic
   assert.equal(R.routes(race(2, {}, line(() => [1])), 0).length, 0); // needs some track of your own
   assert.equal(R.routes(race(2, { runFeeCap: 4 }, line(i => i < 5 ? [0] : [1])), 1).length, 0); // the most one rival may be paid
+  // a longer way round that uses own track is found when the direct line is all a rival's
+  S = race(2, {}, { ...line(() => [1]), '0_8': [0], '1_8': [1] }); r = R.routes(S, 0); assert.equal(r.length, 1); assert.equal(r[0].path[1], 8); assert.deepEqual(r[0].fees, { 1: 8 });
+  // ferries: bought from the account by whoever has a line at a port, then open to all for a fee
+  const sea = (extra = {}) => R.checkMap({ name: 'Strait', w: 8, h: 6, t: '.~~.....' + '.'.repeat(40), rivers: [], towns: [{ at: 0, name: 'A', nos: [11] }, { at: 7, name: 'B', nos: [12] }, { at: 40, name: 'C', nos: [13] }, { at: 47, name: 'D', nos: [14] }], ferries: [{ name: 'A - Mainland', path: [0, 1, 2, 3] }, { name: 'bad', path: [0, 8, 3] }], ports: [[3, 'Landing'], [1, 'Wet']], ...extra });
+  let fm = sea(); assert.equal(fm.ferries.length, 1); assert.deepEqual(fm.ports, [{ at: 3, name: 'Landing' }]); assert.deepEqual(R.checkMap(JSON.parse(JSON.stringify(fm))), fm);
+  S = R.newGame(fm, { bots: [false, false], rules: { leave: 0 } }); R.chooseHome(S, 0); R.chooseHome(S, 7); assert.match(R.buyFerry(S, 0), /while building/);
+  S.force = [6, 0]; R.roll(S); assert.deepEqual(R.ferriesOnOffer(S), [0]); assert.equal(R.buyFerry(S, 0), ''); assert.equal(S.players[0].coins, 14); assert.equal(S.players[0].ink, 6); assert.match(R.buyFerry(S, 0), /owns/);
+  assert.match(R.draw(S, 3, 4), /own network/); R.endTurn(S); assert.match(R.canBuyFerry(S, 0), /owns/); // the far port is no place to build on from
+  S.lines = { '3_4': [0], '4_5': [1], '5_6': [1], '6_7': [1] }; S.linked = { 0: 0, 7: 1, 40: 0, 47: 0 }; S.phase = 'enter'; S.ran = 1;
+  S.race = { from: 0, to: 7, nos: [11, 12], order: [0, 1], i: 0, run: [], round: 0, fin: [] }; S.turn = 0;
+  r = R.routes(S, 0); assert.equal(r[0].moves, 9); assert.deepEqual(r[0].fees, { 1: 4 }); assert.deepEqual(R.routes(S, 1)[0].fees, { 0: 7 }); // 5 for the ferry and two hexes of track
+  R.enter(S, r[0].path); R.enter(S, R.routes(S)[0].path); assert.equal(S.phase, 'run');
+  S.force = [3, 0]; R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 2)); R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 3)); // embarking takes one, a turn begun at sea one, landing one
+  // special races end anywhere on a list of hexes, and come on top of the usual number
+  let seen = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    S = R.newGame(sea({ specials: { per: [1, 2], runs: [{ roll: '1', name: 'the North', to: [5, 1] }] } }), { bots: [false, false], seed, rules: { leave: 0 } }); assert.equal(S.rules.races, 19); assert.deepEqual(S.map.specials.runs[0].to, [5]);
+    R.chooseHome(S, 0); R.chooseHome(S, 0); S.lines = { ...line(() => [0, 1]) }; delete S.lines['0_1']; delete S.lines['1_2']; delete S.lines['2_3']; Object.assign(S.lines, { '0_8': [0, 1], '8_9': [0, 1], '9_10': [0, 1], '3_10': [0, 1] });
+    S.linked = { 0: 0, 7: 0, 40: 0, 47: 0 }; S.phase = 'act'; S.late = [0]; S.ran = 1; R.endTurn(S);
+    if (S.race?.name !== 'the North') continue;
+    seen++; assert.deepEqual(S.race.tos, [5]); const o = R.routes(S)[0]; assert.equal(o.path.at(-1), 5); const before = S.players[0].coins + S.players[1].coins;
+    R.enter(S, o.path); R.enter(S, R.routes(S)[0].path); S.force = [6, 0]; for (let k = 0; k < 6 && S.phase === 'run'; k++) R.runRoll(S);
+    assert.equal(S.players[0].coins + S.players[1].coins, before + 30); assert.deepEqual(S.usedRuns, [0]);
+  }
+  assert(seen > 0);
+  // on some maps all start in one city, or all in the others
+  S = R.newGame(sea({ starts: [0, 7, 40], soloStart: 0 }), { bots: [false, false, false] }); R.chooseHome(S, 0); assert.match(R.chooseHome(S, 7), /Start in A/); assert.equal(R.chooseHome(S, 0), '');
+  S = R.newGame(sea({ starts: [0, 7, 40], soloStart: 0 }), { bots: [false, false, false] }); R.chooseHome(S, 7); assert.match(R.chooseHome(S, 0), /Start in/); assert.equal(R.chooseHome(S, 40), '');
+  // maps with very many stations number them 1, 2, 3, ...
+  fm = sea(); fm.towns.forEach((t, i) => { t.nos = [1001 + i]; }); assert.deepEqual(R.withStations(R.checkMap(fm)).towns.map(t => t.nos[0]), [1001, 1002, 1003, 1004]); assert.equal(R.stationName(1002), '2');
+  assert.equal(play(1, 6).players.length, 6); // up to six players
+  // minor towns share a station number: 3 for the first there, and a race may start or end at either
+  fm = sea({ pairs: true }); fm.towns[2].nos = [12]; fm = R.checkMap(fm); assert.deepEqual(R.withStations(fm).towns.map(t => t.nos[0]), [11, 12, 12, 14]);
+  S = R.newGame(fm, { bots: [false, false] }); R.chooseHome(S, 0); R.chooseHome(S, 0); S.force = [6, 0]; R.roll(S); S.lines = { '3_4': [0], '4_5': [0], '5_6': [0] }; assert.equal(R.draw(S, 6, 7), ''); assert.equal(S.players[0].coins, 23);
+  // Schmidt's rulebook: each player rolls, a last city gets two more rounds, building after a race only from its winnings
+  S = mk(2, R.RULESETS.schmidt); assert.equal(S.rules.minRun, 6); R.chooseHome(S, 0); R.chooseHome(S, 7); S.force = [4, 0]; R.roll(S); assert.deepEqual(S.players.map(p => p.ink), [4, 0]);
+  R.endTurn(S); assert.equal(S.phase, 'roll'); assert.equal(S.turn, 1); S.force = [2, 0]; R.roll(S); assert.deepEqual(S.players.map(p => p.ink), [0, 2]); R.endTurn(S); assert.equal(S.round, 2); assert.equal(S.turn, 1);
+  S.linked = { 0: 0, 7: 1, 40: 0 }; S.lines = { '6_7': [1] }; S.force = [1, 0]; R.roll(S); assert.equal(R.draw(S, 7, 15), ''); assert.equal(S.lastAt, 4); assert.equal(S.phase, 'act');
+  for (let k = 0; k < 30 && S.ran === 0; k++) { if (S.phase === 'roll') R.roll(S); R.endTurn(S); } assert.equal(S.round, 5); assert(S.ran > 0);
+  S = race(2, { ...R.RULESETS.schmidt, minRun: 3, races: 5 }, line(() => [0, 1])); S.base = [20, 20]; S.players[0].coins = 27; R.enter(S, null); R.enter(S, null); assert.equal(S.phase, 'act'); assert.equal(S.turn, 0); assert.equal(S.players[0].ink, 7); assert.deepEqual(S.late, [0]);
   // stopping at the foot of a mountain, then arriving; a tie shares both prizes
   S = race(2, { races: 1 }, line(() => [0, 1])); R.enter(S, R.routes(S)[0].path); R.enter(S, R.routes(S)[0].path); assert.equal(S.phase, 'run');
   S.force = [4, 0]; R.runRoll(S); assert.equal(S.players[0].at, 3); assert.equal(S.race.run[0].half, 1); R.runRoll(S);
@@ -74,15 +115,15 @@ function rules() {
   assert.equal(R.checkMap({ w: 6, h: 6, t: '^'.repeat(36) }).t, 'M'.repeat(36)); assert.throws(() => R.checkMap({ w: 9, h: 9, t: '..' }));
   console.log('rules ok');
 }
-function play(seed, n, map = P.map) {
-  let S = R.newGame(map, { bots: Array(n).fill(true), seed }), k = 0, start = 0;
+function play(seed, n, map = P.map, rules = {}) {
+  let S = R.newGame(map, { bots: Array(n).fill(true), seed, rules }), k = 0, start = 0;
   while (S.phase !== 'over') {
-    assert(++k < 5000, 'stuck'); R.botStep(S); if (S.ran && !start) { start = k; assert(Object.keys(S.linked).length >= map.towns.length - 3); }
+    assert(++k < 5000, 'stuck'); R.botStep(S); if (S.ran && !start) { start = k; assert(Object.keys(S.linked).length >= map.towns.length - 3 || S.round > 60); }
     for (const p of S.players) assert(p.coins >= 0 && p.ink >= 0);
     if (k % 150 === 0) S = { ...JSON.parse(JSON.stringify({ ...S, map: 0 })), map: R.checkMap(JSON.parse(JSON.stringify(S.map))) }; // saving anywhere is safe
   }
-  assert.equal(S.ran, 18); assert(new Set(S.used).size === S.used.length && S.used.length <= 36);
-  for (const e in S.lines) { assert(e.split('_').every(i => !R.isAbroad(S.map, +i) && S.map.t[i] !== '~')); assert.equal(new Set(S.lines[e]).size, S.lines[e].length); }
+  assert.equal(S.ran, S.rules.races); assert(new Set(S.used).size === S.used.length && S.used.length <= 2 * S.rules.races);
+  for (const e in S.lines) { assert(e.split('_').some(i => !R.isAbroad(S.map, +i)) && e.split('_').every(i => S.map.t[i] !== '~')); assert.equal(new Set(S.lines[e]).size, S.lines[e].length); }
   // one more turn: the winner stands, races and building go on past the last station number, and it survives saving
   const won = S.winner, coins = S.players[won].coins; assert.equal(R.oneMoreTurn(S), ''); assert(R.oneMoreTurn(S)); assert.equal(S.phase, 'act'); let back = 0;
   for (let j = 0, u = S.used.length; S.ran < 45; j++) {
@@ -94,4 +135,5 @@ function play(seed, n, map = P.map) {
   return S;
 }
 if (!+arg) rules();
-if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); for (const p of R.PRESETS.slice(1)) { const x = play(1, n, p.map); console.log('ok', n, 'players on', p.name + ':', x.round, 'building rounds,', x.players[x.winner].coins, 'coins'); } }
+if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); for (const p of R.PRESETS.slice(1)) { const x = play(1, n, p.map); console.log('ok', n, 'players on', p.name + ':', x.round, 'building rounds,', x.players[x.winner].coins, 'coins'); }
+  for (const p of R.PRESETS) { const x = play(2, n, p.map, R.RULESETS.schmidt); console.log('ok', n, 'players on', p.name, 'by Schmidt:', x.round, 'building rounds,', x.players[x.winner].coins, 'coins'); } }

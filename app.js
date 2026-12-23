@@ -4,7 +4,7 @@ const R = globalThis.Rail, B = globalThis.Board, $ = s => document.querySelector
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
-let setup = { seats: ['human', 'bot', 'bot'], seed: 7, rules: {} };
+let setup = { seats: ['human', 'bot', 'bot'], seed: 7, rules: {}, ruleset: 'schmidt' };
 let hist = [], redo = [], mapHist = [], opt = { coords: false, costs: false, heat: false, holdBots: false, delay: 260, pen: 0, inspect: 'draw' };
 let from = -1, hover = null, down = false, last = -1, riverMode = null, simHeat = null, via = -1, choice = 0, sim = null, timer = 0, stroke = false;
 const MAPS = () => { try { return JSON.parse(localStorage.getItem(LIB)) || {}; } catch { return {}; } };
@@ -14,14 +14,14 @@ const pack = () => { const { map, ...rest } = S; return { S: rest, map, draft, t
 let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
 function unpack(d) {
   const map = R.checkMap(d.map), g = JSON.parse(JSON.stringify(d.S ?? null), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
-  if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > 4 || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
+  if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > 6 || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
   if (g.mode !== 'rail') throw Error('That game used the old Inkrail rules, which are gone.');
   const okAt = i => i === -1 || LANDAT(map, i);
   if (!g.players.every(p => okAt(p.at) && okAt(p.home)) || !Object.keys(g.lines).every(k => R.adjacent(map, ...k.split('_').map(Number)))) throw Error('The game does not fit its map.');
   g.players.forEach((p, i) => { p.name = R.NAMES[i]; p.won ??= p.delivered || 0; }); g.log = (g.log || []).filter(l => g.players[l.who]);
   S = { ...g, map };
   if (d.draft) draft = R.checkMap(d.draft);
-  if (d.setup) setup = d.setup; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
+  if (d.setup) setup = { ruleset: 'schmidt', ...d.setup }; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
   if (d.gen && !(d.gen.w === 22 && d.gen.h === 15)) gen = d.gen; /* 22 x 15 was the old usual size */ if (d.opt) opt = { ...opt, ...d.opt };
 }
 const LANDAT = (m, i) => Number.isInteger(i) && i >= 0 && i < m.t.length && m.t[i] !== '~';
@@ -51,7 +51,7 @@ function redoIt() { const h = redo.pop(); if (!h) return; hist.push({ ...snap(),
 function start(map) {
   const bad = R.mapProblems(map, setup.seats.length);
   if (bad.length) { say(bad[0], true); return; }
-  S = R.newGame(R.cloneMap(map), { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed | 0, rules: setup.rules });
+  S = R.newGame(R.cloneMap(map), { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
 }
 const human = () => S.phase !== 'over' && !S.players[S.turn].bot;
@@ -59,7 +59,7 @@ function prompt_() {
   const p = R.me(S), n = p.name;
   if (S.phase === 'over') return S.players[S.winner].name + ' wins with ' + S.players[S.winner].coins + ' coins.';
   if (p.bot) return n + (opt.holdBots ? ' is a bot, and bots are on hold in Test tools.' : ' is playing.');
-  return { home: n + ': pick a starting city. Several players may share one.', roll: n + ': roll the die. Everyone builds with the same number.', act: n + ': drag from hex to hex to build track.',
+  return { home: n + ': pick a starting city. Several players may share one.', roll: n + (S.rules.ownDie ? ': roll the die to build.' : ': roll the die. Everyone builds with the same number.'), act: n + ': drag from hex to hex to build track.',
     enter: n + ': choose a route, or click track to go a different way.', run: n + ': roll to move your train.' }[S.phase];
 }
 function botLoop() {
@@ -75,18 +75,18 @@ const num = (id, v, min, max, step = 1) => `<input type="number" id="${id}" valu
 const opts = (a, v) => a.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const btn = (d, t, x = '') => `<button data-do="${d}" ${x}>${t}</button>`;
 
-const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}</span>`}</h2>${S.players.map((p, i) => `
+const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${p.bot ? ' <span class="soft">bot</span>' : ''}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b> coins</span></div>`).join('')}</section>`;
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
-  if (S.phase === 'roll') return btn('roll', 'Roll for everyone', 'class="go"');
-  if (S.phase === 'act') return `<div class="dice">${S.dice ? die(S.dice[0]).replace('<svg', '<svg width="44"') : ''}<div class="stat"><b>${p.ink}</b>${S.late ? 'coins you may spend' : 'left to build'}</div></div>${btn('end', 'Done building', 'class="go"')}`;
+  if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
+  if (S.phase === 'act') return `<div class="dice">${S.dice ? die(S.dice[0]).replace('<svg', '<svg width="44"') : ''}<div class="stat"><b>${p.ink}</b>${S.late ? 'coins you may spend' : 'left to build'}</div></div>${R.ferriesOnOffer(S).map(i => btn('ferry', 'Buy the ferry ' + esc(S.map.ferries[i].name) + ' for ' + (S.map.ferries[i].cost ?? S.rules.ferryCost), `data-v="${i}"`)).join('')}${btn('end', 'Done building', 'class="go"')}`;
   if (S.phase === 'run') return btn('raceRoll', 'Roll and move', 'class="go"');
   const o = R.routes(S, S.turn, via); choice = Math.min(choice, Math.max(0, o.length - 1));
   return `${o.length ? '<p>Your route:</p>' : '<p>No allowed route goes that way.</p>'}<div class="row">${o.map((x, i) => btn('route', `${x.moves} moves, ${x.fee ? 'pay ' + Object.entries(x.fees).map(([k, f]) => f + ' to ' + S.players[k].name).join(', ') : 'free'}`, `data-v="${i}" aria-pressed="${i === choice}"`)).join('')}</div>
     ${via >= 0 ? btn('viaOff', 'Forget the detour') : ''}<div class="row" style="margin-top:8px">${o.length ? btn('enter', 'Enter the race', 'class="go"') : ''}${btn('sitOut', 'Sit out')}</div>`;
 }
-const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${town(q.from)} to ${town(q.to)}</h2><p class="soft">Stations ${q.nos.map(R.stationName).join(' and ')}. First gets ${S.rules.first}, second ${S.rules.second}.</p>${q.run.map(x => `<div class="ord"><span>${S.players[x.p].name}</span><b>${x.left >= 0 ? 'arrived' : x.path.length - 1 - x.k + ' hexes to go'}</b></div>`).join('') || '<p class="soft">Nobody has entered yet.</p>'}</section>`; };
+const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${esc(R.raceName(S))}</h2><p class="soft">${q.name ? 'Special race. Finish on any marked hex. Station' : 'Stations'} ${q.nos.map(R.stationName).join(' and ')}. First gets ${S.rules.first}, second ${S.rules.second}.</p>${q.run.map(x => `<div class="ord"><span>${S.players[x.p].name}</span><b>${x.left >= 0 ? 'arrived' : x.path.length - 1 - x.k + ' hexes to go'}</b></div>`).join('') || '<p class="soft">Nobody has entered yet.</p>'}</section>`; };
 function turnBox() {
   const p = R.me(S), mine = human(), last_ = hist.at(-1);
   let h = '';
@@ -96,16 +96,18 @@ function turnBox() {
   return `<section><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && last_ && !last_.hard ? btn('undo', 'Undo') : ''}</section>`;
 }
 const log = () => `<section><h2>Log</h2><ol class="log">${S.log.slice(-60).reverse().map(l => `<li style="--c:var(--p${l.who})"><em>${S.players[l.who].name}</em> ${esc(l.text)}</li>`).join('')}</ol></section>`;
-const rulesText = () => { const r = S.rules; return `<section><details id="how"><summary>How to play</summary><ul>
-  <li>Building: each round one die is rolled, and everyone builds with that number. What you do not use is lost.</li>
-  <li>Track costs ${r.plain} on plains, ${r.mountain} into or out of mountains and ${r.mountain + r.ridge} from mountain to mountain. A river adds ${r.river}. You cannot build abroad, which is shaded grey.</li>
-  <li>The first player to reach a city gets ${r.linkBonus} coins.</li>
+const rulesText = () => { const r = S.rules; return `<section><details id="how"><summary>How to play</summary><p class="soft">Rules: ${esc(R.RULESET_NAMES[S.ruleset] || 'your own numbers')}. Choose the rulebook under New game.</p><ul>
+  <li>Building: ${r.ownDie ? 'each player rolls a die on their turn and builds with that number' : 'each round one die is rolled, and everyone builds with that number'}. What you do not use is lost.</li>
+  <li>Track costs ${r.plain} on plains, ${r.mountain} into or out of mountains and ${r.mountain + r.ridge} from mountain to mountain. A river adds ${r.river}. Abroad, shaded grey, a line may only end on the first hex across the border, and no fees are paid there.</li>
+  <li>The first player to reach a city gets ${r.linkBonus} coins.${S.map.pairs ? ` Small towns that share a station number give ${r.minorBonus}; a race may start or end at either of them.` : ''}</li>${S.map.ferries?.length ? `
+  <li>Ferries: with a line at one of its ports you may buy a ferry for ${r.ferryCost} coins from your account. It has one owner. You cannot build on from the far port. In a race anyone may sail: a rival pays the owner ${r.ferryFee}. Each sea hex is a move, embarking and landing take one more each${r.seaTurn ? `, and a turn begun at sea loses ${r.seaTurn}` : ''}.</li>` : ''}${S.map.specials ? `
+  <li>Special races, about one in ${+(S.map.specials.per ? S.map.specials.per[1] / S.map.specials.per[0] : r.specialEvery).toFixed(1)}: from a drawn city to ${S.map.specials.runs.map(q => esc(q.name)).join(', ')}, each once. Finish on any of the marked hexes.</li>` : ''}
   <li>Outside cities, joining or crossing a rival costs ${r.joinFee}, and building alongside costs ${r.sideFee} per half hex. You pay every rival there.</li>
-  <li>Building ends when only ${r.leave} cities are not linked. Then there are ${r.races} races. Each station number is used once.</li>
+  <li>Building ends when ${r.leave ? 'only ' + r.leave + ' cities are' : 'no city is'} not linked${r.lastCity ? `, or ${r.lastCity} rounds after only ${r.leave + 1} ${r.leave ? 'are' : 'is'} left` : ''}. Then there are ${r.races} races, at least ${r.minRun} hexes long. Each station number is used once.${r.winAt ? ` The game also ends when someone has ${r.winAt} coins.` : ''}</li>
   <li>After the last race, One More Turn plays on for as long as you like, just for fun: everyone builds, then ${r.buildEvery} more races, and so on. The winner stands, and used station numbers come back when they run out.</li>
-  <li>The richest player decides first whether to race and by which route. It must use some of your own track. Rival track costs ${r.runFee} per hex, up to ${r.runFeeCap} to one rival.</li>
+  <li>The richest player decides first whether to race and by which route. It must use some of your own track. Rival track costs ${r.runFee} for every hex you use of it, a half hex too, up to ${r.runFeeCap} to one rival.</li>
   <li>Each roll moves you that many hexes. Climbing into mountains takes ${r.climb} more. First gets ${r.first}, second ${r.second}, and ties share.</li>
-  <li>After every ${r.buildEvery} races, poorest first, you may spend up to ${r.buildMax} coins on track.</li>
+  <li>After ${r.buildEvery > 1 ? 'every ' + r.buildEvery + ' races' : 'each race'}, poorest first, you may spend ${r.buildIncome ? 'what that race brought you' : 'up to ' + r.buildMax + ' coins'} on track.</li>
   <li>After the last race, the most coins wins.</li></ul></details></section>`; };
 // New-game maps: '' is the one in play, 'p:' a preset, 'r' a random map, 's:' one saved in the map editor.
 const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') && R.PRESETS[v.slice(2)].credit; return c ? `<p class="soft">${esc(c)}</p>` : ''; };
@@ -115,8 +117,9 @@ const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layo
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS());
   return opts([...(now ? [] : [['', 'Current map: ' + S.map.name]]), ...R.PRESETS.map((p, i) => ['p:' + i, p.name]), ['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], newMap ?? now); };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
-  ${[0, 1, 2, 3].map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
+  ${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
+  <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>
   <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${mapCredit()}
   <div class="row">${btn('newGame', 'Start new game', 'class="go"')}</div></details></section>`;
 
@@ -194,7 +197,7 @@ function paint() {
   }
   const p = R.me(S), mine = human() && S.phase === 'act', plain = tab === 'play' || opt.inspect === 'draw', targets = {};
   if (S.phase === 'home' && human()) for (const i of R.homes(S)) targets[i] = 1;
-  if (S.race) targets[S.race.from] = targets[S.race.to] = 1;
+  if (S.race) for (const h of [...R.raceStarts(S.race), ...R.raceEnds(S.race)]) targets[h] = 1;
   const routes = !S.race ? null : S.phase === 'enter' && human() ? [[S.turn, R.routes(S, S.turn, via)[choice]?.path || []]] : S.race.run.map(x => [x.p, x.path]);
   B.paint({ map: S.map, S, turn: S.turn, targets, routes,
     hints: mine && plain ? hintsFor(from >= 0 ? from : hover ? hover.i : p.home) : null,
@@ -293,6 +296,7 @@ const DO = {
   end: () => { from = -1; act(() => R.endTurn(S), true); }, undo, redo: redoIt,
   inspect: v => { opt.inspect = v; last = from = -1; },
   zoomIn: () => { zoom = Math.min(3, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
+  ferry: v => act(() => R.buyFerry(S, +v)),
   oneMore: () => act(() => R.oneMoreTurn(S), true),
   again: () => { setSeats(); start(S.map); },
   newGame: () => {
@@ -335,7 +339,7 @@ document.addEventListener('click', e => {
 const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
 const IN = {
   look: e => setLook({ grid: e.checked }),
-  newMap: e => { newMap = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; },
+  newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
   force: (e, v) => act(() => { S.force[v] = +e.value; return ''; }), coins: (e, v) => act(() => { S.players[v].coins = clampN(e, 0, 999) | 0; return ''; }), pink: (e, v) => act(() => { S.players[v].ink = clampN(e, 0, 99) | 0; return ''; }),
@@ -360,7 +364,7 @@ function boot(d) {
   draft = R.generate(gen);
   try { d = d?.S ? d : JSON.parse(localStorage.getItem(SAVE)); } catch { d = null; }
   try { if (d) { unpack(d); if (['play', 'test', 'map'].includes(d.tab)) tab = d.tab; } } catch { S = null; try { draft = R.checkMap(d.draft); } catch {} } // an unusable game still leaves its map to edit
-  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed });
+  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed, ruleset: setup.ruleset });
   B.colours(); B.setGrid(look.grid); render();
   const ro = new ResizeObserver(() => fit()); ro.observe($('#scroll'));
   const theme = () => { B.colours(); paint(); };
