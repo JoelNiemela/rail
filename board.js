@@ -3,9 +3,8 @@
 const Q = Math.sqrt(3), R = root.Rail;
 let cv, g, s = 20, W = 0, H = 0, pad = 0, C = {}, base = document.createElement('canvas'), baseKey = '', mapId = 0, lastMap = null;
 const vars = ['sheet', 'ink', 'soft', 'tint', 'p0', 'p1', 'p2', 'p3', 'sea', 'river', 'dot', 'grid'];
-// The viewer's own pictures, if any. Position and size are percentages of the board.
-let art = { on: false, board: null, train: null, x: 0, y: 0, w: 100, h: 100, marks: true, grid: false };
-const setArt = a => { art = { ...art, ...a }; baseKey = ''; };
+let grid = false; // stronger hex outlines
+const setGrid = on => { grid = !!on; baseKey = ''; };
 const probe = document.createElement('i'); probe.hidden = true;
 function colours() {
   document.body.append(probe);
@@ -40,21 +39,20 @@ function railHex(c, m, i, nb) {
   }
 }
 function drawBase(m) {
-  const c = base.getContext('2d'), d = base.width / W, nb = R.neighbours(m), pic = art.on && art.board, marks = !pic || art.marks;
+  const c = base.getContext('2d'), d = base.width / W, nb = R.neighbours(m);
   c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = C.sheet; c.fillRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
-  if (pic) c.drawImage(pic, W * art.x / 100, H * art.y / 100, W * art.w / 100, H * art.h / 100);
   for (let i = 0; i < m.t.length; i++) {
     const [x, y] = xy(m, i), t = m.t[i];
-    hexPath(c, x, y, 1.01); if (!pic) { c.fillStyle = t === '~' ? C.sea : t === 'M' ? RAIL.hill : C.sheet; c.fill(); }
-    if (t !== '~') { hexPath(c, x, y); c.strokeStyle = art.grid ? C.soft : pic ? C.dot : C.grid; c.lineWidth = art.grid ? Math.max(1.2, s * .06) : 1; c.stroke(); }
+    hexPath(c, x, y, 1.01); c.fillStyle = t === '~' ? C.sea : t === 'M' ? RAIL.hill : C.sheet; c.fill();
+    if (t !== '~') { hexPath(c, x, y); c.strokeStyle = grid ? C.soft : C.grid; c.lineWidth = grid ? Math.max(1.2, s * .06) : 1; c.stroke(); }
   }
-  if (marks) for (let i = 0; i < m.t.length; i++) { // coast, then relief
+  for (let i = 0; i < m.t.length; i++) { // coast, then relief
     const [x, y] = xy(m, i), t = m.t[i];
     if (R.isAbroad(m, i)) { hexPath(c, x, y, 1.01); c.fillStyle = C.soft; c.globalAlpha = .3; c.fill(); c.globalAlpha = 1; } 
     railHex(c, m, i, nb[i]);
   }
   c.strokeStyle = C.river; c.lineWidth = s * 0.2;
-  if (marks) for (const k of m.rivers) {
+  for (const k of m.rivers) {
     const [a, b] = k.split('_').map(Number), e = side(m, a, b), w = (hash(a, b) - .5) * s * .4;
     c.beginPath(); c.moveTo(e[0], e[1]); c.quadraticCurveTo((e[0] + e[2]) / 2 + (e[3] - e[1]) / s * w, (e[1] + e[3]) / 2 - (e[2] - e[0]) / s * w, e[2], e[3]); c.stroke();
   }
@@ -72,14 +70,8 @@ function marker(m, a, b, colour, off, live) { // a felt-tip stroke: slightly bow
 function train(x, y, colour, on) { // a plain wooden block, as in the box
   const z = s * .62; g.save(); g.translate(x, y - s * .2); g.lineJoin = 'round';
   if (on) { g.strokeStyle = C.ink; g.lineWidth = s * .08; g.setLineDash([s * .2, s * .15]); g.beginPath(); g.arc(0, 0, z * 1.55, 0, 7); g.stroke(); g.setLineDash([]); }
-  if (art.on && art.train) {
-    const k = z * 2.3 / Math.max(art.train.width, art.train.height), w = art.train.width * k, h = art.train.height * k;
-    g.beginPath(); g.ellipse(0, z * .62, z * 1.1, z * .3, 0, 0, 7); g.fillStyle = colour; g.fill(); // whose train it is
-    g.drawImage(art.train, -w / 2, z * .7 - h, w, h);
-  } else {
-    const face = (pts, shade) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(a * z, b * z); g.closePath(); g.fillStyle = colour; g.fill(); g.fillStyle = shade; g.fill(); g.strokeStyle = C.sheet; g.lineWidth = s * .05; g.stroke(); };
-    face([[-1, -.3], [.7, -.3], [.7, .55], [-1, .55]], '#0000'); face([[-1, -.3], [-.65, -.7], [1.05, -.7], [.7, -.3]], '#fff5'); face([[.7, -.3], [1.05, -.7], [1.05, .15], [.7, .55]], '#0004');
-  }
+  const face = (pts, shade) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(a * z, b * z); g.closePath(); g.fillStyle = colour; g.fill(); g.fillStyle = shade; g.fill(); g.strokeStyle = C.sheet; g.lineWidth = s * .05; g.stroke(); };
+  face([[-1, -.3], [.7, -.3], [.7, .55], [-1, .55]], '#0000'); face([[-1, -.3], [-.65, -.7], [1.05, -.7], [.7, -.3]], '#fff5'); face([[.7, -.3], [1.05, -.7], [1.05, .15], [.7, .55]], '#0004');
   g.restore();
 }
 // v: {map, S, routes, hover, hints, from, coords, costs, heat, targets, turn, hideGame}
@@ -125,5 +117,5 @@ function hit(m, ev) { // nearest hex, its distance, and the neighbour the pointe
   let j = -1, nd = 1e9; for (const k of R.neighbours(m)[i]) if (k >= 0) { const [u, v] = xy(m, k), d = Math.hypot(u - x, v - y); if (d < nd) { nd = d; j = k; } }
   return { i, near: bd < s * .72, lean: j };
 }
-root.Board = { size, paint, hit, colours, setArt };
+root.Board = { size, paint, hit, colours, setGrid };
 })(globalThis);

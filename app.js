@@ -26,58 +26,13 @@ function unpack(d) {
 }
 const LANDAT = (m, i) => Number.isInteger(i) && i >= 0 && i < m.t.length && m.t[i] !== '~';
 
-// ---------- board look: the viewer's own pictures, kept only in this browser ----------
+// ---------- board look ----------
 const LOOK = 'inkrail-look-1';
-let look = { on: false, x: 0, y: 0, w: 100, h: 100, marks: true, grid: false }, pics = { board: null, train: null };
-try { look = { ...look, ...JSON.parse(localStorage.getItem(LOOK)) }; } catch {}
-const store = (mode, f) => new Promise((ok, no) => {
-  const q = indexedDB.open('inkrail-pictures', 1); q.onupgradeneeded = () => q.result.createObjectStore('p'); q.onerror = () => no(q.error);
-  q.onsuccess = () => { const r = f(q.result.transaction('p', mode).objectStore('p')); r.onsuccess = () => { ok(r.result); q.result.close(); }; r.onerror = () => no(r.error); };
-});
-const toImage = blob => new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(blob); i.onload = () => { URL.revokeObjectURL(u); i.width && i.height ? ok(i) : no(Error('empty')); }; i.onerror = () => { URL.revokeObjectURL(u); no(Error('unreadable')); }; i.src = u; });
-function setLook(a) { look = { ...look, ...a }; try { localStorage.setItem(LOOK, JSON.stringify(look)); } catch {} B.setArt({ ...look, ...pics }); paint(); }
-async function addPic(which, file) {
-  if (!file) return;
-  try { pics[which] = await toImage(file); } catch { say('That file is not a picture this browser can read.', true); return; }
-  setLook({ on: true, preset: '' });
-  try { await store('readwrite', s => s.put(file, which)); say('Picture loaded. It stays in this browser.'); } catch { say('Picture loaded, but this browser will not remember it.'); }
-  render();
-}
-// Presets: pictures and alignment saved together under a name, in this browser only.
-let presets = [];
-const listPresets = async () => { try { presets = (await store('readonly', s => s.getAllKeys())).filter(k => String(k).startsWith('preset:')).map(k => k.slice(7)); } catch { presets = []; } };
-async function savePreset(name) {
-  name = name.trim().slice(0, 30);
-  if (!name) return say('Give the preset a name first.', true);
-  if (!pics.board && !pics.train) return say('Load a picture first.', true);
-  try {
-    const board = await store('readonly', s => s.get('board')), train = await store('readonly', s => s.get('train'));
-    await store('readwrite', s => s.put({ look: { ...look, preset: name }, board, train }, 'preset:' + name));
-    setLook({ preset: name }); await listPresets(); say('Saved preset ' + name + ' in this browser.');
-  } catch { say('This browser could not save the preset.', true); }
-  render();
-}
-async function usePreset(name) {
-  try {
-    const q = await store('readonly', s => s.get('preset:' + name)), next = {};
-    for (const k of ['board', 'train']) { next[k] = q[k] ? await toImage(q[k]) : null; await store('readwrite', s => q[k] ? s.put(q[k], k) : s.delete(k)); }
-    pics = next; setLook({ ...q.look, on: true, preset: name }); say('Using preset ' + name + '.');
-  } catch { say('That preset could not be opened.', true); }
-  render();
-}
-async function loadPics() {
-  await listPresets();
-  for (const k of ['board', 'train']) try { const f = await store('readonly', s => s.get(k)); if (f) pics[k] = await toImage(f); } catch {}
-  setLook({}); panel();
-}
+let look = { grid: false };
+try { look.grid = !!JSON.parse(localStorage.getItem(LOOK))?.grid; } catch {}
+function setLook(a) { look = { ...look, ...a }; try { localStorage.setItem(LOOK, JSON.stringify(look)); } catch {} B.setGrid(look.grid); paint(); }
 const lookBox = () => `<section><details id="look"><summary>Board look</summary>
-  <label>Artwork<select id="lk-on" data-in="lookOn">${opts([[0, 'Rail'], [1, 'My own pictures'], ...presets.map(n => ['p:' + n, n])], look.on ? presets.includes(look.preset) ? 'p:' + look.preset : 1 : 0)}</select></label>
-  <label class="ck"><input type="checkbox" id="lk-grid" data-in="look" data-v="grid" ${look.grid ? 'checked' : ''}>Strong grid</label>
-  ${look.on ? `<p class="soft">Use pictures you own or have the right to use. They stay in this browser and are not uploaded.</p>
-  ${[['board', 'Board picture'], ['train', 'Train picture']].map(([k, t]) => `<label>${t}<input type="file" id="lk-f${k}" data-in="pic" data-v="${k}" accept="image/*" style="width:200px"></label>${pics[k] ? btn('dropPic', 'Remove ' + t.toLowerCase(), `data-v="${k}"`) : ''}`).join('')}
-  ${pics.board ? [['x', 'Move across', -50, 50], ['y', 'Move down', -50, 50], ['w', 'Width', 50, 200], ['h', 'Height', 50, 200]].map(([k, t, a, b]) => `<label><span style="width:110px">${t}</span><input type="range" id="lk-${k}" data-in="look" data-v="${k}" min="${a}" max="${b}" step="0.5" value="${look[k]}"><output style="width:44px">${look[k]}</output></label>`).join('') + `<label class="ck"><input type="checkbox" id="lk-marks" data-in="look" data-v="marks" ${look.marks ? 'checked' : ''}>Show terrain marks on top</label>
-  <p class="soft">The picture is only a backdrop. Track costs come from the map, so set the size, terrain and towns to match in the Map editor.</p>` : ''}
-  ${pics.board || pics.train ? `<label>Preset name<input id="lk-name" value="${esc(look.preset || '')}" maxlength="30" style="width:200px"></label><div class="row">${btn('savePreset', 'Save as preset')}${presets.includes(look.preset) ? btn('delPreset', 'Delete preset') : ''}</div>` : ''}` : ''}</details></section>`;
+  <label class="ck"><input type="checkbox" id="lk-grid" data-in="look" ${look.grid ? 'checked' : ''}>Strong grid</label></details></section>`;
 
 // ---------- actions and history ----------
 const snap = () => { const { map, ...rest } = S; return { j: JSON.stringify(rest), map }; };
@@ -334,9 +289,6 @@ function runSim() {
 async function copy(text, box) { $(box).value = text; try { await navigator.clipboard.writeText(text); say('Copied.'); } catch { $(box).select(); say('Copying was blocked. The text is in the box, selected.'); } }
 const setSeats = () => { setup.seats = setup.seats.filter(x => x && x !== 'none'); };
 const DO = {
-  savePreset: () => { savePreset($('#lk-name').value); },
-  delPreset: async () => { const n = look.preset; try { await store('readwrite', s => s.delete('preset:' + n)); } catch {} await listPresets(); setLook({ preset: '' }); say('Deleted preset ' + n + '.'); render(); },
-  dropPic: v => { pics[v] = null; setLook({}); store('readwrite', s => s.delete(v)).catch(() => {}); },
   roll: () => act(() => R.roll(S), true), 
   end: () => { from = -1; act(() => R.endTurn(S), true); }, undo, redo: redoIt,
   inspect: v => { opt.inspect = v; last = from = -1; },
@@ -382,7 +334,7 @@ document.addEventListener('click', e => {
 });
 const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
 const IN = {
-  lookOn: e => { if (e.value.startsWith('p:')) usePreset(e.value.slice(2)); else setLook({ on: e.value === '1', preset: '' }); }, look: (e, v) => setLook({ [v]: e.type === 'checkbox' ? e.checked : +e.value }), pic: (e, v) => { addPic(v, e.files[0]); },
+  look: e => setLook({ grid: e.checked }),
   newMap: e => { newMap = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
@@ -393,7 +345,7 @@ const IN = {
   townName: (e, v) => { markMap(); editMap({ towns: draft.towns.map((t, i) => i === +v ? { ...t, name: e.value.trim() || t.name } : t) }); }
 };
 document.addEventListener('change', e => { const f = IN[e.target.dataset?.in]; if (f) { f(e.target, e.target.dataset.v); render(); } });
-document.addEventListener('input', e => { if (e.target.type === 'range') { const o = e.target.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = e.target.value; if (e.target.dataset.in === 'look') IN.look(e.target, e.target.dataset.v); } });
+document.addEventListener('input', e => { if (e.target.type === 'range') { const o = e.target.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = e.target.value; } });
 document.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA|SUMMARY/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
@@ -409,7 +361,7 @@ function boot(d) {
   try { d = d?.S ? d : JSON.parse(localStorage.getItem(SAVE)); } catch { d = null; }
   try { if (d) { unpack(d); if (['play', 'test', 'map'].includes(d.tab)) tab = d.tab; } } catch { S = null; try { draft = R.checkMap(d.draft); } catch {} } // an unusable game still leaves its map to edit
   if (!S) S = R.newGame(R.PRESETS[0].map, { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed });
-  B.colours(); B.setArt({ ...look, ...pics }); render(); loadPics();
+  B.colours(); B.setGrid(look.grid); render();
   const ro = new ResizeObserver(() => fit()); ro.observe($('#scroll'));
   const theme = () => { B.colours(); paint(); };
   const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
