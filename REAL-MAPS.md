@@ -143,3 +143,316 @@ All data retrieved 2026-12-23. Computed by script from that data.
 | Swansea | geonames:2636432 | 51.62079 | -3.94323 | 300352 | 1030 | 13.51 |  |
 | Plymouth | geonames:2640194 | 50.37153 | -4.14305 | 260203 | 1270 | 13.942 |  |
 | Hayle | geonames:2647258 | 50.18392 | -5.42137 | 8210 | 1295 | 6.877 |  |
+
+# Large Stockholm
+
+All data retrieved 2026-12-23; nothing new was downloaded for this map. Built by src/large.py (with lib.py, stations.py, hexgeo.py); every position is computed from the data, none is placed by hand.
+
+## Datasets
+
+- **OpenStreetMap via Overpass API (stations, coastline, natural=water, waterway=river/canal; box lat 59.10-59.70, lon 17.45-18.60; the extract already downloaded for the Stockholm map, snapshot 2026-12-23)**: https://overpass-api.de/api/interpreter. Licence: ODbL 1.0. Attribution: © OpenStreetMap contributors, https://www.openstreetmap.org/copyright.
+- **Fakta om SL och länet 2022, Region Stockholm, pp. 33-37: boardings per station, average winter weekday 2022**: https://web.archive.org/web/20250617113906/https://www.regionstockholm.se/4a2748/contentassets/d6c4da12e11843c0ab8249c297dfd8fe/fakta-om-sl-och-lanet-2022.pdf. Licence: no open licence stated in the text of the PDF; only the figures are used. Attribution: Source: Region Stockholm, Fakta om SL och länet 2022. The original URL returns 404, so the Internet Archive copy was used. The figures are diagram labels, transcribed earlier by reading the page images into src/sl2022.tsv (copied unchanged from the Stockholm map).
+- **Terrain Tiles (Tilezen/Mapzen, Terrarium PNG), zoom 10**: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png. Licence: open, per-source attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md. Attribution: Mapzen terrain tiles. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+## Board
+
+- 55 x 61 hexes (3355), 0.58 km between hex centres in a row, rows 0.5023 km apart; pointy-top hexes, odd rows shifted half a hex east.
+- Azimuthal equidistant projection on a sphere about 59.33925, 18.05559; a point belongs to the hex whose centre is nearest. Hex 0 (north-west) centre [59.4745, 17.7757], last hex (south-east) centre [59.2034, 18.3281].
+- Area wanted: every station between lat 59.212 and 59.468, lon 17.8 and 18.318; the board is that box plus a margin of 2 hexes.
+
+## Rules and thresholds
+
+- Water: OSM natural=water polygons, the sea side of OSM coastlines, and rivers/canals drawn 3 pixels wide, in a raster of 40 pixels per hex (14.5 m per pixel). A hex is ~ when at least half its area is water. (The extract leaves out natural water areas with an outline under 1500 m.)
+- River sides: each land hex stands for its largest connected piece of dry land (for a station hex, the piece under the station). Where the pieces of two neighbouring land hexes are not joined by dry land inside those two hexes, their shared side is a river side. A lone side touching neither another river side nor a ~ hex is dropped.
+- High ground: local relief, i.e. 95th minus 5th percentile of land elevation inside the hex (zoom 10 tiles, about 78 m per sample), at least **21 m**. The threshold is the whole metre whose share of land hexes is nearest 17.5%: 18.6% before, 17.9% after station hexes are made plain. This is not mountain, only the hillier part of a low region.
+- Stations: every row of the SL boardings table (metro, commuter rail, Lidingöbanan, Roslagsbanan, Nockebybanan, Tvärbanan, Saltsjöbanan) joined to an OSM station node by name and by the OSM station class of that line. All 249 rows found a node.
+- Interchanges: stations of different lines within 350 m of each other (or with the same name within 700 m) are one station; their boardings are added. Name and position are those of the metro station if there is one, otherwise of the busiest. Stations of the same line are never merged.
+- Placing: busiest first. A station takes the hex it lies in; if a busier station already has that hex it is dropped. A station in a ~ hex moves to the nearest neighbouring land hex that is free. A station in high ground stays put and its hex is made plain, because the game needs that. No minimum spacing.
+- Hex size: the grid was tried at 11 sizes, each at 36 shifts (sixths of a hex east and of a row north) against the water raster; see the table below. Chosen: the coarsest size with a shift at which no station is dropped and none is cut off from the main land.
+- Numbers: one per station, 1001, 1002, ... along a short open route through all stations (nearest neighbour from 16 starts, each improved by 2-opt, shortest kept; north end first). Starts: the 4 largest boardings figures.
+
+## Hex sizes tried
+
+| km per hex | Board | Hexes | Dropped: fewest / median / most over 36 shifts | Shifts with none dropped | Shifts with a station cut off by water | Best shift without cut-off: dropped | moved off water |
+|---|---|---|---|---|---|---|---|
+| 0.75 | 44 x 48 | 2112 | 5 / 13 / 17 | 0 | 8 | Årstafältet, Trekanten, Alléparken, Nacka, Stocksund | Gamla stan, Ropsten, Gåshaga brygga, Torsvik/Millesgården |
+| 0.7 | 47 x 52 | 2444 | 5 / 10 / 16 | 0 | 11 | Luma, Skärmarbrink, Årstadal, Bromma Blocks, Nockeby | Gamla stan, Gröndal, Alviks strand, Gåshaga brygga, Lillängen |
+| 0.66 | 49 x 54 | 2646 | 4 / 8 / 11 | 0 | 11 | Hötorget, Sandsborg, Trekanten, Tattby | none |
+| 0.62 | 52 x 58 | 3016 | 2 / 5 / 10 | 0 | 14 | Gamla stan, Enskede gård | Stora Essingen |
+| 0.6 | 54 x 59 | 3186 | 2 / 4 / 8 | 0 | 14 | Hötorget, Mariatorget | Torsvik/Millesgården |
+| 0.58 | 55 x 61 | 3355 | 0 / 4 / 7 | 1 | 17 | none | Stora Essingen, Gåshaga brygga, Ringvägen |
+| 0.55 | 58 x 64 | 3712 | 1 / 3 / 6 | 0 | 25 | Gåshaga brygga | none |
+| 0.52 | 61 x 68 | 4148 | 0 / 2 / 5 | 4 | 27 | Ålstens gård | Stora Essingen, Gåshaga brygga |
+| 0.5 | 63 x 70 | 4410 | 0 / 1 / 4 | 11 | 27 | none | Gamla stan, Alviks strand, Saltsjöbaden, Gåshaga brygga |
+| 0.45 | 70 x 78 | 5460 | 0 / 1 / 2 | 18 | 31 | none | Stora Essingen, Saltsjöbaden, Gåshaga brygga |
+| 0.42 | 75 x 83 | 6225 | 0 / 0 / 1 | 31 | 33 | none | Gåshaga brygga |
+
+## Result
+
+- 197 stations. By main line: metro 100, commuter rail 18, Tvärbanan 20, Saltsjöbanan 16, Roslagsbanan 22, Lidingöbanan 12, Nockebybanan 9. Served by (an interchange counts for each of its lines): metro 100, commuter rail 22, Tvärbanan 28, Roslagsbanan 25, Lidingöbanan 13, Saltsjöbanan 17, Nockebybanan 9.
+- Terrain: water 17.3%, plain 67.9%, high ground 14.8% of all hexes; high ground is 17.9% of land. 341 river sides (5 stray ones dropped); the farthest river side is 0.48 hex from real water.
+- Position error (station to the centre of its hex): largest 0.477 km = 0.822 hex (Gåshaga brygga), mean 0.194 km. Stations moved off a water hex: Stora Essingen (64% water), Gåshaga brygga (81% water), Ringvägen (61% water).
+- Starts: T-Centralen, Odenplan, Slussen, Gullmarsplan. Stations cut off by water: none. Dropped for sharing a hex: none.
+- Station hexes made plain: Gullmarsplan, Alvik, Ropsten, Alby, Hallunda, Igelboda, Sickla kaj, Vårby gård, Huvudsta, Sickla udde, Norsborg, Masmo, Höglandstorget, Saltsjö-Järla, Solsidan, Ålstens gård, Saltsjö-Duvnäs, Torsvik/Millesgården, Östervik.
+- OSM station objects in the extract that no boardings row was joined to (not on the board): Stockholm Central (osm:node/25948183, inside the area); Upplands Väsby (osm:node/66919726); Arlanda södra (osm:node/662932750); Arlanda norra (osm:node/662932783); Södertälje syd (osm:node/7776408811); Rissne tunnelbanestation (osm:node/13540563755, inside the area); None (osm:way/1501321233, inside the area). Stockholm Central is the main-line station (commuter trains use Stockholm City, which is on the board inside T-Centralen); the other two inside the area are duplicate objects of Rissne and of an unnamed metro station outline. No station on the board lacks a boardings figure. Nockebybanan has no figure of its own for Alvik; it is inside the Alvik figure.
+
+## Merged interchanges
+
+- T-Centralen (metro, 134100, osm:node/4225502381) + Stockholm City (commuter, 54800, osm:node/5333401834)
+- Stockholm Odenplan (commuter, 34800, osm:node/1014177735) + Odenplan (metro, 32500, osm:node/4225502357)
+- Gullmarsplan (metro, 29200, osm:node/4225502326) + Gullmarsplan (tvarbanan, 11200, osm:node/10058360075)
+- Liljeholmen (metro, 23900, osm:node/4225502346) + Liljeholmen (tvarbanan, 12400, osm:node/10057237734)
+- Tekniska högskolan (metro, 17200, osm:node/60746176) + Stockholms östra (roslagsbanan, 12300, osm:node/31493940)
+- Sundbyberg (commuter, 12900, osm:node/1357212248) + Sundbybergs centrum (metro, 8200, osm:node/4225502379) + Sundbybergs centrum (tvarbanan, 4700, osm:node/10059059408)
+- Alvik (metro, 14700, osm:node/4225502307) + Alvik (tvarbanan, 7000, osm:node/10057977445)
+- Solna (commuter, 16000, osm:node/254641422) + Solna station (tvarbanan, 4000, osm:node/10059059406)
+- Årstaberg (commuter, 12200, osm:node/7124580794) + Årstaberg (tvarbanan, 7200, osm:node/10059519221)
+- Ropsten (metro, 13600, osm:node/4225502360) + Ropsten (lidingobanan, 5100, osm:node/12410362228)
+- Danderyds sjukhus (metro, 10500, osm:node/4225502316) + Mörby (roslagsbanan, 2000, osm:node/31494680)
+- Solna centrum (metro, 9300, osm:node/4225502373) + Solna centrum (tvarbanan, 3000, osm:node/10059059407)
+- Farsta strand (commuter, 4600, osm:node/7882040920) + Farsta strand (metro, 3600, osm:node/4225502319)
+- Universitetet (metro, 7200, osm:node/4225502386) + Universitetet (roslagsbanan, 950, osm:node/31493912)
+- Globen (metro, 5000, osm:node/4225502324) + Globen (tvarbanan, 3000, osm:node/10057237733)
+- Sickla (tvarbanan, 4500, osm:node/10647444766) + Sickla (saltsjobanan, 1200, osm:node/10057050580)
+
+## Stations in the data but outside the area
+
+| Station | Line | Boardings | Source ID | Lat | Lon |
+|---|---|---|---|---|---|
+| Arlanda central | commuter rail | 1800 | osm:node/662932765 | 59.64943 | 17.92850 |
+| Bro | commuter rail | 2400 | osm:node/8417596923 | 59.51229 | 17.63285 |
+| Bålsta | commuter rail | 2300 | osm:node/13031967127 | 59.56847 | 17.53354 |
+| Handen | commuter rail | 7200 | osm:node/7882228876 | 59.16644 | 18.13406 |
+| Jordbro | commuter rail | 3500 | osm:node/7882232270 | 59.14226 | 18.12649 |
+| Krigslida | commuter rail | 250 | osm:node/7882210203 | 59.10878 | 18.06519 |
+| Kungsängen | commuter rail | 4300 | osm:node/8417596922 | 59.47780 | 17.75222 |
+| Märsta | commuter rail | 7200 | osm:node/7882181878 | 59.62809 | 17.86102 |
+| Rosersberg | commuter rail | 1300 | osm:node/7882182319 | 59.58377 | 17.88003 |
+| Rotebro | commuter rail | 3800 | osm:node/25947919 | 59.47588 | 17.91464 |
+| Rönninge | commuter rail | 2300 | osm:node/7110993437 | 59.19352 | 17.75033 |
+| Södertälje Syd | commuter rail | 200 | osm:node/43487870 | 59.16256 | 17.64577 |
+| Södertälje centrum | commuter rail | 7600 | osm:node/7776408810 | 59.19160 | 17.62770 |
+| Södertälje hamn | commuter rail | 3700 | osm:node/7776408812 | 59.17845 | 17.64692 |
+| Tullinge | commuter rail | 4300 | osm:node/7110993436 | 59.20545 | 17.90424 |
+| Tumba | commuter rail | 8300 | osm:node/2831276467 | 59.19961 | 17.83631 |
+| Tungelsta | commuter rail | 650 | osm:node/7882199713 | 59.10267 | 18.04566 |
+| Upplands Väsby | commuter rail | 9000 | osm:node/13984881059 | 59.52112 | 17.89931 |
+| Vega | commuter rail | 2700 | osm:node/7869400053 | 59.18641 | 18.13568 |
+| Västerhaninge | commuter rail | 5400 | osm:node/7882218219 | 59.12307 | 18.10338 |
+| Östertälje | commuter rail | 3300 | osm:node/7776408809 | 59.18506 | 17.65850 |
+| Bällsta | Roslagsbanan | 450 | osm:node/267215057 | 59.52280 | 18.07211 |
+| Ekskogen | Roslagsbanan | 90 | osm:node/38464751 | 59.63904 | 18.22627 |
+| Frösunda | Roslagsbanan | 60 | osm:node/482602417 | 59.62466 | 18.17092 |
+| Kragstalund | Roslagsbanan | 1400 | osm:node/309274548 | 59.51013 | 18.07576 |
+| Kårsta | Roslagsbanan | 200 | osm:node/38486530 | 59.65676 | 18.26758 |
+| Lindholmen | Roslagsbanan | 450 | osm:node/281893188 | 59.58412 | 18.10926 |
+| Molnby | Roslagsbanan | 70 | osm:node/482598080 | 59.55779 | 18.08522 |
+| Ormsta | Roslagsbanan | 700 | osm:node/38464534 | 59.54574 | 18.07955 |
+| Tunagård | Roslagsbanan | 600 | osm:node/31494656 | 59.46899 | 18.30736 |
+| Täby kyrkby | Roslagsbanan | 1400 | osm:node/31496300 | 59.49302 | 18.06628 |
+| Täljö | Roslagsbanan | 200 | osm:node/59776507 | 59.47313 | 18.23524 |
+| Vallentuna | Roslagsbanan | 2100 | osm:node/267215149 | 59.53417 | 18.08006 |
+| Åkers Runö | Roslagsbanan | 550 | osm:node/59751300 | 59.48063 | 18.27038 |
+| Åkersberga | Roslagsbanan | 3300 | osm:node/59751301 | 59.47920 | 18.29816 |
+
+## Stations on the board
+
+| No | Station | Source ID | Lat | Lon | Lines | Boardings | Hex | Hex centre lat | lon | Error km | Error hex | Added together |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1001 | Österskär | osm:node/31495675 | 59.46122 | 18.31110 | Roslagsbanan | 500 | 217 | 59.46096 | 18.31479 | 0.21 | 0.36 |  |
+| 1002 | Rydbo | osm:node/31495563 | 59.46539 | 18.18506 | Roslagsbanan | 250 | 150 | 59.46566 | 18.18649 | 0.086 | 0.15 |  |
+| 1003 | Arninge | osm:node/9306428671 | 59.45868 | 18.14134 | Roslagsbanan | 900 | 200 | 59.46119 | 18.14028 | 0.285 | 0.49 |  |
+| 1004 | Hägernäs | osm:node/31495501 | 59.45095 | 18.12481 | Roslagsbanan | 900 | 308 | 59.45216 | 18.11973 | 0.317 | 0.55 |  |
+| 1005 | Viggbyholm | osm:node/31495484 | 59.44927 | 18.10428 | Roslagsbanan | 1100 | 362 | 59.44765 | 18.10433 | 0.18 | 0.31 |  |
+| 1006 | Visinge | osm:node/31496263 | 59.46261 | 18.06316 | Roslagsbanan | 450 | 192 | 59.46121 | 18.05816 | 0.323 | 0.56 |  |
+| 1007 | Ensta | osm:node/5205931550 | 59.45199 | 18.06364 | Roslagsbanan | 500 | 303 | 59.45218 | 18.06842 | 0.271 | 0.47 |  |
+| 1008 | Tibble | osm:node/31495943 | 59.44219 | 18.06260 | Roslagsbanan | 1900 | 412 | 59.44314 | 18.05816 | 0.273 | 0.47 |  |
+| 1009 | Roslags Näsby | osm:node/31495130 | 59.43567 | 18.05807 | Roslagsbanan | 2500 | 522 | 59.43411 | 18.05815 | 0.173 | 0.30 |  |
+| 1010 | Enebyberg | osm:node/31494737 | 59.42546 | 18.05127 | Roslagsbanan | 200 | 631 | 59.42507 | 18.04790 | 0.196 | 0.34 |  |
+| 1011 | Täby centrum | osm:node/31495467 | 59.44430 | 18.07467 | Roslagsbanan | 3300 | 414 | 59.44314 | 18.07868 | 0.26 | 0.45 |  |
+| 1012 | Galoppfältet | osm:node/1723333457 | 59.44683 | 18.08459 | Roslagsbanan | 1500 | 360 | 59.44766 | 18.08381 | 0.102 | 0.18 |  |
+| 1013 | Näsbypark | osm:node/52179817 | 59.43022 | 18.09545 | Roslagsbanan | 1100 | 581 | 59.42959 | 18.09405 | 0.106 | 0.18 |  |
+| 1014 | Näsby allé | osm:node/240364135 | 59.42733 | 18.08522 | Roslagsbanan | 500 | 580 | 59.42959 | 18.08379 | 0.264 | 0.46 |  |
+| 1015 | Lahäll | osm:node/1354203309 | 59.42404 | 18.07412 | Roslagsbanan | 200 | 634 | 59.42507 | 18.07866 | 0.281 | 0.48 |  |
+| 1016 | Djursholms Ekeby | osm:node/245416833 | 59.41272 | 18.05759 | Roslagsbanan | 350 | 797 | 59.41152 | 18.05303 | 0.291 | 0.50 |  |
+| 1017 | Bråvallavägen | osm:node/31494703 | 59.40502 | 18.06048 | Roslagsbanan | 150 | 852 | 59.40701 | 18.05815 | 0.257 | 0.44 |  |
+| 1018 | Altorp | osm:node/245415815 | 59.41071 | 18.07288 | Roslagsbanan | 250 | 799 | 59.41152 | 18.07353 | 0.097 | 0.17 |  |
+| 1019 | Östberga | osm:node/245415819 | 59.40402 | 18.07396 | Roslagsbanan | 400 | 909 | 59.40249 | 18.07352 | 0.173 | 0.30 |  |
+| 1020 | Vendevägen | osm:node/245415816 | 59.39982 | 18.06781 | Roslagsbanan | 150 | 963 | 59.39797 | 18.06840 | 0.209 | 0.36 |  |
+| 1021 | Djursholms Ösby | osm:node/31494694 | 59.39817 | 18.05885 | Roslagsbanan | 850 | 962 | 59.39797 | 18.05815 | 0.045 | 0.08 |  |
+| 1022 | Mörby centrum | osm:node/4225502352 | 59.39858 | 18.03640 | metro | 5400 | 960 | 59.39797 | 18.03766 | 0.099 | 0.17 |  |
+| 1023 | Danderyds sjukhus | osm:node/4225502316 | 59.39095 | 18.04196 | metro, Roslagsbanan | 12500 | 1016 | 59.39345 | 18.04278 | 0.282 | 0.49 | Danderyds sjukhus (metro, 10500, osm:node/4225502316); Mörby (roslagsbanan, 2000, osm:node/31494680) |
+| 1024 | Stocksund | osm:node/31494789 | 59.38482 | 18.04377 | Roslagsbanan | 300 | 1126 | 59.38442 | 18.04279 | 0.071 | 0.12 |  |
+| 1025 | Bergshamra | osm:node/4225502312 | 59.38070 | 18.03740 | metro | 4200 | 1180 | 59.37990 | 18.03767 | 0.09 | 0.16 |  |
+| 1026 | Universitetet | osm:node/4225502386 | 59.36520 | 18.05460 | metro, Roslagsbanan | 8150 | 1347 | 59.36635 | 18.05303 | 0.156 | 0.27 | Universitetet (metro, 7200, osm:node/4225502386); Universitetet (roslagsbanan, 950, osm:node/31493912) |
+| 1027 | Odenplan | osm:node/4225502357 | 59.34299 | 18.04793 | metro, commuter rail | 67300 | 1621 | 59.34376 | 18.04792 | 0.086 | 0.15 | Stockholm Odenplan (commuter, 34800, osm:node/1014177735); Odenplan (metro, 32500, osm:node/4225502357) |
+| 1028 | Sankt Eriksplan | osm:node/4225502366 | 59.34054 | 18.03722 | metro | 14300 | 1675 | 59.33925 | 18.03258 | 0.3 | 0.52 |  |
+| 1029 | Rådhuset | osm:node/4225502362 | 59.33015 | 18.04426 | metro | 9600 | 1786 | 59.33021 | 18.04281 | 0.082 | 0.14 |  |
+| 1030 | Fridhemsplan | osm:node/4225502321 | 59.33295 | 18.03105 | metro | 40200 | 1729 | 59.33473 | 18.02747 | 0.284 | 0.49 |  |
+| 1031 | Stadshagen | osm:node/4225502376 | 59.33762 | 18.01588 | metro | 6400 | 1673 | 59.33924 | 18.01212 | 0.279 | 0.48 |  |
+| 1032 | Västra skogen | osm:node/4225502889 | 59.34735 | 18.00387 | metro | 6000 | 1562 | 59.34827 | 18.00188 | 0.152 | 0.26 |  |
+| 1033 | Huvudsta | osm:node/4225502334 | 59.34966 | 17.98707 | metro | 3000 | 1561 | 59.34827 | 17.99165 | 0.302 | 0.52 |  |
+| 1034 | Solna centrum | osm:node/4225502373 | 59.35951 | 17.99782 | metro, Tvärbanan | 12300 | 1396 | 59.36182 | 17.99674 | 0.265 | 0.46 | Solna centrum (metro, 9300, osm:node/4225502373); Solna centrum (tvarbanan, 3000, osm:node/10059059407) |
+| 1035 | Solna | osm:node/254641422 | 59.36649 | 18.00963 | commuter rail, Tvärbanan | 20000 | 1343 | 59.36634 | 18.01208 | 0.14 | 0.24 | Solna (commuter, 16000, osm:node/254641422); Solna station (tvarbanan, 4000, osm:node/10059059406) |
+| 1036 | Ulriksdal | osm:node/1300249017 | 59.38077 | 18.00038 | commuter rail | 4300 | 1176 | 59.37989 | 17.99671 | 0.23 | 0.40 |  |
+| 1037 | Näckrosen | osm:node/4225502354 | 59.36758 | 17.98179 | metro | 3800 | 1340 | 59.36633 | 17.98137 | 0.141 | 0.24 |  |
+| 1038 | Hallonbergen | osm:node/4225502328 | 59.37446 | 17.96911 | metro | 5800 | 1229 | 59.37536 | 17.97112 | 0.151 | 0.26 |  |
+| 1039 | Duvbo | osm:node/4225502317 | 59.36756 | 17.96430 | metro | 2000 | 1338 | 59.36632 | 17.96090 | 0.237 | 0.41 |  |
+| 1040 | Bällsta bro | osm:node/10059059409 | 59.36070 | 17.96300 | Tvärbanan | 2400 | 1393 | 59.36180 | 17.96603 | 0.211 | 0.36 |  |
+| 1041 | Sundbybergs centrum | osm:node/4225502379 | 59.36067 | 17.97245 | metro, commuter rail, Tvärbanan | 25800 | 1394 | 59.36181 | 17.97627 | 0.251 | 0.43 | Sundbyberg (commuter, 12900, osm:node/1357212248); Sundbybergs centrum (metro, 8200, osm:node/4225502379); Sundbybergs centrum (tvarbanan, 4700, osm:node/10059059408) |
+| 1042 | Solna Business Park | osm:node/7003376312 | 59.35942 | 17.97954 | Tvärbanan | 1600 | 1450 | 59.35729 | 17.98139 | 0.258 | 0.44 |  |
+| 1043 | Solna strand | osm:node/4225502374 | 59.35446 | 17.97319 | metro | 2300 | 1504 | 59.35277 | 17.97629 | 0.257 | 0.44 |  |
+| 1044 | Karlsbodavägen | osm:node/10058070355 | 59.35589 | 17.96128 | Tvärbanan | 1300 | 1448 | 59.35728 | 17.96093 | 0.156 | 0.27 |  |
+| 1045 | Bromma Blocks | osm:node/10058011115 | 59.35384 | 17.95698 | Tvärbanan | 650 | 1502 | 59.35276 | 17.95582 | 0.137 | 0.24 |  |
+| 1046 | Norra Ulvsunda | osm:node/10058011114 | 59.35028 | 17.96206 | Tvärbanan | 1800 | 1558 | 59.34825 | 17.96095 | 0.234 | 0.40 |  |
+| 1047 | Johannesfred | osm:node/10057977444 | 59.34275 | 17.96972 | Tvärbanan | 1900 | 1613 | 59.34373 | 17.96608 | 0.234 | 0.40 |  |
+| 1048 | Stora mossen | osm:node/4225502377 | 59.33456 | 17.96606 | metro | 2000 | 1723 | 59.33470 | 17.96610 | 0.016 | 0.03 |  |
+| 1049 | Abrahamsberg | osm:node/4225502304 | 59.33647 | 17.95376 | metro | 3200 | 1722 | 59.33469 | 17.95588 | 0.231 | 0.40 |  |
+| 1050 | Brommaplan | osm:node/4225502315 | 59.33828 | 17.93969 | metro | 9500 | 1666 | 59.33920 | 17.94052 | 0.112 | 0.19 |  |
+| 1051 | Bromma flygplats | osm:node/10058011116 | 59.35703 | 17.94678 | Tvärbanan | 350 | 1447 | 59.35727 | 17.95069 | 0.223 | 0.38 |  |
+| 1052 | Rissne | osm:node/4225502359 | 59.37558 | 17.94073 | metro | 5100 | 1226 | 59.37533 | 17.94040 | 0.033 | 0.06 |  |
+| 1053 | Rinkeby | osm:node/4225502358 | 59.38825 | 17.92838 | metro | 5800 | 1059 | 59.38887 | 17.92499 | 0.204 | 0.35 |  |
+| 1054 | Akalla | osm:node/4225502305 | 59.41558 | 17.91322 | metro | 5700 | 728 | 59.41596 | 17.91463 | 0.09 | 0.16 |  |
+| 1055 | Husby | osm:node/4225502333 | 59.40818 | 17.92867 | metro | 4500 | 839 | 59.40694 | 17.92492 | 0.253 | 0.44 |  |
+| 1056 | Kista | osm:node/4225502343 | 59.40312 | 17.94242 | metro | 12000 | 896 | 59.40244 | 17.94031 | 0.142 | 0.24 |  |
+| 1057 | Helenelund | osm:node/38152767 | 59.40906 | 17.96233 | commuter rail | 4600 | 788 | 59.41149 | 17.96078 | 0.284 | 0.49 |  |
+| 1058 | Sollentuna | osm:node/35690049 | 59.42839 | 17.94845 | commuter rail | 11000 | 567 | 59.42955 | 17.95047 | 0.172 | 0.30 |  |
+| 1059 | Häggvik | osm:node/35968307 | 59.44379 | 17.93288 | commuter rail | 2700 | 400 | 59.44309 | 17.93504 | 0.145 | 0.25 |  |
+| 1060 | Norrviken | osm:node/35968619 | 59.45911 | 17.92428 | commuter rail | 2000 | 179 | 59.46115 | 17.92471 | 0.227 | 0.39 |  |
+| 1061 | Kallhäll | osm:node/7882222326 | 59.45226 | 17.80721 | commuter rail | 5100 | 278 | 59.45195 | 17.81185 | 0.265 | 0.46 |  |
+| 1062 | Jakobsberg | osm:node/27594731 | 59.42387 | 17.83299 | commuter rail | 11400 | 610 | 59.42488 | 17.83256 | 0.115 | 0.20 |  |
+| 1063 | Barkarby | osm:node/8417596921 | 59.40520 | 17.86435 | commuter rail | 4900 | 833 | 59.40686 | 17.86342 | 0.193 | 0.33 |  |
+| 1064 | Hjulsta | osm:node/13722611828 | 59.39660 | 17.88822 | metro | 1700 | 945 | 59.39786 | 17.88397 | 0.278 | 0.48 |  |
+| 1065 | Tensta | osm:node/4225502384 | 59.39477 | 17.89969 | metro | 5100 | 1002 | 59.39336 | 17.89936 | 0.158 | 0.27 |  |
+| 1066 | Spånga | osm:node/27594767 | 59.38363 | 17.89818 | commuter rail | 7600 | 1112 | 59.38433 | 17.89940 | 0.104 | 0.18 |  |
+| 1067 | Vällingby | osm:node/4225502387 | 59.36393 | 17.87084 | metro | 9500 | 1329 | 59.36622 | 17.86877 | 0.28 | 0.48 |  |
+| 1068 | Johannelund | osm:node/4225502340 | 59.36795 | 17.85785 | metro | 700 | 1328 | 59.36620 | 17.85854 | 0.198 | 0.34 |  |
+| 1069 | Hässelby gård | osm:node/4225502335 | 59.36697 | 17.84391 | metro | 4600 | 1327 | 59.36619 | 17.84830 | 0.263 | 0.45 |  |
+| 1070 | Hässelby strand | osm:node/4225502336 | 59.36147 | 17.83246 | metro | 3500 | 1380 | 59.36164 | 17.83297 | 0.035 | 0.06 |  |
+| 1071 | Råcksta | osm:node/4225502361 | 59.35491 | 17.88185 | metro | 4100 | 1495 | 59.35269 | 17.88420 | 0.281 | 0.48 |  |
+| 1072 | Blackeberg | osm:node/4225502313 | 59.34847 | 17.88270 | metro | 3800 | 1550 | 59.34816 | 17.87910 | 0.207 | 0.36 |  |
+| 1073 | Islandstorget | osm:node/4225502339 | 59.34594 | 17.89375 | metro | 2300 | 1606 | 59.34366 | 17.89447 | 0.256 | 0.44 |  |
+| 1074 | Ängbyplan | osm:node/4225503124 | 59.34189 | 17.90741 | metro | 1000 | 1607 | 59.34368 | 17.90470 | 0.251 | 0.43 |  |
+| 1075 | Åkeshov | osm:node/4225503125 | 59.34214 | 17.92422 | metro | 1800 | 1609 | 59.34370 | 17.92516 | 0.181 | 0.31 |  |
+| 1076 | Nockeby | osm:node/13002462351 | 59.32873 | 17.91840 | Nockebybanan | 550 | 1774 | 59.33014 | 17.92010 | 0.184 | 0.32 |  |
+| 1077 | Nockeby torg | osm:node/13003746311 | 59.32905 | 17.92824 | Nockebybanan | 700 | 1775 | 59.33015 | 17.93032 | 0.171 | 0.29 |  |
+| 1078 | Olovslund | osm:node/13003746310 | 59.32791 | 17.93527 | Nockebybanan | 300 | 1830 | 59.32564 | 17.93545 | 0.253 | 0.44 |  |
+| 1079 | Höglandstorget | osm:node/13003746309 | 59.32333 | 17.94008 | Nockebybanan | 750 | 1886 | 59.32113 | 17.94058 | 0.246 | 0.42 |  |
+| 1080 | Ålstens gård | osm:node/13003754382 | 59.32062 | 17.95204 | Nockebybanan | 350 | 1887 | 59.32114 | 17.95080 | 0.091 | 0.16 |  |
+| 1081 | Ålstensgatan | osm:node/13004752170 | 59.32345 | 17.95648 | Nockebybanan | 750 | 1832 | 59.32566 | 17.95590 | 0.248 | 0.43 |  |
+| 1082 | Smedslätten | osm:node/13002430146 | 59.32089 | 17.96416 | Nockebybanan | 550 | 1888 | 59.32114 | 17.96103 | 0.18 | 0.31 |  |
+| 1083 | Klövervägen | osm:node/13002401470 | 59.32498 | 17.97377 | Nockebybanan | 800 | 1834 | 59.32567 | 17.97635 | 0.165 | 0.28 |  |
+| 1084 | Alléparken | osm:node/13002447226 | 59.32905 | 17.97422 | Nockebybanan | 550 | 1779 | 59.33019 | 17.97123 | 0.211 | 0.36 |  |
+| 1085 | Alviks strand | osm:node/10057977446 | 59.32889 | 17.98219 | Tvärbanan | 1000 | 1780 | 59.33019 | 17.98145 | 0.151 | 0.26 |  |
+| 1086 | Alvik | osm:node/4225502307 | 59.33340 | 17.98228 | metro, Tvärbanan | 21700 | 1725 | 59.33471 | 17.98656 | 0.283 | 0.49 | Alvik (metro, 14700, osm:node/4225502307); Alvik (tvarbanan, 7000, osm:node/10057977445) |
+| 1087 | Kristineberg | osm:node/4225502344 | 59.33256 | 18.00411 | metro | 4800 | 1782 | 59.33020 | 18.00191 | 0.291 | 0.50 |  |
+| 1088 | Thorildsplan | osm:node/4225502385 | 59.33145 | 18.01432 | metro | 6800 | 1783 | 59.33021 | 18.01213 | 0.186 | 0.32 |  |
+| 1089 | Stora Essingen | osm:node/10057977447 | 59.32477 | 17.99306 | Tvärbanan | 2300 | 1835 (moved from 1836) | 59.32568 | 17.98658 | 0.381 | 0.66 |  |
+| 1090 | Aspudden | osm:node/4225502308 | 59.30658 | 18.00239 | metro | 4000 | 2057 | 59.30762 | 18.00705 | 0.289 | 0.50 |  |
+| 1091 | Midsommarkransen | osm:node/4225502350 | 59.30161 | 18.01100 | metro | 4400 | 2113 | 59.30310 | 18.01217 | 0.179 | 0.31 |  |
+| 1092 | Telefonplan | osm:node/4225502383 | 59.29836 | 17.99820 | metro | 8000 | 2166 | 59.29858 | 17.99685 | 0.081 | 0.14 |  |
+| 1093 | Örnsberg | osm:node/4225503126 | 59.30534 | 17.98770 | metro | 3400 | 2055 | 59.30761 | 17.98661 | 0.26 | 0.45 |  |
+| 1094 | Axelsberg | osm:node/4225502309 | 59.30432 | 17.97441 | metro | 2200 | 2109 | 59.30308 | 17.97130 | 0.225 | 0.39 |  |
+| 1095 | Hägerstensåsen | osm:node/1332810633 | 59.29500 | 17.97792 | metro | 4700 | 2220 | 59.29405 | 17.98153 | 0.23 | 0.40 |  |
+| 1096 | Fruängen | osm:node/4225502322 | 59.28647 | 17.96488 | metro | 6700 | 2328 | 59.28501 | 17.96113 | 0.268 | 0.46 |  |
+| 1097 | Västertorp | osm:node/4225502388 | 59.29132 | 17.96669 | metro | 3200 | 2273 | 59.28953 | 17.96622 | 0.201 | 0.35 |  |
+| 1098 | Mälarhöjden | osm:node/4225502351 | 59.30050 | 17.95574 | metro | 1900 | 2162 | 59.29855 | 17.95598 | 0.216 | 0.37 |  |
+| 1099 | Bredäng | osm:node/1128662607 | 59.29478 | 17.93344 | metro | 5600 | 2215 | 59.29401 | 17.93046 | 0.19 | 0.33 |  |
+| 1100 | Sätra | osm:node/254879655 | 59.28576 | 17.92167 | metro | 4100 | 2324 | 59.28497 | 17.92028 | 0.118 | 0.20 |  |
+| 1101 | Skärholmen | osm:node/2392009092 | 59.27692 | 17.90675 | metro | 10100 | 2433 | 59.27592 | 17.91011 | 0.22 | 0.38 |  |
+| 1102 | Vårberg | osm:node/4225502890 | 59.27601 | 17.89065 | metro | 6200 | 2431 | 59.27590 | 17.88969 | 0.056 | 0.10 |  |
+| 1103 | Vårby gård | osm:node/2392108057 | 59.26508 | 17.88366 | metro | 3100 | 2540 | 59.26685 | 17.87952 | 0.307 | 0.53 |  |
+| 1104 | Norsborg | osm:node/4225502353 | 59.24390 | 17.81273 | metro | 2200 | 2808 | 59.24416 | 17.81334 | 0.045 | 0.08 |  |
+| 1105 | Hallunda | osm:node/4225502329 | 59.24328 | 17.82509 | metro | 3300 | 2809 | 59.24418 | 17.82354 | 0.133 | 0.23 |  |
+| 1106 | Alby | osm:node/4225502306 | 59.23931 | 17.84481 | metro | 5900 | 2867 | 59.23970 | 17.84907 | 0.246 | 0.42 |  |
+| 1107 | Fittja | osm:node/2392735103 | 59.24736 | 17.86070 | metro | 5100 | 2758 | 59.24875 | 17.85921 | 0.177 | 0.31 |  |
+| 1108 | Masmo | osm:node/4225502348 | 59.24986 | 17.88187 | metro | 1800 | 2760 | 59.24878 | 17.87962 | 0.175 | 0.30 |  |
+| 1109 | Flemingsberg | osm:node/7110863406 | 59.21860 | 17.94659 | commuter rail | 11600 | 3151 | 59.21724 | 17.94603 | 0.155 | 0.27 |  |
+| 1110 | Huddinge | osm:node/312051 | 59.23624 | 17.97873 | commuter rail | 8400 | 2934 | 59.23533 | 17.97656 | 0.16 | 0.28 |  |
+| 1111 | Stuvsta | osm:node/104345139 | 59.25420 | 17.99677 | commuter rail | 3500 | 2716 | 59.25341 | 17.99692 | 0.089 | 0.15 |  |
+| 1112 | Hagsätra | osm:node/60884889 | 59.26255 | 18.01277 | metro | 3400 | 2608 | 59.26245 | 18.01732 | 0.259 | 0.45 |  |
+| 1113 | Älvsjö | osm:node/5758700209 | 59.27855 | 18.01109 | commuter rail | 16700 | 2443 | 59.27600 | 18.01220 | 0.29 | 0.50 |  |
+| 1114 | Rågsved | osm:node/4225502364 | 59.25669 | 18.02845 | metro | 4500 | 2665 | 59.25793 | 18.03263 | 0.275 | 0.47 |  |
+| 1115 | Högdalen | osm:node/2069718820 | 59.26376 | 18.04306 | metro | 6600 | 2611 | 59.26245 | 18.04794 | 0.313 | 0.54 |  |
+| 1116 | Bandhagen | osm:node/4225502311 | 59.27030 | 18.04959 | metro | 3000 | 2501 | 59.27149 | 18.04793 | 0.162 | 0.28 |  |
+| 1117 | Stureby | osm:node/4225502378 | 59.27464 | 18.05582 | metro | 1800 | 2447 | 59.27601 | 18.05304 | 0.219 | 0.38 |  |
+| 1118 | Svedmyra | osm:node/4225502380 | 59.27749 | 18.06713 | metro | 2400 | 2448 | 59.27601 | 18.06325 | 0.276 | 0.48 |  |
+| 1119 | Sockenplan | osm:node/4225502372 | 59.28300 | 18.07028 | metro | 1700 | 2339 | 59.28504 | 18.07346 | 0.29 | 0.50 |  |
+| 1120 | Sandsborg | osm:node/4225502365 | 59.28569 | 18.09198 | metro | 2700 | 2341 | 59.28503 | 18.09389 | 0.13 | 0.22 |  |
+| 1121 | Blåsut | osm:node/4225502314 | 59.29050 | 18.09116 | metro | 3100 | 2285 | 59.28955 | 18.08878 | 0.171 | 0.29 |  |
+| 1122 | Globen | osm:node/4225502324 | 59.29406 | 18.07678 | metro, Tvärbanan | 8000 | 2229 | 59.29407 | 18.07347 | 0.188 | 0.32 | Globen (metro, 5000, osm:node/4225502324); Globen (tvarbanan, 3000, osm:node/10057237733) |
+| 1123 | Enskede gård | osm:node/4225502318 | 59.28929 | 18.07020 | metro | 1000 | 2283 | 59.28956 | 18.06836 | 0.109 | 0.19 |  |
+| 1124 | Linde | osm:node/10057237737 | 59.29326 | 18.06357 | Tvärbanan | 1800 | 2228 | 59.29407 | 18.06325 | 0.092 | 0.16 |  |
+| 1125 | Valla torg | osm:node/10059519223 | 59.29504 | 18.04847 | Tvärbanan | 2000 | 2227 | 59.29407 | 18.05304 | 0.281 | 0.48 |  |
+| 1126 | Årstafältet | osm:node/10059519222 | 59.29634 | 18.03952 | Tvärbanan | 1500 | 2170 | 59.29859 | 18.03771 | 0.27 | 0.47 |  |
+| 1127 | Årstaberg | osm:node/7124580794 | 59.29961 | 18.02808 | commuter rail, Tvärbanan | 19400 | 2169 | 59.29859 | 18.02750 | 0.118 | 0.20 | Årstaberg (commuter, 12200, osm:node/7124580794); Årstaberg (tvarbanan, 7200, osm:node/10059519221) |
+| 1128 | Årstadal | osm:node/10058360076 | 59.30587 | 18.02557 | Tvärbanan | 2400 | 2059 | 59.30762 | 18.02749 | 0.223 | 0.38 |  |
+| 1129 | Liljeholmen | osm:node/4225502346 | 59.31074 | 18.02313 | metro, Tvärbanan | 36300 | 2004 | 59.31214 | 18.02237 | 0.161 | 0.28 | Liljeholmen (metro, 23900, osm:node/4225502346); Liljeholmen (tvarbanan, 12400, osm:node/10057237734) |
+| 1130 | Trekanten | osm:node/10059453548 | 59.31420 | 18.01811 | Tvärbanan | 1300 | 1948 | 59.31666 | 18.01726 | 0.278 | 0.48 |  |
+| 1131 | Gröndal | osm:node/10059453547 | 59.31583 | 18.01064 | Tvärbanan | 2300 | 1947 | 59.31665 | 18.00704 | 0.224 | 0.39 |  |
+| 1132 | Hornstull | osm:node/4225502332 | 59.31642 | 18.03671 | metro | 13100 | 1950 | 59.31666 | 18.03770 | 0.062 | 0.11 |  |
+| 1133 | Zinkensdamm | osm:node/4225502891 | 59.31783 | 18.04919 | metro | 5500 | 1951 | 59.31666 | 18.04792 | 0.149 | 0.26 |  |
+| 1134 | Mariatorget | osm:node/4225502347 | 59.31712 | 18.06047 | metro | 13200 | 1952 | 59.31666 | 18.05815 | 0.141 | 0.24 |  |
+| 1135 | Stockholms södra | osm:node/5333656874 | 59.31335 | 18.06056 | commuter rail | 17300 | 2008 | 59.31214 | 18.06326 | 0.203 | 0.35 |  |
+| 1136 | Skanstull | osm:node/4225502367 | 59.30870 | 18.07596 | metro | 20100 | 2064 | 59.30762 | 18.07858 | 0.191 | 0.33 |  |
+| 1137 | Medborgarplatsen | osm:node/4225502349 | 59.31517 | 18.07321 | metro | 17500 | 1953 | 59.31666 | 18.06837 | 0.32 | 0.55 |  |
+| 1138 | Slussen | osm:node/4225502371 | 59.31932 | 18.07220 | metro | 67000 | 1899 | 59.32118 | 18.07348 | 0.219 | 0.38 |  |
+| 1139 | Gamla stan | osm:node/4225502323 | 59.32330 | 18.06700 | metro | 19800 | 1843 | 59.32569 | 18.06837 | 0.277 | 0.48 |  |
+| 1140 | Kungsträdgården | osm:node/4225502342 | 59.33084 | 18.07105 | metro | 6600 | 1789 | 59.33021 | 18.07349 | 0.155 | 0.27 |  |
+| 1141 | Östermalmstorg | osm:node/4225503127 | 59.33548 | 18.07769 | metro | 22900 | 1734 | 59.33473 | 18.07860 | 0.098 | 0.17 |  |
+| 1142 | T-Centralen | osm:node/4225502381 | 59.33189 | 18.06094 | metro, commuter rail | 188900 | 1788 | 59.33021 | 18.06326 | 0.229 | 0.39 | T-Centralen (metro, 134100, osm:node/4225502381); Stockholm City (commuter, 54800, osm:node/5333401834) |
+| 1143 | Hötorget | osm:node/4225502338 | 59.33583 | 18.06327 | metro | 21600 | 1733 | 59.33473 | 18.06837 | 0.315 | 0.54 |  |
+| 1144 | Rådmansgatan | osm:node/4225502363 | 59.34027 | 18.05907 | metro | 15100 | 1678 | 59.33925 | 18.06326 | 0.264 | 0.46 |  |
+| 1145 | Tekniska högskolan | osm:node/60746176 | 59.34579 | 18.07086 | metro, Roslagsbanan | 29500 | 1623 | 59.34376 | 18.06838 | 0.266 | 0.46 | Tekniska högskolan (metro, 17200, osm:node/60746176); Stockholms östra (roslagsbanan, 12300, osm:node/31493940) |
+| 1146 | Stadion | osm:node/4225502375 | 59.34229 | 18.08045 | metro | 7000 | 1624 | 59.34376 | 18.07861 | 0.195 | 0.34 |  |
+| 1147 | Karlaplan | osm:node/4225502341 | 59.33975 | 18.09229 | metro | 10300 | 1681 | 59.33924 | 18.09395 | 0.11 | 0.19 |  |
+| 1148 | Gärdet | osm:node/4937352125 | 59.34588 | 18.09888 | metro | 7800 | 1626 | 59.34376 | 18.09907 | 0.236 | 0.41 |  |
+| 1149 | Ropsten | osm:node/4225502360 | 59.35736 | 18.10240 | metro, Lidingöbanan | 18700 | 1462 | 59.35731 | 18.10420 | 0.102 | 0.18 | Ropsten (metro, 13600, osm:node/4225502360); Ropsten (lidingobanan, 5100, osm:node/12410362228) |
+| 1150 | Torsvik/Millesgården | osm:node/12409446403 | 59.36195 | 18.11780 | Lidingöbanan | 200 | 1408 | 59.36182 | 18.11956 | 0.101 | 0.17 |  |
+| 1151 | Baggeby | osm:node/12409446405 | 59.35704 | 18.13261 | Lidingöbanan | 650 | 1465 | 59.35729 | 18.13490 | 0.133 | 0.23 |  |
+| 1152 | Bodal | osm:node/12409446404 | 59.35411 | 18.13797 | Lidingöbanan | 450 | 1520 | 59.35277 | 18.14001 | 0.189 | 0.33 |  |
+| 1153 | Larsberg | osm:node/12409446402 | 59.35054 | 18.14600 | Lidingöbanan | 1400 | 1576 | 59.34825 | 18.14511 | 0.26 | 0.45 |  |
+| 1154 | AGA | osm:node/12410362227 | 59.34628 | 18.15649 | Lidingöbanan | 1200 | 1577 | 59.34824 | 18.15534 | 0.228 | 0.39 |  |
+| 1155 | Skärsätra | osm:node/12411803848 | 59.34336 | 18.17026 | Lidingöbanan | 600 | 1633 | 59.34371 | 18.17068 | 0.046 | 0.08 |  |
+| 1156 | Kottla | osm:node/12411803847 | 59.34443 | 18.17979 | Lidingöbanan | 400 | 1634 | 59.34370 | 18.18091 | 0.102 | 0.18 |  |
+| 1157 | Högberga | osm:node/12411803845 | 59.34427 | 18.19373 | Lidingöbanan | 350 | 1635 | 59.34369 | 18.19114 | 0.161 | 0.28 |  |
+| 1158 | Brevik | osm:node/12411803846 | 59.34840 | 18.20363 | Lidingöbanan | 650 | 1582 | 59.34819 | 18.20650 | 0.164 | 0.28 |  |
+| 1159 | Käppala | osm:node/12411803844 | 59.35263 | 18.21775 | Lidingöbanan | 1100 | 1528 | 59.35269 | 18.22187 | 0.233 | 0.40 |  |
+| 1160 | Gåshaga | osm:node/12410362225 | 59.35669 | 18.22720 | Lidingöbanan | 400 | 1474 | 59.35720 | 18.22701 | 0.059 | 0.10 |  |
+| 1161 | Gåshaga brygga | osm:node/12410362226 | 59.35688 | 18.23386 | Lidingöbanan | 400 | 1529 (moved from 1475) | 59.35268 | 18.23210 | 0.477 | 0.82 |  |
+| 1162 | Neglinge | osm:node/37014174 | 59.28851 | 18.29213 | Saltsjöbanan | 550 | 2305 | 59.28934 | 18.29305 | 0.106 | 0.18 |  |
+| 1163 | Ringvägen | osm:node/37014187 | 59.28309 | 18.30226 | Saltsjöbanan | 200 | 2416 (moved from 2361) | 59.28029 | 18.30320 | 0.316 | 0.54 |  |
+| 1164 | Saltsjöbaden | osm:node/37014205 | 59.27901 | 18.31228 | Saltsjöbanan | 500 | 2417 | 59.28027 | 18.31341 | 0.154 | 0.27 |  |
+| 1165 | Solsidan | osm:node/37002113 | 59.27091 | 18.29612 | Saltsjöbanan | 500 | 2525 | 59.27127 | 18.29293 | 0.186 | 0.32 |  |
+| 1166 | Erstaviksbadet | osm:node/37002098 | 59.27288 | 18.28523 | Saltsjöbanan | 70 | 2524 | 59.27129 | 18.28272 | 0.227 | 0.39 |  |
+| 1167 | Tattby | osm:node/12538998790 | 59.27952 | 18.28068 | Saltsjöbanan | 550 | 2414 | 59.28033 | 18.28278 | 0.149 | 0.26 |  |
+| 1168 | Tippen | osm:node/37002064 | 59.28419 | 18.27732 | Saltsjöbanan | 700 | 2359 | 59.28485 | 18.27770 | 0.077 | 0.13 |  |
+| 1169 | Igelboda | osm:node/36998371 | 59.28992 | 18.27544 | Saltsjöbanan | 3300 | 2303 | 59.28938 | 18.27263 | 0.171 | 0.29 |  |
+| 1170 | Fisksätra | osm:node/13440424495 | 59.29417 | 18.25615 | Saltsjöbanan | 2100 | 2247 | 59.29392 | 18.25733 | 0.073 | 0.13 |  |
+| 1171 | Östervik | osm:node/36995879 | 59.29499 | 18.23549 | Saltsjöbanan | 100 | 2245 | 59.29395 | 18.23690 | 0.141 | 0.24 |  |
+| 1172 | Saltsjö-Duvnäs | osm:node/294549037 | 59.30051 | 18.19892 | Saltsjöbanan | 250 | 2186 | 59.29851 | 18.20117 | 0.256 | 0.44 |  |
+| 1173 | Storängen | osm:node/36995817 | 59.30559 | 18.17794 | Saltsjöbanan | 250 | 2074 | 59.30757 | 18.18077 | 0.272 | 0.47 |  |
+| 1174 | Lillängen | osm:node/820269495 | 59.30510 | 18.16169 | Saltsjöbanan | 200 | 2072 | 59.30758 | 18.16033 | 0.287 | 0.49 |  |
+| 1175 | Saltsjö-Järla | osm:node/36995793 | 59.30686 | 18.14945 | Saltsjöbanan | 600 | 2071 | 59.30759 | 18.15012 | 0.09 | 0.16 |  |
+| 1176 | Nacka | osm:node/10057050581 | 59.30657 | 18.13053 | Saltsjöbanan | 350 | 2069 | 59.30761 | 18.12968 | 0.125 | 0.22 |  |
+| 1177 | Sickla | osm:node/10647444766 | 59.30684 | 18.12075 | Tvärbanan, Saltsjöbanan | 5700 | 2068 | 59.30761 | 18.11946 | 0.113 | 0.19 | Sickla (tvarbanan, 4500, osm:node/10647444766); Sickla (saltsjobanan, 1200, osm:node/10057050580) |
+| 1178 | Henriksdal | osm:node/10057050582 | 59.31213 | 18.10840 | Saltsjöbanan | 900 | 2012 | 59.31213 | 18.10414 | 0.242 | 0.42 |  |
+| 1179 | Sickla udde | osm:node/10058360078 | 59.30625 | 18.10884 | Tvärbanan | 2600 | 2067 | 59.30762 | 18.10924 | 0.154 | 0.27 |  |
+| 1180 | Sickla kaj | osm:node/10058360077 | 59.30276 | 18.10361 | Tvärbanan | 3300 | 2122 | 59.30310 | 18.10412 | 0.047 | 0.08 |  |
+| 1181 | Luma | osm:node/10057977443 | 59.30418 | 18.09590 | Tvärbanan | 3800 | 2121 | 59.30310 | 18.09391 | 0.165 | 0.28 |  |
+| 1182 | Mårtensdal | osm:node/10057977442 | 59.30268 | 18.08804 | Tvärbanan | 4000 | 2120 | 59.30311 | 18.08369 | 0.251 | 0.43 |  |
+| 1183 | Gullmarsplan | osm:node/4225502326 | 59.29953 | 18.08064 | metro, Tvärbanan | 40400 | 2174 | 59.29859 | 18.07858 | 0.157 | 0.27 | Gullmarsplan (metro, 29200, osm:node/4225502326); Gullmarsplan (tvarbanan, 11200, osm:node/10058360075) |
+| 1184 | Skärmarbrink | osm:node/4225502370 | 59.29558 | 18.08990 | metro | 2700 | 2231 | 59.29407 | 18.09390 | 0.282 | 0.49 |  |
+| 1185 | Hammarbyhöjden | osm:node/4225502330 | 59.29480 | 18.10433 | metro | 3200 | 2232 | 59.29407 | 18.10411 | 0.083 | 0.14 |  |
+| 1186 | Björkhagen | osm:node/146868479 | 59.29120 | 18.11549 | metro | 2600 | 2288 | 59.28954 | 18.11943 | 0.29 | 0.50 |  |
+| 1187 | Kärrtorp | osm:node/4225502345 | 59.28416 | 18.11463 | metro | 3200 | 2343 | 59.28503 | 18.11431 | 0.099 | 0.17 |  |
+| 1188 | Bagarmossen | osm:node/4225502310 | 59.27619 | 18.13134 | metro | 4400 | 2455 | 59.27598 | 18.13471 | 0.193 | 0.33 |  |
+| 1189 | Skarpnäck | osm:node/4225502368 | 59.26641 | 18.13299 | metro | 3500 | 2565 | 59.26695 | 18.13469 | 0.114 | 0.20 |  |
+| 1190 | Skogskyrkogården | osm:node/4225502369 | 59.27869 | 18.09540 | metro | 1500 | 2396 | 59.28052 | 18.09899 | 0.287 | 0.49 |  |
+| 1191 | Tallkrogen | osm:node/4225502382 | 59.27153 | 18.08606 | metro | 1700 | 2505 | 59.27148 | 18.08877 | 0.154 | 0.27 |  |
+| 1192 | Gubbängen | osm:node/4225502325 | 59.26362 | 18.08208 | metro | 3500 | 2614 | 59.26245 | 18.07855 | 0.239 | 0.41 |  |
+| 1193 | Hökarängen | osm:node/4225502337 | 59.25732 | 18.08285 | metro | 5300 | 2670 | 59.25793 | 18.08365 | 0.082 | 0.14 |  |
+| 1194 | Farsta | osm:node/4225502320 | 59.24335 | 18.09393 | metro | 8100 | 2836 | 59.24438 | 18.09894 | 0.307 | 0.53 |  |
+| 1195 | Farsta strand | osm:node/4225502319 | 59.23505 | 18.10207 | metro, commuter rail | 8200 | 2946 | 59.23534 | 18.09893 | 0.181 | 0.31 | Farsta strand (commuter, 4600, osm:node/7882040920); Farsta strand (metro, 3600, osm:node/4225502319) |
+| 1196 | Trångsund | osm:node/7882193502 | 59.22781 | 18.13039 | commuter rail | 2100 | 3059 | 59.22630 | 18.12950 | 0.176 | 0.30 |  |
+| 1197 | Skogås | osm:node/12988519946 | 59.21944 | 18.15339 | commuter rail | 4000 | 3117 | 59.22176 | 18.15497 | 0.273 | 0.47 |  |

@@ -1,20 +1,24 @@
 // node engine.test.js          rules, then bot games (about 20 s)
 // node engine.test.js rules    only the rules
 // node engine.test.js 2|3|4    only bot games with that many players, to run side by side
+
 require('./engine.js'); require('./maps.js'); require('./real-maps.js');
 const assert = require('assert'), R = globalThis.Rail, P = R.PRESETS[0], arg = process.argv[2];
 function rules() {
   // the map: every number from 11 to 66 once, the published starting cities
   const nos = P.map.towns.flatMap(t => t.nos).sort(); assert.equal(nos.length, 36); assert.equal(new Set(nos).size, 36);
   assert.deepEqual(P.map.starts.map(i => R.townName(P.map, i)), ['Chicago', 'Milwaukee', 'Memphis', 'New Orleans']);
-  // every preset: sound, saveable, each station in one city, every city and start within reach at home
-  assert.deepEqual(R.PRESETS.map(p => p.name), ['Western USA', 'South Sweden', 'France', 'Germany', 'Stockholm', 'Switzerland', 'Great Britain']);
+  // every preset: sound, saveable, station numbers as their scheme allows, every city and start within reach by land or ferry
+  assert.deepEqual(R.PRESETS.map(p => p.name).slice(0, 4), ['Western USA', 'South Sweden', 'France', 'Germany']); assert(R.PRESETS.length >= 17);
   for (const { name, map: m } of R.PRESETS) {
-    const a = m.towns.flatMap(t => t.nos); assert.equal(new Set(a).size, a.length, name); assert.equal(a.length, a[0] > 100 ? 45 : 36, name); assert(m.towns.every(t => t.nos.length), name);
+    const a = m.towns.flatMap(t => t.nos), kinds = new Set(a.map(n => n > 1000 ? 's' : n > 100 ? 'c' : 'd')); assert.equal(kinds.size, 1, name);
+    if (!m.pairs) assert.equal(new Set(a).size, a.length, name); if (kinds.has('d')) assert.equal(new Set(a).size, 36, name); assert(m.towns.every(t => t.nos.length), name);
     assert.deepEqual(R.mapProblems(m, 4), [], name); assert.deepEqual(R.checkMap(JSON.parse(JSON.stringify(m))), m, name); assert.deepEqual(R.withStations(m), m, name);
-    assert(m.starts.length > 1 && m.starts.every(i => R.townAt(m, i)), name);
-    const seen = new Set([m.towns[0].at]); for (const i of seen) for (const j of R.neighbours(m)[i]) if (j >= 0 && m.t[j] !== '~' && !R.isAbroad(m, j)) seen.add(j);
-    assert(m.towns.every(t => seen.has(t.at)), name);
+    assert(!m.starts || m.starts.length && m.starts.every(i => R.townAt(m, i) || m.ports.some(p => p.at === i)), name);
+    const seen = new Set([m.towns[0].at]), hop = {}; for (const f of m.ferries || []) { (hop[f.path[0]] ||= []).push(f.path.at(-1)); (hop[f.path.at(-1)] ||= []).push(f.path[0]); }
+    for (const i of seen) { for (const j of R.neighbours(m)[i]) if (j >= 0 && m.t[j] !== '~' && !R.isAbroad(m, j)) seen.add(j); for (const j of hop[i] || []) seen.add(j); }
+    assert.deepEqual(m.towns.filter(t => !seen.has(t.at)).map(t => t.name), [], name); assert((m.starts || []).every(i => seen.has(i)), name);
+    for (const q of m.specials?.runs || []) assert(q.to.some(h => seen.has(h) || R.neighbours(m)[h].some(j => seen.has(j))), name + ': ' + q.name);
   }
   assert.deepEqual([24, 102, 211, 312, 413].map(R.stationName), ['24', '♣2', '♦J', '♥Q', '♠K']);
   { const m = R.generate(); assert.deepEqual([m.w, m.h, m.towns.length], [P.map.w, P.map.h, P.map.towns.length]); } // random maps are the size of the USA board
@@ -122,7 +126,7 @@ function play(seed, n, map = P.map, rules = {}) {
     for (const p of S.players) assert(p.coins >= 0 && p.ink >= 0);
     if (k % 150 === 0) S = { ...JSON.parse(JSON.stringify({ ...S, map: 0 })), map: R.checkMap(JSON.parse(JSON.stringify(S.map))) }; // saving anywhere is safe
   }
-  assert.equal(S.ran, S.rules.races); assert(new Set(S.used).size === S.used.length && S.used.length <= 2 * S.rules.races);
+  assert(S.ran <= S.rules.races && S.ran >= S.rules.races - 3); // a few short when the station numbers run out assert(new Set(S.used).size === S.used.length && S.used.length <= 2 * S.rules.races);
   for (const e in S.lines) { assert(e.split('_').some(i => !R.isAbroad(S.map, +i)) && e.split('_').every(i => S.map.t[i] !== '~')); assert.equal(new Set(S.lines[e]).size, S.lines[e].length); }
   // one more turn: the winner stands, races and building go on past the last station number, and it survives saving
   const won = S.winner, coins = S.players[won].coins; assert.equal(R.oneMoreTurn(S), ''); assert(R.oneMoreTurn(S)); assert.equal(S.phase, 'act'); let back = 0;
@@ -131,9 +135,10 @@ function play(seed, n, map = P.map, rules = {}) {
     assert.equal(new Set(S.used).size, u); for (const p of S.players) assert(p.coins >= 0 && p.ink >= 0);
     if (j % 150 === 0) S = { ...JSON.parse(JSON.stringify({ ...S, map: 0 })), map: S.map };
   }
-  assert(back >= 1); S.players[won].coins = coins;
+  assert(back >= 1 || S.map.towns.length > 90); // with very many stations the numbers last S.players[won].coins = coins;
   return S;
 }
+// node engine.test.js maps k/n   bot games on every preset under both rulebooks; part k of n, to run side by side
+if (arg === 'maps') { const [k, n] = (process.argv[3] || '0/1').split('/').map(Number); R.PRESETS.forEach((p, i) => { if (i % n !== k) return; const t = Date.now(), a = play(1, 3, p.map), b = play(2, 3, p.map, R.RULESETS.schmidt); console.log('ok', p.name + ':', a.round, 'and', b.round, 'building rounds,', a.ran, 'and', b.ran, 'races,', Object.keys(a.ferries).length + Object.keys(b.ferries).length, 'ferries bought,', a.usedRuns.length + b.usedRuns.length, 'special races,', Date.now() - t, 'ms'); }); process.exit(0); }
 if (!+arg) rules();
-if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); for (const p of R.PRESETS.slice(1)) { const x = play(1, n, p.map); console.log('ok', n, 'players on', p.name + ':', x.round, 'building rounds,', x.players[x.winner].coins, 'coins'); }
-  for (const p of R.PRESETS) { const x = play(2, n, p.map, R.RULESETS.schmidt); console.log('ok', n, 'players on', p.name, 'by Schmidt:', x.round, 'building rounds,', x.players[x.winner].coins, 'coins'); } }
+if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); }

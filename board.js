@@ -111,7 +111,7 @@ function paint(v) {
     const n = {}; const order = S.players.map((_, i) => i).sort((a, b) => (a === S.turn) - (b === S.turn));
     for (const i of order) { const p = S.players[i]; if (p.at < 0) continue; const [x, y] = xy(m, p.at), k = n[p.at] = (n[p.at] || 0) + 1; train(x + (k - 1) * s * .35, y - (k - 1) * s * .4, C['p' + i], i === S.turn && S.phase !== 'over'); }
   }
-  const fs = Math.max(11, s * .66); g.font = '800 ' + fs + 'px Overpass,sans-serif'; g.lineJoin = 'round';
+  const fs = Math.max(m.towns.length > 80 ? 6.5 : 11, s * .66); // boards crowded with stations get smaller names g.font = '800 ' + fs + 'px Overpass,sans-serif'; g.lineJoin = 'round';
   g.font = '600 ' + fs * .85 + 'px Overpass,sans-serif'; for (const t of m.ports || []) { const [x, y] = xy(m, t.at), hw = g.measureText(t.name).width / 2 + 3, X = Math.min(W - hw, Math.max(hw, x)), Y = y + s * .8; g.lineWidth = fs * .3; g.strokeStyle = C.sheet; g.strokeText(t.name, X, Y); g.fillStyle = C.ink; g.fillText(t.name, X, Y); }
   g.font = '800 ' + fs + 'px Overpass,sans-serif';
   for (const t of m.towns) { const [x, y] = xy(m, t.at), hw = g.measureText(t.name).width / 2 + 3, X = Math.min(W - hw, Math.max(hw, x)), Y = y + s * .98; g.lineWidth = fs * .32; g.strokeStyle = C.sheet; g.strokeText(t.name, X, Y); g.fillStyle = C.ink; g.fillText(t.name, X, Y); }

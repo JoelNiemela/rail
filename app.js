@@ -295,7 +295,7 @@ const DO = {
   roll: () => act(() => R.roll(S), true), 
   end: () => { from = -1; act(() => R.endTurn(S), true); }, undo, redo: redoIt,
   inspect: v => { opt.inspect = v; last = from = -1; },
-  zoomIn: () => { zoom = Math.min(3, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
+  zoomIn: () => { zoom = Math.min(6, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
   ferry: v => act(() => R.buyFerry(S, +v)),
   oneMore: () => act(() => R.oneMoreTurn(S), true),
   again: () => { setSeats(); start(S.map); },

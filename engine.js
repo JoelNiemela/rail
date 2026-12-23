@@ -48,17 +48,20 @@ function neighbours(m) {
 const key = (a, b) => a < b ? a + '_' + b : b + '_' + a;
 const adjacent = (m, a, b) => neighbours(m)[a]?.includes(b);
 const townAt = (m, i) => m.towns.find(t => t.at === i);
-const townName = (m, i) => townAt(m, i)?.name || 'hex ' + i;
+const placeAt = (m, i) => townAt(m, i) || m.ports?.find(p => p.at === i);
+const townName = (m, i) => placeAt(m, i)?.name || 'hex ' + i;
 
 // ---------- map ----------
 const LAND = '.M';
 function trackCost(m, a, b, R = RULES) {
   const f = x => m.t[x] === '.' ? R.plain : m.t[x] === 'M' ? R.mountain : Infinity;
+  if (m.blocked?.length && blockedSet(m).has(key(a, b))) return Infinity; // an estuary too wide to bridge
   return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * R.river;
 }
+const blocks = new WeakMap(), blockedSet = m => { let s = blocks.get(m); if (!s) { s = new Set(m.blocked); blocks.set(m, s); } return s; };
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs'];
+const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked'];
 const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(m[k]))])), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
@@ -73,16 +76,17 @@ function checkMap(x) {
   // ports: named places without a station. ferries: sea routes between two land hexes. specials: races to places off the map.
   const land = i => Number.isInteger(i) && LAND.includes(m.t[i] || '?'), text = (v, n) => String(v ?? '').replace(/[<>&"']/g, '').slice(0, n);
   if (Array.isArray(x.ports)) m.ports = x.ports.map(p => Array.isArray(p) ? { at: p[0], name: p[1] } : p).filter(p => p && land(p.at)).map(p => ({ at: p.at, name: text(p.name, 24) || 'Port' }));
-  if (Array.isArray(x.ferries)) m.ferries = x.ferries.filter(f => f && Array.isArray(f.path) && f.path.length > 2 && land(f.path[0]) && land(f.path.at(-1)) && f.path.every((h, k) => (!k || adjacent(m, f.path[k - 1], h)) && (k === 0 || k === f.path.length - 1 || m.t[h] === '~')))
+  if (Array.isArray(x.ferries)) m.ferries = x.ferries.filter(f => f && Array.isArray(f.path) && f.path.length > 1 && land(f.path[0]) && land(f.path.at(-1)) && f.path.every((h, k) => (!k || adjacent(m, f.path[k - 1], h)) && (k === 0 || k === f.path.length - 1 || m.t[h] === '~')))
     .map(f => ({ name: text(f.name, 40) || 'Ferry', path: f.path.slice(), ...(f.cost >= 0 && { cost: +f.cost }), ...(f.fee >= 0 && { fee: +f.fee }) }));
   if (x.specials && Array.isArray(x.specials.runs)) {
     const runs = x.specials.runs.map(q => ({ name: text(q?.name, 40), roll: text(q?.roll, 6), to: (Array.isArray(q?.to) ? q.to : []).filter(land) })).filter(q => q.name && q.to.length), per = x.specials.per;
     if (runs.length) m.specials = { ...(Array.isArray(per) && per[0] > 0 && per[1] > per[0] && { per: [+per[0], +per[1]] }), runs };
   }
   if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
+  if (Array.isArray(x.blocked)) { m.blocked = []; for (const k of x.blocked) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.blocked.push(key(a, b)); } }
   if (x.pairs) m.pairs = true; // minor towns share a station number, two by two
   if (Array.isArray(x.notes)) m.notes = x.notes.slice(0, 20).map(n => text(n, 400));
-  if (Array.isArray(x.starts)) m.starts = x.starts.filter(i => townAt(m, i));
+  if (Array.isArray(x.starts)) m.starts = x.starts.filter(i => townAt(m, i) || m.ports?.some(p => p.at === i));
   if (Array.isArray(x.abroad)) m.abroad = x.abroad.filter(r => Array.isArray(r) && r.every(i => Number.isInteger(i) && i >= 0 && i < w * h)).map(r => [r[0], r[1]]);
   return m;
 }
@@ -182,7 +186,7 @@ function withStations(map) {
   const free = ALL.filter(n => !used.has(n));
   if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, Math.ceil(free.length / (T.length - i))); });
   for (const t of T) if (!t.nos.length) { const big = T.reduce((a, b) => b.nos.length > a.nos.length ? b : a), n = free.shift() ?? (big.nos.length > 1 ? big.nos.pop() : 0); if (n) t.nos.push(n); }
-  if (!cards) for (const n of free) if (T.length) T.reduce((a, b) => b.nos.length < a.nos.length ? b : a).nos.push(n);
+  if (!cards && !m.pairs) for (const n of free) if (T.length) T.reduce((a, b) => b.nos.length < a.nos.length ? b : a).nos.push(n);
   for (const t of T) t.nos.sort();
   return m;
 }
@@ -199,15 +203,16 @@ const abroad = new WeakMap();
 const isAbroad = (m, i) => { let s = abroad.get(m); if (!s) { s = new Set(); for (const [a, b] of m.abroad || []) for (let k = a; k <= b; k++) s.add(k); abroad.set(m, s); } return s.has(i); };
 const nos = t => t.nos || [];
 const sharing = (m, n) => m.towns.filter(t => nos(t).includes(n)).map(t => t.at); // the towns a station number stands for
-const minor = (m, i) => !!m.pairs && nos(townAt(m, i) || {}).some(n => sharing(m, n).length > 1);
+const minor = (m, i) => !!m.pairs && nos(townAt(m, i) || {}).every(n => sharing(m, n).length > 1); // a town with no number of its own
 const homes = S => { // the starting cities; on some maps all start in one city or all in the others
-  const s = (S.map.starts || []).filter(i => townAt(S.map, i)), all = s.length ? s : S.map.towns.map(t => t.at), solo = S.map.soloStart, first = S.players[0].home;
+  const s = (S.map.starts || []).filter(i => placeAt(S.map, i)), all = s.length ? s : S.map.towns.map(t => t.at), solo = S.map.soloStart, first = S.players[0].home;
   return solo === undefined || first < 0 || !all.includes(solo) ? all : first === solo ? [solo] : all.filter(i => i !== solo);
 };
 // ferries: bought once, then open to every train
 const ferryMaps = new WeakMap();
-const ferryEdge = (m, a, b) => { let s = ferryMaps.get(m); if (!s) { s = new Map(); (m.ferries || []).forEach((f, i) => f.path.forEach((h, k) => k && s.set(key(f.path[k - 1], h), i))); ferryMaps.set(m, s); } return s.get(key(a, b)); };
-const owners = (S, a, b) => { const L = S.lines[key(a, b)]; if (L?.length) return L; const f = ferryEdge(S.map, a, b), o = f === undefined ? undefined : S.ferries?.[f]; return o === undefined ? null : [o]; }; // whose track or ferry joins two hexes
+const ferryEdge = (m, a, b) => { let s = ferryMaps.get(m); if (!s) { s = new Map(); (m.ferries || []).forEach((f, i) => f.path.forEach((h, k) => { if (k) { const e = key(f.path[k - 1], h); s.set(e, [...(s.get(e) || []), i]); } })); ferryMaps.set(m, s); } return s.get(key(a, b)); }; // the ferries that sail between two hexes
+const boat = (S, a, b, pi) => { const o = (ferryEdge(S.map, a, b) || []).filter(i => S.ferries?.[i] !== undefined); return o.find(i => S.ferries[i] === pi) ?? o[0]; }; // one that is running, the player's own if there is one
+const owners = (S, a, b) => { const L = S.lines[key(a, b)]; if (L?.length) return L; const f = boat(S, a, b); return f === undefined ? null : [...new Set(ferryEdge(S.map, a, b).map(i => S.ferries?.[i]).filter(o => o !== undefined))]; }; // whose track or ferry joins two hexes
 const ferryPrice = (S, i) => S.map.ferries[i].cost ?? S.rules.ferryCost;
 function canBuyFerry(S, i, pi = S.turn) {
   const f = S.map.ferries?.[i], p = S.players[pi];
@@ -235,7 +240,7 @@ const richest = (S, up) => S.players.map((_, i) => i).sort((a, b) => (S.players[
 function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, ruleset = '' } = {}) {
   rules = { ...RULESETS[ruleset], ...rules };
   const r = { ...RULES, ...rules }, sp = map.specials;
-  if (sp && !('races' in rules)) r.races = RULES.races + Math.min(6, sp.runs.length); // special runs come on top of the usual races
+  if (sp && !('races' in rules)) r.races = RULES.races + Math.ceil(Math.min(6, sp.runs.length) / 2); // a special race uses one station number, not two: 15 usual races and 6 special ones
   return {
     mode: 'rail', ruleset, map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
     players: bots.map((bot, i) => ({ name: NAMES[i], bot, coins: r.startCoins, ink: 0, home: -1, at: -1, won: 0, fees: 0, drawn: 0 })),
@@ -247,9 +252,9 @@ function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, rulese
 // ---------- building ----------
 function chooseHome(S, i) {
   if (S.phase !== 'home') return 'Starting cities are already chosen.';
-  if (!townAt(S.map, i)) return 'Pick a city.';
+  if (!placeAt(S.map, i)) return 'Pick a city.';
   if (!homes(S).includes(i)) return 'Start in ' + homes(S).map(h => townName(S.map, h)).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
-  const p = me(S); p.home = p.at = i; S.linked[i] ??= S.turn;
+  const p = me(S); p.home = p.at = i; if (townAt(S.map, i)) S.linked[i] ??= S.turn;
   say(S, S.turn, 'starts in ' + townName(S.map, i));
   if (S.turn + 1 < S.players.length) S.turn++; else { S.turn = S.lead = 0; S.phase = 'roll'; }
   return '';
@@ -413,7 +418,7 @@ function price(S, pi, path) { // what a route costs, or null if the rules forbid
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1], b = path[i], L = owners(S, a, b); if (!L) return null;
     moves += step(S, a, b);
-    if (!S.lines[key(a, b)]?.length) { const f = ferryEdge(S.map, a, b); if (!L.includes(pi)) (boats[L[0]] ||= new Set()).add(f); continue; } // a rival ferry costs its fee once
+    if (!S.lines[key(a, b)]?.length) { const f = boat(S, a, b, pi); if (S.ferries[f] !== pi) (boats[S.ferries[f]] ||= new Set()).add(f); continue; } // a rival ferry costs its fee once
     if (L.includes(pi)) { own++; continue; }
     const c = [...L].sort((x, y) => (hexes[x]?.size || 0) - (hexes[y]?.size || 0))[0]; (hexes[c] ||= new Set()).add(a).add(b); // every hex of rival track counts, a half hex too
   }
