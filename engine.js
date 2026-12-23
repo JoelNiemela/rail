@@ -281,7 +281,8 @@ function drawStation(S, not) { // two dice, read as tens and ones; rolled again 
 function nextRace(S) {
   S.race = null;
   for (;;) {
-    if (S.ran >= S.rules.races || !drawStation(S)) return finish(S);
+    if (S.extra) { if (!drawStation(S)) S.used = []; } // playing on: the numbers go back in when they run out
+    else if (S.ran >= S.rules.races || !drawStation(S)) return finish(S);
     S.ran++;
     const a = drawStation(S), link = i => S.linked[i] !== undefined; let b = null;
     for (let k = 0; k < 300 && !b; k++) { const x = drawStation(S, a[0]); if (!x) break; if (x[1] !== a[1] && !(gap(S, a[1], x[1]) < S.rules.minRun)) b = x; }
@@ -300,7 +301,7 @@ function nextRace(S) {
   }
 }
 function afterRace(S) { // true if something other than the next race follows
-  if (S.ran >= S.rules.races) { finish(S); return true; }
+  if (!S.extra && S.ran >= S.rules.races) { finish(S); return true; }
   if (S.ran % S.rules.buildEvery) return false;
   S.race = null; S.dice = null; S.late = richest(S, true); lateTurn(S); return true;
 }
@@ -343,6 +344,12 @@ function routes(S, pi = S.turn, via = -1) { // legal routes on offer, quickest f
     const o = price(S, pi, path); if (o) out.push(o);
   }
   return out.sort((a, b) => a.moves - b.moves || a.fee - b.fee).filter((o, i, a) => !a.slice(0, i).some(x => x.moves <= o.moves && x.fee <= o.fee));
+}
+function oneMoreTurn(S) { // play on without end; the winner stands
+  if (S.phase !== 'over') return 'The game is not over yet.';
+  S.extra = true; say(S, S.winner, 'has won, but play goes on: one more turn');
+  S.dice = null; S.late = richest(S, true); lateTurn(S);
+  return '';
 }
 function skipIdle(S) { // pass over anyone with no legal route, then start the race
   const q = S.race;
@@ -423,7 +430,7 @@ function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere o
 function botBuild(S) {
   const p = me(S), goals = p.ink > 0 ? buildPlan(S) : [];
   for (const g of goals) {
-    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || S.rules.races - S.ran < 4 || g.score < .8)) continue; // finish what is paid for
+    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || !S.extra && S.rules.races - S.ran < 4 || g.score < .8)) continue; // finish what is paid for
     if (!draw(S, g.path[0], g.path[1])) return 'draw';
   }
   endTurn(S); return 'end';
@@ -449,5 +456,5 @@ function botStep(S) {
   runRoll(S); return 'run';
 }
 
-root.Rail = { PRESETS, RULES, RULE_TEXT, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
+root.Rail = { PRESETS, RULES, RULE_TEXT, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
 })(globalThis);

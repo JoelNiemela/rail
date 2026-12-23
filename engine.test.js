@@ -83,6 +83,14 @@ function play(seed, n, map = P.map) {
   }
   assert.equal(S.ran, 18); assert(new Set(S.used).size === S.used.length && S.used.length <= 36);
   for (const e in S.lines) { assert(e.split('_').every(i => !R.isAbroad(S.map, +i) && S.map.t[i] !== '~')); assert.equal(new Set(S.lines[e]).size, S.lines[e].length); }
+  // one more turn: the winner stands, races and building go on past the last station number, and it survives saving
+  const won = S.winner, coins = S.players[won].coins; assert.equal(R.oneMoreTurn(S), ''); assert(R.oneMoreTurn(S)); assert.equal(S.phase, 'act'); let back = 0;
+  for (let j = 0, u = S.used.length; S.ran < 45; j++) {
+    assert(j < 5000, 'stuck playing on'); R.botStep(S); assert.notEqual(S.phase, 'over'); assert.equal(S.winner, won); if (S.used.length < u) back++; u = S.used.length;
+    assert.equal(new Set(S.used).size, u); for (const p of S.players) assert(p.coins >= 0 && p.ink >= 0);
+    if (j % 150 === 0) S = { ...JSON.parse(JSON.stringify({ ...S, map: 0 })), map: S.map };
+  }
+  assert(back >= 1); S.players[won].coins = coins;
   return S;
 }
 if (!+arg) rules();

@@ -25,6 +25,8 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 
 The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has the western USA, South Sweden, France, Germany, Stockholm, Switzerland, Great Britain, a random map, and any maps you saved in the Map editor. Random maps are the size of the western USA map. South Sweden names its 45 stations by playing cards instead of dice numbers.
 
+When the game is over, **One More Turn** lets you keep playing just for fun.
+
 **How to play** in the side panel has the full rules.
 
 The other tabs:

@@ -120,7 +120,7 @@ const num = (id, v, min, max, step = 1) => `<input type="number" id="${id}" valu
 const opts = (a, v) => a.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const btn = (d, t, x = '') => `<button data-do="${d}" ${x}>${t}</button>`;
 
-const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">of ${S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}</span>`}</h2>${S.players.map((p, i) => `
+const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}</span>`}</h2>${S.players.map((p, i) => `
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${p.bot ? ' <span class="soft">bot</span>' : ''}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b> coins</span></div>`).join('')}</section>`;
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
@@ -135,7 +135,7 @@ const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${town(
 function turnBox() {
   const p = R.me(S), mine = human(), last_ = hist.at(-1);
   let h = '';
-  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees`).join('<br>')}</p>${btn('again', 'Play again', 'class="go"')}`;
+  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees`).join('<br>')}</p><div class="row">${btn('oneMore', 'One More Turn', 'class="go"')}${btn('again', 'Play again')}</div>`;
   else if (!mine) h = `<p>${p.name} is ${opt.holdBots ? 'on hold' : 'playing'}.</p>${opt.holdBots ? btn('release', 'Let bots play', 'class="go"') : ''}`;
   else h = turnActions(p);
   return `<section><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && last_ && !last_.hard ? btn('undo', 'Undo') : ''}</section>`;
@@ -147,6 +147,7 @@ const rulesText = () => { const r = S.rules; return `<section><details id="how">
   <li>The first player to reach a city gets ${r.linkBonus} coins.</li>
   <li>Outside cities, joining or crossing a rival costs ${r.joinFee}, and building alongside costs ${r.sideFee} per half hex. You pay every rival there.</li>
   <li>Building ends when only ${r.leave} cities are not linked. Then there are ${r.races} races. Each station number is used once.</li>
+  <li>After the last race, One More Turn plays on for as long as you like, just for fun: everyone builds, then ${r.buildEvery} more races, and so on. The winner stands, and used station numbers come back when they run out.</li>
   <li>The richest player decides first whether to race and by which route. It must use some of your own track. Rival track costs ${r.runFee} per hex, up to ${r.runFeeCap} to one rival.</li>
   <li>Each roll moves you that many hexes. Climbing into mountains takes ${r.climb} more. First gets ${r.first}, second ${r.second}, and ties share.</li>
   <li>After every ${r.buildEvery} races, poorest first, you may spend up to ${r.buildMax} coins on track.</li>
@@ -340,6 +341,7 @@ const DO = {
   end: () => { from = -1; act(() => R.endTurn(S), true); }, undo, redo: redoIt,
   inspect: v => { opt.inspect = v; last = from = -1; },
   zoomIn: () => { zoom = Math.min(3, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
+  oneMore: () => act(() => R.oneMoreTurn(S), true),
   again: () => { setSeats(); start(S.map); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
@@ -351,7 +353,7 @@ const DO = {
   release: () => { opt.holdBots = false; },
   botStep: () => { act(() => { R.botStep(S); return ''; }, true); }, 
   botTurn: () => { act(() => { const t = S.turn, r = S.round, ph = S.phase === 'home'; let k = 0; do R.botStep(S); while (k++ < 400 && S.phase !== 'over' && S.turn === t && S.round === r && (S.phase === 'home') === ph); return ''; }, true); },
-  botGame: () => { act(() => { let k = 0; while (S.phase !== 'over' && k++ < 40000) R.botStep(S); return ''; }, true); },
+  botGame: () => { act(() => { const to = S.extra ? S.ran + S.rules.buildEvery : Infinity; let k = 0; while (S.phase !== 'over' && S.ran < to && k++ < 40000) R.botStep(S); return ''; }, true); },
   ruleReset: () => { act(() => { S.rules = { ...R.RULES }; return ''; }); setup.rules = {}; }, sim: runSim, simStop: () => { sim.on = false; },
   stateOut: () => copy(JSON.stringify({ S: pack().S, map: S.map }), '#sj'),
   stateIn: () => { const h = snap(); unpack(JSON.parse($('#sj').value)); hist.push(h); redo = []; opt.holdBots = true; say('Loaded. Bots are on hold.'); },
