@@ -1,6 +1,6 @@
 # Inkrail
 
-A railway-building board game on a hex board, for 2 to 4 players on one screen. Any seat can be a bot.
+A railway-building board game on a hex board, for 2 to 4 players on one screen. Any seat can be a bot. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
 
 ## Start
 
@@ -23,12 +23,9 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 
 ## Play
 
-Open **New game** in the side panel, choose who plays each colour, and pick one:
+The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has the western USA, South Sweden, France, Germany, Stockholm, Switzerland, Great Britain, a random map, and any maps you saved in the Map editor. Random maps are the size of the western USA map. South Sweden names its 45 stations by playing cards instead of dice numbers.
 
-- **Start on this map** or **Start on a random map**: Inkrail's own rules. Roll two dice, use one to draw track and the other to drive, and deliver orders for coins.
-- **TESTING: Rail**: the western USA map with the original Rail / Dampfross rules. Build a network, then race trains between cities.
-
-**How to play** in the side panel has the full rules for the current game.
+**How to play** in the side panel has the full rules.
 
 The other tabs:
 
@@ -37,24 +34,31 @@ The other tabs:
 
 ## Tests
 
-These need [Node.js](https://nodejs.org), with no packages.
+This needs [Node.js](https://nodejs.org), with no packages.
 
 ```sh
-node engine.test.js    # Inkrail rules and bot games
-node rail.test.js      # original Rail rules and bot games
+node engine.test.js
 ```
 
-Each takes well under a minute. Add `2`, `3` or `4` to run only the bot games with that many players, or `rules` after `rail.test.js` to skip the bot games.
+It takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for only the bot games with that many players.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `engine.js` | Inkrail rules, maps, bots and presets |
-| `rail.js` | Original Rail rules and their bots |
+| `engine.js` | Rules, random maps and bots |
+| `maps.js` | Maps based on the published boards |
+| `real-maps.js` | Stockholm, Switzerland and Great Britain, computed from real geographical data |
+| `REAL-MAPS.md` | Sources, rules and coordinates for those three |
 | `board.js` | Draws the board |
 | `app.js` | Interface, test tools and map editor |
 
 ## Credits
 
-Railway Rivals, also published as Dampfross and Rail, was designed by David Watts. The Rail preset is for testing and is not affiliated with or endorsed by its designer or publishers.
+Railway Rivals, also published as Dampfross and Rail, was designed by David Watts. The maps in `maps.js` are based on published maps for that game. They are for testing and are not affiliated with or endorsed by its designer or publishers.
+
+The maps in `real-maps.js` use open data:
+
+- Stockholm: Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).
+- Switzerland: Made with Natural Earth. Stations and passengers: Source: data.sbb.ch. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).
+- Great Britain: Made with Natural Earth. Towns and population: © GeoNames, geonames.org (CC BY 4.0). Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).

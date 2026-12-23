@@ -1,19 +1,18 @@
-// Inkrail rules engine. No DOM: runs in the browser and in Node.
-// Action functions change the state S and return '' if legal, or a sentence saying why not.
+// Inkrail rules engine: the original rules of Rail / Dampfross / Railway Rivals (David Watts), from the English translation of the Dampfross rules.
+// No DOM: runs in the browser and in Node. Action functions change the state S and return '' if legal, or a sentence saying why not.
 (root => {
 const RULES = {
-  target: 60, maxRounds: 60, startCoins: 10, startInk: 0, inkCap: 6,
-  plain: 1, hill: 2, mountain: 4, ridge: 0, river: 1,
-  fee: 1, lanes: 2, capacity: 2, openOrders: 5, linkBonus: 2, payFactor: 0.8
+  startCoins: 20, linkBonus: 6, plain: 1, mountain: 3, ridge: 2, river: 2,
+  joinFee: 1, sideFee: 2, cityFee: 3, leave: 3,
+  races: 18, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10
 };
 const RULE_TEXT = {
-  target: 'Coins to win', maxRounds: 'Round limit', startCoins: 'Starting coins', startInk: 'Starting ink', inkCap: 'Ink kept between turns',
-  plain: 'Ink: plain', hill: 'Ink: hill', mountain: 'Ink: mountain', ridge: 'Extra ink: mountain to mountain', river: 'Extra ink: river',
-  fee: 'Fee per rival line', lanes: 'Lines per gap', capacity: 'Train capacity', openOrders: 'Open orders', linkBonus: 'First-link bonus', payFactor: 'Pay per ink of distance'
+  startCoins: 'Starting money', linkBonus: 'First to a city', plain: 'Track: plain', mountain: 'Track: into or out of mountains', ridge: 'Extra: mountain to mountain', river: 'Extra: river',
+  joinFee: 'Fee: joining a rival', sideFee: 'Fee: alongside, per half hex', cityFee: 'Fee: alongside, city to city', leave: 'Cities left when building ends',
+  races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then'
 };
 const NAMES = ['Red', 'Blue', 'Green', 'Violet'];
-const CARGO = ['salt', 'timber', 'clocks', 'herring', 'bricks', 'tea', 'wool', 'lamps', 'pianos', 'cider'];
-const TOWNS = ['Brambleford', 'Ostwick', 'Kettle Point', 'Marrowby', 'Tinholm', 'Sallow Quay', 'Dunmere', 'Pepperton', 'Larkhaven', 'Grausund', 'Fennick', 'Old Moss', 'Birchlow', 'Cinder Hill', 'Wrensea', 'Hobb', 'Quillby', 'Nettleport', 'Skarvik', 'Upper Dray', 'Loomis Cross', 'Tarn End', 'Yarrow', 'Plumstone'];
+const TOWNS = ['Brambleford', 'Ostwick', 'Kettle Point', 'Marrowby', 'Tinholm', 'Sallow Quay', 'Dunmere', 'Pepperton', 'Larkhaven', 'Grausund', 'Fennick', 'Old Moss', 'Birchlow', 'Cinder Hill', 'Wrensea', 'Hobb', 'Quillby', 'Nettleport', 'Skarvik', 'Upper Dray', 'Loomis Cross', 'Tarn End', 'Yarrow', 'Plumstone', 'Eskerby', 'Low Withen', 'Gorsefield', 'Hallinge', 'Mossgate', 'Teasel Bridge', 'Corrand', 'Vinterby', 'Redmarsh', 'Appleholt', 'Stonewick', 'Farrowdale'];
 
 // ---------- random numbers: the seed lives in the state, so games replay exactly ----------
 function rand(o) {
@@ -44,57 +43,25 @@ const adjacent = (m, a, b) => neighbours(m)[a]?.includes(b);
 const townAt = (m, i) => m.towns.find(t => t.at === i);
 const townName = (m, i) => townAt(m, i)?.name || 'hex ' + i;
 
-// ---------- Dijkstra ----------
-function dijkstra(m, src, cost) {
-  const nb = neighbours(m), n = nb.length, d = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
-  const H = [[0, src]]; d[src] = 0;
-  while (H.length) {
-    const top = H[0], last = H.pop();
-    if (H.length) {
-      let i = 0; H[0] = last;
-      for (;;) {
-        let c = 2 * i + 1;
-        if (c >= H.length) break;
-        if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++;
-        if (H[c][0] >= H[i][0]) break;
-        [H[c], H[i]] = [H[i], H[c]]; i = c;
-      }
-    }
-    const [du, u] = top;
-    if (du > d[u]) continue;
-    for (const v of nb[u]) {
-      if (v < 0) continue;
-      const nd = du + cost(u, v);
-      if (nd < d[v]) {
-        d[v] = nd; prev[v] = u;
-        let i = H.push([nd, v]) - 1;
-        while (i) { const p = (i - 1) >> 1; if (H[p][0] <= H[i][0]) break; [H[p], H[i]] = [H[i], H[p]]; i = p; }
-      }
-    }
-  }
-  return { d, prev };
-}
-function trace(prev, to) { const p = [to]; while (prev[p[0]] >= 0) p.unshift(prev[p[0]]); return p; }
-
 // ---------- map ----------
-const LAND = '.^M';
-function inkCost(m, a, b, R = RULES) {
-  const f = x => m.t[x] === '.' ? R.plain : m.t[x] === '^' ? R.hill : m.t[x] === 'M' ? R.mountain : Infinity;
-  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge || 0 : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * R.river;
+const LAND = '.M';
+function trackCost(m, a, b, R = RULES) {
+  const f = x => m.t[x] === '.' ? R.plain : m.t[x] === 'M' ? R.mountain : Infinity;
+  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * R.river;
 }
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const cloneMap = m => ({ name: m.name, ...(m.style && { style: m.style }), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t })) });
+const cloneMap = m => ({ name: m.name, ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
   if (!x || typeof x !== 'object') throw Error('That is not a map.');
   const w = x.w | 0, h = x.h | 0;
-  if (w < 6 || h < 6 || w > 40 || h > 40) throw Error('Map size must be from 6 × 6 to 40 × 40.');
-  if (typeof x.t !== 'string' || x.t.length !== w * h || /[^.^M~]/.test(x.t)) throw Error('The terrain text does not match the map size.');
-  const m = { name: String(x.name || 'Untitled').slice(0, 40), w, h, t: x.t, rivers: [], towns: [] };
-  if (x.style === 'rail') m.style = 'rail';
+  if (w < 6 || h < 6 || w > 60 || h > 60) throw Error('Map size must be from 6 × 6 to 60 × 60.');
+  const t = typeof x.t === 'string' ? x.t.replace(/\^/g, 'M') : ''; // maps saved before hills were removed
+  if (typeof x.t !== 'string' || x.t.length !== w * h || /[^.M~]/.test(t)) throw Error('The terrain text does not match the map size.');
+  const m = { name: String(x.name || 'Untitled').slice(0, 40), w, h, t, rivers: [], towns: [] };
   for (const k of x.rivers || []) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.rivers.push(key(a, b)); }
-  for (const t of x.towns || []) if (Number.isInteger(t.at) && LAND.includes(m.t[t.at] || '?') && !townAt(m, t.at)) m.towns.push({ at: t.at, name: String(t.name || 'Town').slice(0, 24), ...(Array.isArray(t.nos) && { nos: t.nos.map(Number).filter(n => n > 10 && n < 67).slice(0, 6) }) });
+  for (const t of x.towns || []) if (Number.isInteger(t.at) && LAND.includes(m.t[t.at] || '?') && !townAt(m, t.at)) m.towns.push({ at: t.at, name: String(t.name || 'Town').slice(0, 24), ...(Array.isArray(t.nos) && { nos: t.nos.map(Number).filter(n => STATIONS.includes(n) || CARDS.includes(n)).slice(0, 6) }) });
   if (Array.isArray(x.starts)) m.starts = x.starts.filter(i => townAt(m, i));
   if (Array.isArray(x.abroad)) m.abroad = x.abroad.filter(r => Array.isArray(r) && r.every(i => Number.isInteger(i) && i >= 0 && i < w * h)).map(r => [r[0], r[1]]);
   return m;
@@ -115,16 +82,17 @@ function mapProblems(m, seats = 2) {
 }
 function blankMap(w = 22, h = 15) { return { name: 'Blank board', w, h, t: '.'.repeat(w * h), rivers: [], towns: [] }; }
 
-function generate({ seed = 1, w = 22, h = 15, sea = 32, rough = 35, towns = 12, rivers: nr = 5 } = {}) {
+// The usual size is that of the western USA board.
+function generate({ seed = 1, w = 39, h = 35, sea = 25, rough = 25, towns = 29, rivers: nr = 14 } = {}) {
   const o = { rng: seed * 7919 | 0 }, n = w * h, m = blankMap(w, h), nb = neighbours(m);
   m.name = 'Survey ' + seed;
-  const noise = () => { // blurred static
+  const noise = passes => { // blurred static
     let a = Array.from({ length: n }, () => rand(o));
-    for (let k = 0; k < 3; k++) a = a.map((v, i) => { let s = v, c = 1; for (const j of nb[i]) if (j >= 0) { s += a[j]; c++; } return s / c; });
+    for (let k = 0; k < passes; k++) a = a.map((v, i) => { let s = v, c = 1; for (const j of nb[i]) if (j >= 0) { s += a[j]; c++; } return s / c; });
     const lo = Math.min(...a), hi = Math.max(...a);
     return a.map(v => (v - lo) / (hi - lo || 1));
   };
-  const A = noise(), B = noise();
+  const A = noise(Math.max(3, n / 110)), B = noise(3); // coasts grow with the map, hills stay small
   const H = A.map((v, i) => {
     const x = (i % w) / (w - 1) * 2 - 1, y = Math.floor(i / w) / (h - 1) * 2 - 1;
     return v - 0.55 * Math.max(Math.abs(x), Math.abs(y)) ** 3;
@@ -133,8 +101,8 @@ function generate({ seed = 1, w = 22, h = 15, sea = 32, rough = 35, towns = 12, 
   const seaLine = sea ? cut(H, sea / 100) : -Infinity;
   const t = H.map(v => v < seaLine ? '~' : '.');
   const R = B.map((v, i) => v + 0.35 * H[i]);
-  const landR = R.filter((_, i) => t[i] !== '~'), hillLine = cut(landR, 1 - rough / 100), peakLine = cut(landR, 1 - rough / 250);
-  R.forEach((v, i) => { if (t[i] !== '~' && rough) t[i] = v >= peakLine ? 'M' : v >= hillLine ? '^' : '.'; });
+  const landR = R.filter((_, i) => t[i] !== '~'), highLine = cut(landR, 1 - rough / 100);
+  R.forEach((v, i) => { if (t[i] !== '~' && rough) t[i] = v >= highLine ? 'M' : '.'; });
   m.t = t.join('');
   // Rivers run downhill along hex sides, corner to corner, until the sea.
   const height = c => c.reduce((s, i) => s + (m.t[i] === '~' ? -1 : R[i]), 0);
@@ -182,132 +150,90 @@ function generate({ seed = 1, w = 22, h = 15, sea = 32, rough = 35, towns = 12, 
   return m;
 }
 
-// ---------- presets: a map with its own look and rule numbers ----------
-// Board layout read off the western USA map of Rail (Alga, 1986; David Watts). For private testing: do not ship it.
-// Plays by the original rules in rail.js. Put changed rule numbers in `rules`; names and defaults are RAIL_RULES there.
-// `nos` are station numbers, `starts` the starting cities, `abroad` runs of hexes nobody may build in.
-const PRESETS = [{
-  name: 'TESTING: Rail', mode: 'rail', rules: {},
-  map: {
-    name: 'TESTING: Rail', style: 'rail', w: 39, h: 35,
-    t: [
-      '~~...M..M.M............................',
-      '~~.MM.M.M.M...................~........',
-      '~~~.MM.M...M.......................~~~~',
-      'MM~..M...M.MM...M..............M..~~~~~',
-      '~....M....M.M.M....M..........M..~~~.~~',
-      '~MM.MMM..MM.M.....M....................',
-      '~~........MM.M....................M....',
-      '~.......MMMM.MM.M.....................~',
-      '~~M.M.MM..MM.MMM.M..MM................~',
-      '~M.M.MM..MMM.MMM.MM.M.................~',
-      '~M.M.MM...MMM.MM.M....................~',
-      '.M.M.M.M.....MMM......M...............~',
-      '~M.M.M.M.M.MM..MMMM....................',
-      '.M.M.MMMM.M..M..M.M....................',
-      '~M.M.M......~..MMM.....................',
-      '.MM..........MMMMM.....................',
-      '.M.M.M.M.M.M..MM.M...M.................',
-      '.M.M..M.M.M.M...MM.....................',
-      '~~..MM.MMMM..M.MM......................',
-      '.~..MM.MMM..M...MMM..............M.....',
-      '~....MMMMM.MMM.MM.M................M...',
-      '~.M..M.MM..MMM.M.MM.M..................',
-      '~~.M..M.M.MMMMMMM.M............M.MM....',
-      '~~MM.M.M..MMMMMM.M.....................',
-      '~~.MMM.M.M.....M...........M...........',
-      '~~...MMM....MMMM....M...........MM.....',
-      '~~~~~.M.M...MMMMM......................',
-      '~~~~~.M.M....MMM.......................',
-      '~~~~~~.M......M......M.................',
-      '~~~~~~.M......M........................',
-      '~~~~~~~.M~~..............M.............',
-      '~~~~~~~.M~~.MM......M...MM.............',
-      '~~~~~~~~.M~~.MM.M.M......M.............',
-      '~~~~~~~~.M~~.MMM.....M.................',
-      '~~~~~~~~~.M~~.MMM..............~~~~~~~~'
-    ].join(''),
-    rivers: '196_236 197_236 236_237 237_275 237_276 238_276 238_277 239_277 239_278 240_278 240_279 241_279 241_280 344_382 382_383 383_422 383_423 384_423 423_424 424_462 462_463 463_502 502_503 503_541 541_542 541_581 576_614 580_581 581_619 614_615 615_654 619_620 620_659 654_655 655_693 655_694 656_694 656_695 657_695 657_696 658_696 659_660 660_698 696_697 697_736 697_737 698_699 698_737 698_738 699_738 704_743 738_739 739_777 777_778 778_817 817_818 818_856 818_857 831_832 831_871 856_857 856_896 867_906 868_906 868_907 869_907 869_908 870_871 870_908 870_909 895_896 895_934 905_906 906_945 933_934 933_973 945_946 945_984 972_973 972_1011 983_984 984_1023 1010_1011 1011_1050 1023_1024 1023_1062 1050_1051 1050_1089 1061_1062 1062_1101 1088_1089 1089_1128 1101_1102 1101_1140 1128_1129 1128_1167 1139_1140 1149_1188 1163_1164 1164_1203 1164_1204 1165_1204 1166_1167 1166_1206 1188_1189 1189_1227 1204_1205 1205_1206 1205_1243 1205_1244 1206_1244 1227_1228 1228_1267 1244_1245 1245_1284 1245_1285 1246_1285 1267_1268 1268_1306 1270_1309 1271_1309 1271_1310 1272_1310 1280_1318 1285_1286 1286_1324 1286_1325 1306_1307 1307_1346 1307_1347 1308_1309 1308_1347 1308_1348 1310_1311 1311_1350 1318_1319 1350_1351'.split(' '),
-    towns: [[120, 'Seattle', [11]], [125, 'Spokane', [12]], [276, 'Portland', [13]], [246, 'Butte', [14]], [250, 'Billings', [15]], [597, 'Salt Lake City', [16]], [705, 'Sacramento', [21]], [741, 'San Francisco', [22, 23]], [1019, 'Los Angeles', [24, 25]], [1098, 'San Diego', [26]], [643, 'Denver', [31]], [1064, 'Phoenix', [32]], [1148, 'El Paso', [33]], [925, 'Oklahoma City', [34]], [694, 'Kansas City', [35]], [913, 'Santa Fe', [36]], [1286, 'New Orleans', [41, 42]], [973, 'Memphis', [43]], [1313, 'San Antonio', [44]], [1279, 'Houston', [45]], [1121, 'Dallas', [46]], [575, 'Omaha', [51]], [538, 'Des Moines', [52]], [227, 'Duluth', [53]], [184, 'Fargo', [54]], [343, 'Minneapolis-St. Paul', [55, 56]], [506, 'Chicago', [61, 62, 63]], [738, 'St. Louis', [64, 65]], [427, 'Milwaukee', [66]]].map(([at, name, nos]) => ({ at, name, nos })),
-    starts: [506, 427, 973, 1286], // Chicago, Milwaukee, Memphis, New Orleans
-    abroad: [[2, 38], [70, 77], [110, 112], [150, 150], [1137, 1141], [1177, 1178], [1181, 1183], [1186, 1188], [1216, 1217], [1220, 1227], [1256, 1257], [1260, 1267], [1295, 1296], [1299, 1306], [1309, 1310], [1335, 1336], [1339, 1350]]
-  }
-}];
+// Every station number from 11 to 66 belongs to one city. Fills in what a drawn or generated map leaves open.
+// Maps with more than 36 stations name them by playing cards instead; those keep the cards they came with.
+const STATIONS = [1, 2, 3, 4, 5, 6].flatMap(a => [1, 2, 3, 4, 5, 6].map(b => a * 10 + b));
+const CARDS = [1, 2, 3, 4].flatMap(s => Array.from({ length: 12 }, (_, i) => s * 100 + i + 2));
+const stationName = n => n > 100 ? '♣♦♥♠'[Math.floor(n / 100) - 1] + (['J', 'Q', 'K'][n % 100 - 11] || n % 100) : String(n);
+function withStations(map) {
+  const m = cloneMap(map), T = m.towns, used = new Set(), cards = T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = cards ? CARDS : STATIONS;
+  for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && !used.has(n) && used.add(n));
+  const free = ALL.filter(n => !used.has(n));
+  if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, Math.ceil(free.length / (T.length - i))); });
+  for (const t of T) if (!t.nos.length) { const big = T.reduce((a, b) => b.nos.length > a.nos.length ? b : a), n = free.shift() ?? (big.nos.length > 1 ? big.nos.pop() : 0); if (n) t.nos.push(n); }
+  if (!cards) for (const n of free) if (T.length) T.reduce((a, b) => b.nos.length < a.nos.length ? b : a).nos.push(n);
+  for (const t of T) t.nos.sort();
+  return m;
+}
+
+// Ready-made maps, filled in by maps.js: [{ name, map }]
+const PRESETS = [];
 
 // ---------- game ----------
-function newGame(map, { bots = [false, true, true], seed = 1, rules = {} } = {}) {
-  const R = { ...RULES, ...rules };
-  const S = {
-    map, rules: R, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, inkDie: 0, steam: 0, force: [0, 0],
-    players: bots.map((bot, i) => ({ name: NAMES[i], bot, coins: R.startCoins, ink: R.startInk, home: -1, at: -1, cargo: [], delivered: 0, fees: 0, drawn: 0 })),
-    lines: {}, linked: {}, orders: [], nextOrder: 1, final: false, winner: -1, log: [], use: {}
-  };
-  while (S.orders.length < R.openOrders && addOrder(S));
-  return S;
-}
+// Phases: home, then roll and act (building), then enter and run (races), with act again after every second race.
 const say = (S, who, text) => { S.log.push({ r: S.round, who, text }); if (S.log.length > 200) S.log.shift(); };
 const me = S => S.players[S.turn];
+const d6 = S => S.force[0] || 1 + Math.floor(rand(S) * 6);
+const abroad = new WeakMap();
+const isAbroad = (m, i) => { let s = abroad.get(m); if (!s) { s = new Set(); for (const [a, b] of m.abroad || []) for (let k = a; k <= b; k++) s.add(k); abroad.set(m, s); } return s.has(i); };
+const nos = t => t.nos || [];
+const homes = S => { const s = (S.map.starts || []).filter(i => townAt(S.map, i)); return s.length ? s : S.map.towns.map(t => t.at); };
+const at = (S, i, pi) => neighbours(S.map)[i].some(j => j >= 0 && S.lines[key(i, j)]?.includes(pi));
+const touches = (S, pi, i) => S.players[pi].home === i || at(S, i, pi);
+const unlinked = S => S.map.towns.filter(t => S.linked[t.at] === undefined);
+const richest = (S, up) => S.players.map((_, i) => i).sort((a, b) => (S.players[b].coins - S.players[a].coins) * (up ? -1 : 1) || a - b);
 
-const payCache = new WeakMap();
-function orderPay(S, a, b) {
-  let c = payCache.get(S.map);
-  const rk = [S.rules.plain, S.rules.hill, S.rules.mountain, S.rules.ridge, S.rules.river].join();
-  if (!c || c.rk !== rk) payCache.set(S.map, c = { rk });
-  c[a] ||= dijkstra(S.map, a, (u, v) => inkCost(S.map, u, v, S.rules)).d;
-  return c[a][b] === Infinity ? 0 : Math.max(3, Math.round(c[a][b] * S.rules.payFactor));
-}
-function addOrder(S, given) {
-  const T = S.map.towns;
-  if (given) {
-    if (given.from === given.to || !townAt(S.map, given.from) || !townAt(S.map, given.to)) return false;
-    S.orders.push({ id: S.nextOrder++, cargo: given.cargo || pick(S, CARGO), from: given.from, to: given.to, pay: given.pay || orderPay(S, given.from, given.to) || 1 });
-    return true;
-  }
-  for (let k = 0; k < 60 && T.length > 1; k++) {
-    const a = pick(S, T).at, b = pick(S, T).at;
-    if (a === b || S.orders.some(q => q.from === a && (q.to === b || k < 30))) continue;
-    const pay = orderPay(S, a, b);
-    if (!pay) continue;
-    S.orders.push({ id: S.nextOrder++, cargo: pick(S, CARGO), from: a, to: b, pay });
-    return true;
-  }
-  return false;
+function newGame(map, { bots = [false, true, true], seed = 1, rules = {} } = {}) {
+  const r = { ...RULES, ...rules };
+  return {
+    mode: 'rail', map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
+    players: bots.map((bot, i) => ({ name: NAMES[i], bot, coins: r.startCoins, ink: 0, home: -1, at: -1, won: 0, fees: 0, drawn: 0 })),
+    lines: {}, linked: {}, winner: -1, log: [], use: {},
+    lead: 0, acted: 0, late: null, ran: 0, used: [], race: null
+  };
 }
 
+// ---------- building ----------
 function chooseHome(S, i) {
-  if (S.phase !== 'home') return 'Home towns are already chosen.';
-  if (!townAt(S.map, i)) return 'Pick a town.';
-  if (S.players.some(p => p.home === i)) return 'That town is taken.';
-  const p = me(S); p.home = p.at = i; S.linked[i] = S.turn;
+  if (S.phase !== 'home') return 'Starting cities are already chosen.';
+  if (!townAt(S.map, i)) return 'Pick a city.';
+  if (!homes(S).includes(i)) return 'Start in ' + homes(S).map(h => townName(S.map, h)).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.';
+  const p = me(S); p.home = p.at = i; S.linked[i] ??= S.turn;
   say(S, S.turn, 'starts in ' + townName(S.map, i));
-  if (S.turn + 1 < S.players.length) S.turn++; else { S.turn = 0; S.phase = 'roll'; }
+  if (S.turn + 1 < S.players.length) S.turn++; else { S.turn = S.lead = 0; S.phase = 'roll'; }
   return '';
 }
-function roll(S) {
+function roll(S) { // one roll is everyone's budget for the round
   if (S.phase !== 'roll') return 'You have already rolled.';
-  S.dice = [0, 1].map(k => { const v = 1 + rint(S, 6); return S.force[k] || v; });
-  S.phase = 'assign';
-  say(S, S.turn, 'rolled ' + S.dice.join(' and '));
+  const v = d6(S); S.dice = [v]; S.acted = 0; S.phase = 'act';
+  for (const p of S.players) p.ink = v;
+  say(S, S.turn, 'rolled ' + v + ' for everyone');
   return '';
 }
-function assign(S, k) { // die k becomes ink, the other becomes steam
-  if (S.phase !== 'assign') return 'Roll the dice first.';
-  S.inkDie = k; me(S).ink += S.dice[k]; S.steam = S.dice[1 - k]; S.phase = 'act';
-  return '';
+function joinFees(S, a, b, pi = S.turn, on = (i, q) => at(S, i, q)) { // [[rival, units]] for drawing from a, already in the network, to b
+  const r = S.rules, L = S.lines[key(a, b)] || [], A = townAt(S.map, a), B = townAt(S.map, b), out = [];
+  for (let q = 0; q < S.players.length; q++) {
+    if (q === pi) continue;
+    let f = 0;
+    if (!B && on(b, q) && S.players[pi].home !== b && !on(b, pi)) f += r.joinFee;
+    if (L.includes(q)) f += A && B ? r.cityFee : r.sideFee * (!A + !B);
+    if (f) out.push([q, f]);
+  }
+  return out;
 }
-const touches = (S, pi, i) => {
-  const p = S.players[pi];
-  return p.home === i || p.at === i || neighbours(S.map)[i].some(j => j >= 0 && S.lines[key(i, j)]?.includes(pi));
-};
+const sum = f => f.reduce((s, x) => s + x[1], 0);
 function canDraw(S, a, b, pi = S.turn) {
-  if (S.phase !== 'act') return S.phase === 'over' ? 'The game is over.' : 'Roll and share out the dice first.';
-  if (!adjacent(S.map, a, b)) return 'Lines join neighbouring dots.';
-  const c = inkCost(S.map, a, b, S.rules), L = S.lines[key(a, b)] || [];
-  if (c === Infinity) return 'You cannot draw across the sea.';
-  if (L.includes(pi)) return 'You already have a line there.';
-  if (L.length >= S.rules.lanes) return 'That gap is full.';
-  if (!touches(S, pi, a) && !touches(S, pi, b)) return 'Start from your own line, your home town or your train.';
-  if (c > S.players[pi].ink) return 'That needs ' + c + ' ink and you have ' + S.players[pi].ink + '.';
+  if (S.phase !== 'act') return S.phase === 'over' ? 'The game is over.' : S.phase === 'roll' ? 'Roll for this round first.' : 'You cannot build during a race.';
+  if (!adjacent(S.map, a, b)) return 'Track joins neighbouring hexes.';
+  const c = trackCost(S.map, a, b, S.rules), p = S.players[pi];
+  if (c === Infinity) return 'You cannot build across the sea.';
+  if (isAbroad(S.map, a) || isAbroad(S.map, b)) return 'You cannot build abroad.';
+  if (S.lines[key(a, b)]?.includes(pi)) return 'You already have track there.';
+  const A = touches(S, pi, a), B = touches(S, pi, b);
+  if (!A && !B) return 'Build on from your own network.';
+  if (c > p.ink) return 'That costs ' + c + ' and you have ' + p.ink + ' left to spend.';
+  const f = sum(A ? joinFees(S, a, b, pi) : joinFees(S, b, a, pi));
+  if (f + (S.late ? c : 0) > p.coins) return 'That needs ' + (f + (S.late ? c : 0)) + ' coins from your account.';
   return '';
 }
 function putLine(S, a, b, pi) {
@@ -318,148 +244,210 @@ function putLine(S, a, b, pi) {
   }
 }
 function draw(S, a, b) {
-  const err = canDraw(S, a, b);
-  if (err) return err;
-  const c = inkCost(S.map, a, b, S.rules);
-  me(S).ink -= c; me(S).drawn++;
-  putLine(S, a, b, S.turn);
-  return '';
-}
-function stepFee(S, a, b, pi = S.turn) { // null: no line here
-  const L = S.lines[key(a, b)];
-  return !L?.length ? null : L.includes(pi) ? 0 : S.rules.fee;
-}
-function drive(S, to) {
-  if (S.phase !== 'act') return 'Roll and share out the dice first.';
-  const p = me(S), a = p.at, fee = adjacent(S.map, a, to) ? stepFee(S, a, to) : null;
-  if (fee === null) return 'There is no line that way.';
-  if (S.steam < 1) return 'Out of steam.';
-  if (p.coins < fee) return 'You cannot pay the fee.';
-  if (fee) { const q = S.players[S.lines[key(a, to)][0]]; p.coins -= fee; q.coins += fee; q.fees += fee; }
-  S.steam--; p.at = to; S.use[key(a, to)] = (S.use[key(a, to)] || 0) + 1;
-  return '';
-}
-function reach(S) { // hexes the train can get to now, each with its cheapest path
-  if (S.phase !== 'act') return {};
-  const p = me(S), nb = neighbours(S.map), best = { [p.at]: { fee: 0, path: [] } };
-  let front = { [p.at]: best[p.at] };
-  for (let s = 0; s < S.steam; s++) {
-    const next = {};
-    for (const u in front) for (const v of nb[u]) {
-      if (v < 0) continue;
-      const f = stepFee(S, +u, v);
-      if (f === null) continue;
-      const fee = front[u].fee + f;
-      if (fee > p.coins || (next[v] && next[v].fee <= fee) || (best[v] && best[v].fee <= fee)) continue;
-      next[v] = { fee, path: [...front[u].path, v] };
-    }
-    for (const v in next) best[v] = next[v];
-    front = next;
+  const err = canDraw(S, a, b); if (err) return err;
+  if (!touches(S, S.turn, a)) [a, b] = [b, a];
+  const p = me(S), c = trackCost(S.map, a, b, S.rules), fees = joinFees(S, a, b);
+  p.ink -= c; if (S.late) p.coins -= c;
+  for (const [q, f] of fees) { p.coins -= f; S.players[q].coins += f; S.players[q].fees += f; }
+  if (fees.length) say(S, S.turn, 'paid ' + fees.map(([q, f]) => f + ' to ' + S.players[q].name).join(' and ') + ' for a junction');
+  p.drawn++; putLine(S, a, b, S.turn);
+  if (!S.late && unlinked(S).length <= S.rules.leave) {
+    for (const q of S.players) q.ink = 0;
+    say(S, S.turn, 'ends the building phase'); S.dice = null; nextRace(S);
   }
-  delete best[p.at];
-  return best;
-}
-function load(S, id) {
-  if (S.phase !== 'act') return 'You can load only during your turn.';
-  const p = me(S), k = S.orders.findIndex(q => q.id === id), q = S.orders[k];
-  if (!q) return 'That order is gone.';
-  if (p.at !== q.from) return 'Drive to ' + townName(S.map, q.from) + ' to load this.';
-  if (p.cargo.length >= S.rules.capacity) return 'Your train is full.';
-  S.orders.splice(k, 1); p.cargo.push(q);
-  if (S.orders.length < S.rules.openOrders) addOrder(S);
-  say(S, S.turn, 'loaded ' + q.cargo + ' in ' + townName(S.map, q.from));
-  return '';
-}
-function deliver(S, id) {
-  if (S.phase !== 'act') return 'You can deliver only during your turn.';
-  const p = me(S), k = p.cargo.findIndex(q => q.id === id), q = p.cargo[k];
-  if (!q) return 'You are not carrying that.';
-  if (p.at !== q.to) return 'Drive to ' + townName(S.map, q.to) + ' to deliver this.';
-  p.cargo.splice(k, 1); p.coins += q.pay; p.delivered++;
-  say(S, S.turn, 'delivered ' + q.cargo + ' to ' + townName(S.map, q.to) + ', +' + q.pay + ' coins');
   return '';
 }
 function endTurn(S) {
-  if (S.phase !== 'act') return 'Roll and share out the dice first.';
-  const p = me(S);
-  p.ink = Math.min(p.ink, S.rules.inkCap); S.steam = 0; S.dice = null;
-  if (S.players.some(q => q.coins >= S.rules.target) && !S.final) { S.final = true; say(S, S.turn, 'ends a turn with the target reached: last round'); }
-  if (S.turn + 1 < S.players.length) { S.turn++; S.phase = 'roll'; return ''; }
-  if (S.final || S.round >= S.rules.maxRounds) {
-    S.phase = 'over';
-    S.winner = S.players.map((q, i) => i).sort((a, b) => S.players[b].coins - S.players[a].coins || S.players[b].delivered - S.players[a].delivered || a - b)[0];
-    say(S, S.winner, 'wins with ' + S.players[S.winner].coins + ' coins');
-    return '';
+  if (S.phase !== 'act') return S.phase === 'roll' ? 'Roll for this round first.' : 'Nothing to end now.';
+  const n = S.players.length; me(S).ink = 0;
+  if (S.late) { S.late.shift(); if (S.late.length) lateTurn(S); else { S.late = null; nextRace(S); } return ''; }
+  if (++S.acted < n) { S.turn = (S.turn + 1) % n; return ''; }
+  S.round++; S.lead = (S.lead + 1) % n; S.turn = S.lead; S.dice = null; S.phase = 'roll';
+  return '';
+}
+function lateTurn(S) { S.phase = 'act'; S.turn = S.late[0]; me(S).ink = Math.max(0, Math.min(S.rules.buildMax, me(S).coins)); }
+
+// ---------- races ----------
+const step = (S, a, b) => 1 + (S.map.t[b] !== '.' && S.map.t[a] === '.' ? S.rules.climb : 0);
+function gap(S, a, b) { // hexes along anyone's track
+  const d = { [a]: 0 }, q = [a], nb = neighbours(S.map);
+  for (const u of q) { if (u === b) return d[u]; for (const v of nb[u]) if (v >= 0 && d[v] === undefined && S.lines[key(u, v)]?.length) { d[v] = d[u] + 1; q.push(v); } }
+  return Infinity;
+}
+function drawStation(S, not) { // two dice, read as tens and ones; rolled again if used up
+  const open = S.map.towns.flatMap(t => nos(t).map(n => [n, t.at])).filter(x => !S.used.includes(x[0]) && x[0] !== not);
+  return open[Math.floor(rand(S) * open.length)];
+}
+function nextRace(S) {
+  S.race = null;
+  for (;;) {
+    if (S.ran >= S.rules.races || !drawStation(S)) return finish(S);
+    S.ran++;
+    const a = drawStation(S), link = i => S.linked[i] !== undefined; let b = null;
+    for (let k = 0; k < 300 && !b; k++) { const x = drawStation(S, a[0]); if (!x) break; if (x[1] !== a[1] && !(gap(S, a[1], x[1]) < S.rules.minRun)) b = x; }
+    S.used.push(a[0]); if (b) S.used.push(b[0]);
+    const T = b && townName(S.map, a[1]) + ' to ' + townName(S.map, b[1]);
+    const who = S.turn;
+    if (b && link(a[1]) && link(b[1]) && gap(S, a[1], b[1]) < Infinity) {
+      S.race = { from: a[1], to: b[1], nos: [a[0], b[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
+      S.phase = 'enter'; S.turn = S.race.order[0]; S.dice = null;
+      say(S, who, 'sees race ' + S.ran + ' called: ' + T); skipIdle(S); 
+      if (S.phase !== 'enter' || S.race) return;
+      continue;
+    }
+    say(S, who, 'sees race ' + S.ran + ' cancelled: ' + (b ? T + ' is not connected' : 'no destination left'));
+    if (afterRace(S)) return;
   }
-  S.turn = 0; S.round++; S.phase = 'roll';
+}
+function afterRace(S) { // true if something other than the next race follows
+  if (S.ran >= S.rules.races) { finish(S); return true; }
+  if (S.ran % S.rules.buildEvery) return false;
+  S.race = null; S.dice = null; S.late = richest(S, true); lateTurn(S); return true;
+}
+function finish(S) {
+  S.phase = 'over'; S.race = null; S.late = null; S.winner = richest(S)[0];
+  say(S, S.winner, 'wins with ' + S.players[S.winner].coins + ' coins');
+}
+function search(S, pi, from, to, w) { // quickest path when a unit of fees counts as w moves
+  const nb = neighbours(S.map), D = { [from]: 0 }, P = {}, H = [[0, from]], done = new Set();
+  while (H.length) {
+    let k = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[k][0]) k = i;
+    const [d, u] = H[k]; H[k] = H.at(-1); H.pop();
+    if (done.has(u)) continue; done.add(u); if (u === to) break;
+    for (const v of nb[u]) {
+      const L = v >= 0 && S.lines[key(u, v)]; if (!L?.length) continue;
+      const x = d + step(S, u, v) + (L.includes(pi) ? 0 : w * S.rules.runFee);
+      if (!(D[v] <= x)) { D[v] = x; P[v] = u; H.push([x, v]); }
+    }
+  }
+  if (D[to] === undefined) return null;
+  const p = [to]; while (p[0] !== from) p.unshift(P[p[0]]); return p;
+}
+function price(S, pi, path) { // what a route costs, or null if the rules forbid it
+  const q = S.race, r = S.rules, fees = {}; let own = 0, moves = 0;
+  if (path[0] !== q.from || path.at(-1) !== q.to) return null;
+  for (let i = 1; i < path.length; i++) {
+    const L = S.lines[key(path[i - 1], path[i])]; if (!L?.length) return null;
+    moves += step(S, path[i - 1], path[i]);
+    if (L.includes(pi)) own++; else { const c = [...L].sort((a, b) => (fees[a] || 0) - (fees[b] || 0))[0]; fees[c] = (fees[c] || 0) + r.runFee; }
+  }
+  const fee = Object.values(fees).reduce((a, b) => a + b, 0);
+  return !own || fee > S.players[pi].coins || Object.values(fees).some(f => f > r.runFeeCap) ? null : { path, fees, fee, moves };
+}
+function routes(S, pi = S.turn, via = -1) { // legal routes on offer, quickest first
+  const out = [], q = S.race; if (!q) return out;
+  for (const w of [0, .3, .7, 1.5, 4, 50]) {
+    let path = via >= 0 && via !== q.from && via !== q.to ? search(S, pi, q.from, via, w) : search(S, pi, q.from, q.to, w);
+    if (path && path.at(-1) !== q.to) { const b = search(S, pi, via, q.to, w); path = b && [...path, ...b.slice(1)]; }
+    if (!path || out.some(o => o.path.join() === path.join())) continue;
+    const o = price(S, pi, path); if (o) out.push(o);
+  }
+  return out.sort((a, b) => a.moves - b.moves || a.fee - b.fee).filter((o, i, a) => !a.slice(0, i).some(x => x.moves <= o.moves && x.fee <= o.fee));
+}
+function skipIdle(S) { // pass over anyone with no legal route, then start the race
+  const q = S.race;
+  while (q.i < q.order.length && !routes(S, q.order[q.i]).length) q.i++;
+  if (q.i < q.order.length) { S.turn = q.order[q.i]; return; }
+  if (q.run.length < 2) {
+    if (q.run.length) prize(S, q.run[0].p, S.rules.first, 'runs alone'); 
+    settle(S); return;
+  }
+  q.run.sort((a, b) => S.players[b.p].coins - S.players[a.p].coins || a.p - b.p);
+  for (const x of q.run) S.players[x.p].at = q.from;
+  q.i = 0; q.round = 1; S.phase = 'run'; S.turn = q.run[0].p;
+}
+function enter(S, path) { // path from routes(), or null to sit out
+  if (S.phase !== 'enter') return 'No race is open.';
+  const q = S.race, p = me(S);
+  if (path) {
+    const o = price(S, S.turn, path);
+    if (!o) return 'That route is not allowed.';
+    for (const k in o.fees) { p.coins -= o.fees[k]; S.players[k].coins += o.fees[k]; S.players[k].fees += o.fees[k]; }
+    q.run.push({ p: S.turn, path: o.path, k: 0, half: 0, left: -1 });
+    say(S, S.turn, 'enters, ' + o.moves + ' moves' + (o.fee ? ', paying ' + Object.entries(o.fees).map(([k, f]) => f + ' to ' + S.players[k].name).join(' and ') : ''));
+  } else say(S, S.turn, 'sits out');
+  q.i++; skipIdle(S);
+  if (!S.race && S.phase === 'enter') nextRace(S);
+  return '';
+}
+function prize(S, pi, n, why) { S.players[pi].coins += n; S.players[pi].won += why !== 'comes second'; say(S, pi, why + ', +' + n + ' coins'); }
+function settle(S) { S.race = null; S.dice = null; S.phase = 'enter'; afterRace(S); }
+function runRoll(S) { // one die moves the train along its declared route
+  if (S.phase !== 'run') return 'No race is running.';
+  const q = S.race, x = q.run.find(y => y.p === S.turn), v = d6(S), p = me(S); let n = v;
+  while (n > 0 && x.k < x.path.length - 1) {
+    const c = step(S, x.path[x.k], x.path[x.k + 1]) - x.half;
+    if (n < c) { x.half += n; n = 0; break; } // waits on the hex border
+    n -= c; x.half = 0; x.k++; const e = key(x.path[x.k - 1], x.path[x.k]); S.use[e] = (S.use[e] || 0) + 1;
+  }
+  p.at = x.path[x.k]; S.dice = [v];
+  if (x.k === x.path.length - 1) { x.left = n; q.fin.push({ p: S.turn, round: q.round, left: n }); }
+  say(S, S.turn, 'rolled ' + v + (x.left >= 0 ? ' and arrives in ' + townName(S.map, q.to) + ' with ' + n + ' to spare' : ''));
+  const next = q.run.slice(q.i + 1).findIndex(y => y.left < 0);
+  if (next >= 0) { q.i += 1 + next; S.turn = q.run[q.i].p; return ''; }
+  if (q.fin.length < Math.min(2, q.run.length)) { q.round++; q.i = q.run.findIndex(y => y.left < 0); S.turn = q.run[q.i].p; return ''; }
+  // arrivals are ranked by round, then by moves to spare; ties share the prizes
+  const rank = f => f.round * 100 - f.left, groups = {}; for (const f of q.fin) (groups[rank(f)] ||= []).push(f.p);
+  const g = Object.keys(groups).map(Number).sort((a, b) => a - b).map(k => groups[k]), r = S.rules;
+  const share = (ps, pot, why) => { ps.sort((a, b) => S.players[a].coins - S.players[b].coins || a - b).map((pi, i) => [pi, Math.floor(pot / ps.length) + (i < pot % ps.length)]).forEach(([pi, n]) => prize(S, pi, n, why)); };
+  if (g[0].length > 1) share(g[0], r.first + r.second, 'ties for first'); else { share(g[0], r.first, 'wins the race'); if (g[1]) share(g[1], r.second, 'comes second'); }
+  settle(S); if (S.phase === 'enter' && !S.race) nextRace(S);
   return '';
 }
 
-// ---------- bot: weighs coins per turn for each order, then follows the cheapest route ----------
-function botPlan(S) {
-  const p = me(S), PER = 3.5;
-  const cost = noPay => (a, b) => {
-    const L = S.lines[key(a, b)] || [];
-    if (L.includes(S.turn)) return 1 / PER;
-    const c = inkCost(S.map, a, b, S.rules);
-    const fresh = L.length < S.rules.lanes ? (0.5 + c) / PER : Infinity;
-    return Math.min(fresh, L.length && !noPay ? 1 / PER + S.rules.fee * 0.22 : Infinity);
-  };
-  const plan = noPay => {
-    const f = cost(noPay), D = dijkstra(S.map, p.at, f);
-    let best = null;
-    const consider = (v, to, act, id) => { if (v > 0 && (!best || v > best.v)) best = { v, to, act, id }; };
-    for (const q of p.cargo) consider(q.pay / (D.d[q.to] + 0.5), q.to, 'deliver', q.id);
-    if (p.cargo.length < S.rules.capacity) for (const q of S.orders)
-      consider(q.pay / (D.d[q.from] + dijkstra(S.map, q.from, f).d[q.to] + 1), q.from, 'load', q.id);
-    if (!best) return null;
-    best.path = trace(D.prev, best.to); best.kind = []; best.ink = 0; best.toll = 0;
-    for (let i = 1; i < best.path.length; i++) {
-      const a = best.path[i - 1], b = best.path[i], L = S.lines[key(a, b)] || [];
-      const c = inkCost(S.map, a, b, S.rules);
-      const k = L.includes(S.turn) ? 'own' : L.length && !noPay && (L.length >= S.rules.lanes || 1 / PER + S.rules.fee * 0.22 <= (0.5 + c) / PER) ? 'pay' : 'new';
-      best.kind.push(k);
-      if (k === 'new') best.ink += c;
-      if (k === 'pay') best.toll += S.rules.fee;
+// ---------- bot ----------
+function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere on the network
+  const pi = S.turn, p = me(S), m = S.map, nb = neighbours(m), n = m.t.length, D = new Float64Array(n).fill(Infinity), C = new Float64Array(n), P = new Int32Array(n).fill(-1), B = [[]];
+  const net = S.players.map(() => new Set()); for (const e in S.lines) for (const i of e.split('_')) for (const q of S.lines[e]) net[q].add(+i);
+  const on = (i, q) => net[q].has(i);
+  const put = (i, d) => { (B[Math.round(d * 2)] ||= []).push(i); };
+  for (let i = 0; i < n; i++) if (p.home === i || on(i, pi)) { D[i] = 0; put(i, 0); }
+  for (let k = 0; k < B.length; k++) for (const u of B[k] || []) { // costs are whole or half numbers
+    if (Math.round(D[u] * 2) !== k) continue;
+    for (const v of nb[u]) {
+      if (v < 0 || isAbroad(m, v) || S.lines[key(u, v)]?.includes(pi)) continue;
+      const c = trackCost(m, u, v, S.rules); if (c === Infinity) continue;
+      const d = D[u] + c + sum(joinFees(S, u, v, pi, on)) * (S.late ? 1 : .5);
+      if (d < D[v]) { D[v] = d; P[v] = u; put(v, d); }
     }
-    return best;
-  };
-  const a = plan(false);
-  return a && a.toll > p.coins ? plan(true) || a : a;
+  }
+  const goals = [];
+  for (const t of m.towns) {
+    if (!(D[t.at] > 0 && D[t.at] < Infinity)) continue;
+    const fresh = S.linked[t.at] === undefined, v = (fresh ? S.rules.linkBonus + 6 : 5) + 2 * nos(t).length;
+    const path = [t.at]; while (P[path[0]] >= 0) path.unshift(P[path[0]]);
+    goals.push({ score: v / (D[t.at] + 2), cost: D[t.at], path });
+  }
+  return goals.sort((a, b) => b.score - a.score);
 }
-const plans = new WeakMap();
-function botStep(S) { // one action; returns a word saying what it did
-  const p = me(S);
+function botBuild(S) {
+  const p = me(S), goals = p.ink > 0 ? buildPlan(S) : [];
+  for (const g of goals) {
+    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || S.rules.races - S.ran < 4 || g.score < .8)) continue; // finish what is paid for
+    if (!draw(S, g.path[0], g.path[1])) return 'draw';
+  }
+  endTurn(S); return 'end';
+}
+function botEnter(S) { // expected prize against fees, judging rivals by their own best route
+  const q = S.race, r = S.rules, mine = routes(S);
+  const foes = q.order.filter(i => i !== S.turn).map(i => q.run.find(x => x.p === i)?.path.reduce((s, h, k, a) => k ? s + step(S, a[k - 1], h) : 0, 0) ?? (q.order.indexOf(i) > q.i ? routes(S, i)[0]?.moves : undefined)).filter(x => x !== undefined);
+  let best = null;
+  for (const o of mine) {
+    const beat = foes.map(f => 1 / (1 + Math.exp(-(f - o.moves) / (1.2 + Math.sqrt(o.moves) * .55))));
+    const all = beat.reduce((a, b) => a * b, 1), one = beat.reduce((s, b, i) => s + beat.reduce((a, c, j) => a * (i === j ? 1 - c : c), 1), 0);
+    const ev = r.first * all + r.second * one - o.fee;
+    if (!best || ev > best.ev) best = { ev, o };
+  }
+  enter(S, best && best.ev > 0 ? best.o.path : null); return 'enter';
+}
+function botStep(S) {
   if (S.phase === 'over') return '';
-  if (S.phase === 'home') {
-    const free = S.map.towns.filter(t => !S.players.some(q => q.home === t.at));
-    const score = t => S.map.towns.reduce((s, u) => s + (u.at === t.at ? 0 : 1 / (1 + orderPay(S, t.at, u.at))), 0) + rand(S) * 0.15;
-    const best = free.map(t => [score(t), t]).sort((a, b) => b[0] - a[0])[0];
-    chooseHome(S, best[1].at); return 'home';
-  }
+  if (S.phase === 'home') { const h = homes(S), free = h.filter(i => !S.players.some(p => p.home === i)), a = free.length ? free : h; chooseHome(S, a[Math.floor(rand(S) * a.length)]); return 'home'; }
   if (S.phase === 'roll') { roll(S); return 'roll'; }
-  let P = plans.get(p);
-  if (S.phase === 'assign') {
-    P = botPlan(S); plans.set(p, P);
-    const [x, y] = S.dice, hi = x >= y ? 0 : 1;
-    assign(S, P && P.ink > p.ink + Math.min(x, y) ? hi : 1 - hi); return 'assign';
-  }
-  if (!P || P.path.indexOf(p.at) < 0) { P = botPlan(S); plans.set(p, P); }
-  if (!P) { endTurn(S); return 'end'; }
-  if (p.at === P.to) {
-    plans.delete(p);
-    if (!(P.act === 'load' ? load(S, P.id) : deliver(S, P.id))) return P.act;
-    P = botPlan(S); plans.set(p, P);
-    if (!P || P.to === p.at) { endTurn(S); return 'end'; }
-  }
-  const i = P.path.indexOf(p.at);
-  for (let k = i + 1; k < P.path.length; k++) {
-    const a = P.path[k - 1], b = P.path[k];
-    if (P.kind[k - 1] === 'new' && !S.lines[key(a, b)]?.includes(S.turn)) { if (!draw(S, a, b)) return 'draw'; break; }
-  }
-  if (!drive(S, P.path[i + 1])) return 'drive';
-  plans.delete(p); endTurn(S); return 'end';
+  if (S.phase === 'act') return botBuild(S);
+  if (S.phase === 'enter') return botEnter(S);
+  runRoll(S); return 'run';
 }
 
-root.Rail = { PRESETS, RULES, RULE_TEXT, NAMES, CARGO, TOWNS, rand, neighbours, key, adjacent, townAt, townName, inkCost, cloneMap, checkMap, mapProblems, blankMap, generate, newGame, addOrder, chooseHome, roll, assign, canDraw, draw, putLine, stepFee, drive, reach, load, deliver, endTurn, botStep, touches, me, say };
+root.Rail = { PRESETS, RULES, RULE_TEXT, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
 })(globalThis);
