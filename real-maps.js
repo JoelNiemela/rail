@@ -1,9 +1,10 @@
 'use strict';
 // Maps computed from real geographical data: coast, rivers, high ground and station or city positions. Same form as maps.js.
+// `kind: 'made'` marks them as generated for this game, apart from the official maps in maps.js.
 // Large Stockholm numbers its stations 1001, 1002, ... (shown as 1, 2, ...), one each. REAL-MAPS.md lists the rules used, and the
 // source and coordinates of every town. `credit` must stay visible in the game.
 (typeof window === 'undefined' ? globalThis : window).Rail.PRESETS.push({
-  name: 'Stockholm', credit: 'Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
+  name: 'Stockholm', kind: 'made', credit: 'Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
     name: 'Stockholm', w: 40, h: 46,
     t: [
       '.M..............M~M..MM.......~~~~~.M~..',
@@ -58,7 +59,7 @@
     starts: [865, 744, 946, 862]
   }
 }, {
-  name: 'Large Stockholm', credit: 'Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
+  name: 'Large Stockholm', kind: 'made', credit: 'Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
     name: 'Large Stockholm', w: 55, h: 61,
     t: [
       '.MMM.......M...~....M.......M......~~.M......M...M.....',
@@ -128,7 +129,7 @@
     starts: [1788, 1621, 1899, 2174]
   }
 }, {
-  name: 'Switzerland', credit: 'Made with Natural Earth. Stations and passengers: Source: data.sbb.ch. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
+  name: 'Switzerland', kind: 'made', credit: 'Made with Natural Earth. Stations and passengers: Source: data.sbb.ch. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
     name: 'Switzerland', w: 38, h: 28,
     t: [
       '......................................',
@@ -166,7 +167,7 @@
     abroad: [[0, 57], [61, 63], [65, 96], [105, 131], [144, 164], [183, 198], [220, 236], [258, 274], [295, 312], [333, 348], [371, 386], [411, 422], [450, 460], [489, 490], [493, 497], [531, 536], [569, 572], [606, 610], [645, 647], [680, 685], [712, 712], [718, 723], [727, 728], [741, 741], [749, 750], [756, 761], [763, 767], [779, 780], [788, 789], [791, 792], [795, 798], [801, 804], [816, 817], [825, 830], [832, 836], [839, 842], [855, 857], [863, 881], [892, 895], [900, 920], [930, 935], [938, 958], [963, 963], [966, 973], [975, 997], [999, 1012], [1014, 1063]]
   }
 }, {
-  name: 'Great Britain', credit: 'Made with Natural Earth. Towns and population: © GeoNames, geonames.org (CC BY 4.0). Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
+  name: 'Great Britain', kind: 'made', credit: 'Made with Natural Earth. Towns and population: © GeoNames, geonames.org (CC BY 4.0). Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).', map: {
     name: 'Great Britain', w: 30, h: 45,
     t: [
       '~~.~~~.MMM.~~~~~~~~~~~~~~~~~~~',

@@ -114,8 +114,10 @@ const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') &
 let newMap = null; // null until chosen, then follows the map in play
 const layout = m => JSON.stringify({ ...R.checkMap(m), name: '' });
 const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
-const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS());
-  return opts([...(now ? [] : [['', 'Current map: ' + S.map.name]]), ...R.PRESETS.map((p, i) => ['p:' + i, p.name]), ['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], newMap ?? now); };
+const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game']]; // a preset with no kind is official
+const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
+  return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
+    + `<optgroup label="Other">${opts([['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], v)}</optgroup>`; };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
   ${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
