@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Inkrail test table</title>
+<meta name="claude:search" content="Inkrail, an original railway-building board game played with marker lines on a wipeable hex board. Play against bots or friends on one screen, draw your own maps, and use test tools: fixed dice, undo, free drawing, rule settings and a bot simulator. You can also show your own board and train pictures. Crayon rail, train game, hex map editor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header>
+  <h1>Inkrail</h1>
+  <nav aria-label="Mode"><button data-tab="play">Play</button><button data-tab="test">Test tools</button><button data-tab="map">Map editor</button></nav>
+</header>
+<main>
+  <section id="board" aria-label="Board">
+    <div id="frame"><div id="scroll"><canvas id="cv" role="img" aria-label="Hex map with towns, terrain, lines and trains"></canvas></div>
+      <div id="tray"><div id="tools"></div><div id="zoom"><button data-do="zoomOut" aria-label="Zoom out">−</button><button data-do="zoomIn" aria-label="Zoom in">+</button></div></div>
+    </div>
+    <p id="msg" role="status"></p>
+  </section>
+  <aside id="side"></aside>
+</main>
+<script src="engine.js"></script>
+<script src="rail.js"></script>
+<script src="board.js"></script>
+<script src="app.js"></script>
+</body></html>
