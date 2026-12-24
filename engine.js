@@ -5,7 +5,7 @@ const RULES = {
   startCoins: 20, linkBonus: 6, plain: 1, mountain: 3, ridge: 2, river: 2,
   joinFee: 1, sideFee: 2, cityFee: 3, leave: 3,
   races: 18, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10,
-  ferryCost: 6, ferryFee: 5, seaTurn: 1, specialEvery: 3.5, minorBonus: 3,
+  ferryCost: 6, ferryFee: 5, seaTurn: 1, wideRiver: 4, specialEvery: 3.5, minorBonus: 3,
   ownDie: 0, lastCity: 0, buildIncome: 0, winAt: 0
 };
 // The two rulebooks on offer. Laurin's (1993) is the base; Schmidt's (1984) is the one Alga's Rail was made from.
@@ -15,7 +15,7 @@ const RULE_TEXT = {
   startCoins: 'Starting money', linkBonus: 'First to a city', plain: 'Track: plain', mountain: 'Track: into or out of mountains', ridge: 'Extra: mountain to mountain', river: 'Extra: river',
   joinFee: 'Fee: joining a rival', sideFee: 'Fee: alongside, per half hex', cityFee: 'Fee: alongside, city to city', leave: 'Cities left when building ends',
   races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then',
-  ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
+  wideRiver: 'Extra: broad river', ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
   ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)'
 };
 const NAMES = ['Red', 'Blue', 'Green', 'Violet', 'Orange', 'Grey'];
@@ -56,12 +56,13 @@ const LAND = '.M';
 function trackCost(m, a, b, R = RULES) {
   const f = x => m.t[x] === '.' ? R.plain : m.t[x] === 'M' ? R.mountain : Infinity;
   if (m.blocked?.length && blockedSet(m).has(key(a, b))) return Infinity; // an estuary too wide to bridge
-  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * R.river;
+  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * (m.wide?.length && wideSet(m).has(key(a, b)) ? R.wideRiver ?? 4 : R.river);
 }
 const blocks = new WeakMap(), blockedSet = m => { let s = blocks.get(m); if (!s) { s = new Set(m.blocked); blocks.set(m, s); } return s; };
+const wides = new WeakMap(), wideSet = m => { let s = wides.get(m); if (!s) { s = new Set(m.wide); wides.set(m, s); } return s; }; // river sides that are broad and cost more to bridge
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked', 'ferryBuildOn'];
+const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked', 'ferryBuildOn', 'wide'];
 const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(m[k]))])), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
@@ -84,6 +85,7 @@ function checkMap(x) {
   }
   if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
   if (Array.isArray(x.blocked)) { m.blocked = []; for (const k of x.blocked) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.blocked.push(key(a, b)); } }
+  if (Array.isArray(x.wide)) { m.wide = []; for (const k of x.wide) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b) && m.rivers.includes(key(a, b))) m.wide.push(key(a, b)); } if (!m.wide.length) delete m.wide; }
   if (x.pairs) m.pairs = true;
   if (x.ferryBuildOn && m.ferries?.length) m.ferryBuildOn = true; // a ferry's owner may build on from its far port // minor towns share a station number, two by two
   if (Array.isArray(x.notes)) m.notes = x.notes.slice(0, 20).map(n => text(n, 400));
@@ -558,5 +560,5 @@ function botStep(S) {
   runRoll(S); return 'run';
 }
 
-root.Rail = { PRESETS, RULES, RULE_TEXT, RULESETS, RULESET_NAMES, raceName, raceStarts: starts, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, canBuyFerry, buyFerry, ferriesOnOffer, ferryEdge, raceEnds: ends, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
+root.Rail = { PRESETS, RULES, RULE_TEXT, RULESETS, RULESET_NAMES, raceName, raceStarts: starts, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, isWide: (m, a, b) => !!m.wide?.length && wideSet(m).has(key(a, b)), canBuyFerry, buyFerry, ferriesOnOffer, ferryEdge, raceEnds: ends, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
 })(globalThis);

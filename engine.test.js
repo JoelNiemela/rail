@@ -71,6 +71,8 @@ function rules() {
   r = R.routes(S, 0); assert.equal(r[0].moves, 9); assert.deepEqual(r[0].fees, { 1: 4 }); assert.deepEqual(R.routes(S, 1)[0].fees, { 0: 7 }); // 5 for the ferry and two hexes of track
   R.enter(S, r[0].path); R.enter(S, R.routes(S)[0].path); assert.equal(S.phase, 'run');
   S.force = [3, 0]; R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 2)); R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 3)); // embarking takes one, a turn begun at sea one, landing one
+  // broad rivers cost more to bridge
+  fm = R.checkMap({ ...sea(), rivers: ['4_5', '5_6'], wide: ['5_6', '6_7'] }); assert.deepEqual(fm.wide, ['5_6']); assert.deepEqual([R.trackCost(fm, 4, 5), R.trackCost(fm, 5, 6), R.trackCost(fm, 6, 7)], [3, 5, 1]);
   // on some maps the owner of a ferry may build on from its far port
   S = R.newGame(sea({ ferryBuildOn: true }), { bots: [false, false], rules: { leave: 0 } }); R.chooseHome(S, 0); R.chooseHome(S, 7); S.force = [6, 0]; R.roll(S); assert.match(R.draw(S, 3, 4), /own network/); R.buyFerry(S, 0); assert.equal(R.draw(S, 3, 4), '');
   // special races end anywhere on a list of hexes, and come on top of the usual number

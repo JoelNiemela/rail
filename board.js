@@ -53,7 +53,7 @@ function drawBase(m) {
   }
   c.strokeStyle = C.river; c.lineWidth = s * 0.2;
   for (const k of m.rivers) {
-    const [a, b] = k.split('_').map(Number), e = side(m, a, b), w = (hash(a, b) - .5) * s * .4;
+    const [a, b] = k.split('_').map(Number), e = side(m, a, b), w = (hash(a, b) - .5) * s * .4; c.lineWidth = s * (R.isWide(m, a, b) ? .36 : .2);
     c.beginPath(); c.moveTo(e[0], e[1]); c.quadraticCurveTo((e[0] + e[2]) / 2 + (e[3] - e[1]) / s * w, (e[1] + e[3]) / 2 - (e[2] - e[0]) / s * w, e[2], e[3]); c.stroke();
   }
   c.fillStyle = C.dot;
