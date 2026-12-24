@@ -22,6 +22,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;padding:0 m
 #scroll{overflow:auto;border-radius:4px;background:var(--sheet);max-height:calc(100vh - 170px)}
 canvas{display:block;margin:auto}
 #tray{display:flex;justify-content:flex-end;gap:8px;padding-top:10px;flex-wrap:wrap}
+#solo[hidden]{display:none}#solo{flex:1}#soloNow{margin:0 auto 0 4px;color:#fff;font-weight:600}#soloNow b{font:400 28px/1 'Patrick Hand',cursive;margin-right:4px}
 #zoom,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #zoom button{width:44px;font-size:20px;padding:0}
 #msg{margin:12px 2px 0;min-height:24px;font-weight:600}
@@ -45,6 +46,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}details ul{padding-left:2
 .pe{display:grid;grid-template-columns:20px 1fr 1fr 1fr;gap:6px;align-items:center;margin:6px 0}.pe i{width:20px;height:20px;border-radius:50%;background:var(--c)}.pe input,.pe select{width:100%}
 .bar{display:grid;grid-template-columns:64px 1fr 48px;gap:8px;align-items:center;margin:4px 0}.bar i{display:block;height:20px;background:var(--c);border-radius:0 4px 4px 0}
 .win{font:400 30px/1.1 'Patrick Hand',cursive}.warn{color:var(--p0);font-weight:600}
+@media(max-width:600px){#solo,#soloNow{flex:1 0 100%}#solo button{padding:6px 9px;font-size:15px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#board{position:static}#scroll{max-height:70vh}}
 
 /* the map picker */

@@ -107,6 +107,7 @@ function paint(v) {
     const own = S && !v.hideGame ? S.players.findIndex(p => p.home === t.at) : -1;
     if (own >= 0) { g.beginPath(); g.arc(x, y, s * .25, 0, 7); g.fillStyle = C['p' + own]; g.fill(); }
   }
+  if (v.apart) { g.lineWidth = Math.max(1.5, s * .13); g.strokeStyle = C.ink; g.setLineDash([s * .3, s * .22]); for (const h of v.apart) { const [x, y] = xy(m, h); g.beginPath(); g.arc(x, y, s * 1.18, 0, 7); g.stroke(); } g.setLineDash([]); } // single player: cities not joined yet
   if (S && !v.hideGame) {
     const n = {}; const order = S.players.map((_, i) => i).sort((a, b) => (a === S.turn) - (b === S.turn));
     for (const i of order) { const p = S.players[i]; if (p.at < 0) continue; const [x, y] = xy(m, p.at), k = n[p.at] = (n[p.at] || 0) + 1; train(x + (k - 1) * s * .35, y - (k - 1) * s * .4, C['p' + i], i === S.turn && S.phase !== 'over'); }

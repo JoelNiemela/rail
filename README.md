@@ -1,6 +1,6 @@
 # Inkrail
 
-A railway-building board game on a hex board, for 2 to 6 players, on one screen or online from separate devices. Any seat can be a bot. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
+A railway-building board game on a hex board, for 2 to 6 players, on one screen or online from separate devices. Any seat can be a bot. There is also a single-player mode. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
 
 ## Start
 
@@ -42,6 +42,19 @@ When the game is over, **One More Turn** lets you keep playing just for fun.
 
 **How to play** in the side panel has the full rules.
 
+## Single player
+
+Under **New game**, choose **Single player**, pick any map and press **Start single player**. There are no opponents, dice, money or races: you draw track, take it up again, and try to beat your best score.
+
+The score is connectivity times thrift, out of 10000.
+
+- **Connectivity** is the average over all trips between two cities. A trip counts 100% if your track goes the shortest way the map allows, 50% if it is twice as long, and 0 if the two are not joined.
+- **Thrift** is 2 × par / (2 × par + your length): 100% with no track, 67% at par, 50% at twice par. Par is the shortest way to join every city by lines from city to city. A network that branches between cities can beat it.
+
+Length is the usual cost of track: 1 on plains, 3 into or out of mountains, 5 from mountain to mountain, 2 more for a river and 4 for a broad one. A ferry counts as its price, usually 6, however far it sails. Trips are measured the same way. A network that joins every city with a few shortcuts beats both a bare tree and a dense web.
+
+Compare scores only on the same map. Your best score on each map is kept in your browser with its network, and **Bring back my best** puts it back on the board.
+
 ## Play online
 
 Start the server as above, on a computer the other players can reach. It prints its addresses on your network. For players elsewhere, put it on a host or behind a tunnel, ideally one that adds HTTPS.
@@ -75,6 +88,7 @@ The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `
 | File | What it does |
 |---|---|
 | `engine.js` | Rules, random maps and bots |
+| `solo.js` | Single player: its rules and scoring |
 | `maps.js` | Maps based on the published boards |
 | `fan-maps.js` | Fan-made maps, each with its designer's credit and licence |
 | `local-maps.js` | Optional and not in the repository: further maps of your own, in the same form, loaded if the file exists |

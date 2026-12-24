@@ -1,6 +1,6 @@
 // Inkrail interface: play controls, test tools and the map editor.
 {
-const R = globalThis.Rail, B = globalThis.Board, $ = s => document.querySelector(s), cv = $('#cv');
+const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv');
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
@@ -20,7 +20,7 @@ function unpack(d) {
   const okAt = i => i === -1 || LANDAT(map, i);
   if (!g.players.every(p => okAt(p.at) && okAt(p.home)) || !Object.keys(g.lines).every(k => R.adjacent(map, ...k.split('_').map(Number)))) throw Error('The game does not fit its map.');
   g.players.forEach((p, i) => { p.name = R.NAMES[i]; p.won ??= p.delivered || 0; }); g.log = (g.log || []).filter(l => g.players[l.who]);
-  S = { ...g, map };
+  S = { ...g, map }; if (S.phase === 'solo') Solo.lay(S, Solo.network({ lines: S.lines, ferries: S.ferries || {} }));
   if (d.draft) draft = R.checkMap(d.draft);
   if (d.setup) setup = { ruleset: 'schmidt', ...d.setup }; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
   if (d.gen && !(d.gen.w === 22 && d.gen.h === 15)) gen = d.gen; /* 22 x 15 was the old usual size */ if (d.opt) opt = { ...opt, ...d.opt };
@@ -156,9 +156,74 @@ function onlineBox() {
   ${frees ? `<p class="soft" style="margin-top:8px">If someone has gone for good, free their seat for another player.</p><div class="row">${frees}</div>` : ''}</section>`;
 }
 
-function start(map) {
-  const bad = R.mapProblems(map, setup.seats.length);
+// ---------- single player: rules and scoring are in solo.js ----------
+const BEST = 'inkrail-solo-1'; // { map: { score, lines, ferries } }, the best network drawn on each map, under Solo.mapKey
+let tool = 'draw', soloAsk = false, soloNow = null, best = null, bestT, before = null, pan = null;
+const solo = () => S.phase === 'solo';
+const bests = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch { return {}; } };
+function measure() { // the score now, and the best so far on this map
+  soloNow = Solo.score(S);
+  if (best?.map !== S.map) { const k = Solo.mapKey(S.map), b = bests()[k]; best = { map: S.map, key: k, score: +b?.score || 0, net: b && { lines: String(b.lines).split(' '), ferries: [].concat(b.ferries ?? []) } }; }
+  if (soloNow.score <= best.score) return;
+  best.score = soloNow.score; best.net = Solo.network(S); const { key, score, net } = best; clearTimeout(bestT);
+  bestT = setTimeout(() => { const all = bests(); if (all[key]?.score >= score) return; delete all[key]; all[key] = { score, lines: net.lines.join(' '), ferries: net.ferries }; // the newest last; the oldest go when there are very many
+    for (const k of Object.keys(all).slice(0, -200)) delete all[k]; try { localStorage.setItem(BEST, JSON.stringify(all)); } catch {} }, 200);
+}
+const pct = x => Math.round(100 * x) + '%';
+const soloInfo = () => { const n = soloNow, top = n.score === best.score && n.score > 0; return `<h2>Single player <span class="soft">${esc(S.map.name)}</span></h2>
+  <div class="dice"><div class="stat"><b>${n.score}</b>score</div><div class="stat"><b>${best.score}</b>your best</div></div>
+  <div class="ord"><span>Connectivity<br><span class="soft">${n.joined} of ${n.cities} cities joined</span></span><b>${pct(n.connectivity)}</b></div>
+  <div class="ord"><span>Thrift<br><span class="soft">Track length ${n.length}, par ${n.par}</span></span><b>${pct(n.thrift)}</b></div>
+  ${soloAsk ? `<p>Take up all your track?${best.score ? ' Your best network is kept.' : ''}</p><div class="row">${btn('clearYes', 'Start over', 'class="go"')}${btn('clearNo', 'Keep it')}</div>`
+    : `<div class="row">${btn('best', 'Bring back my best', top || !best.net ? 'disabled' : '')}${btn('clear', 'Start over', n.length || Object.keys(S.ferries).length ? '' : 'disabled')}</div>`}`; };
+const soloBox = () => `<section id="soloBox">${soloInfo()}</section>${S.map.ferries?.length ? `<section><details id="soloFerries"><summary>Ferries</summary>${S.map.ferries.map((f, i) => `<label class="ck"><input type="checkbox" id="sf${i}" data-in="soloFerry" data-v="${i}" ${S.ferries[i] !== undefined ? 'checked' : ''}>${esc(f.name)}, length ${Solo.ferryLength(S.map, i)}</label>`).join('')}</details></section>` : ''}`;
+const soloHow = () => { const r = R.RULES, n = soloNow; return `<section><details id="how"><summary>How to play</summary><ul>
+  <li>Join the cities with as little track as you can. Draw anywhere, and take up what you do not need. There are no turns and no money.</li>
+  <li>The score is connectivity times thrift, out of 10000.</li>
+  <li>Connectivity: each trip between two cities counts 100% if your track goes the shortest way the map allows, 50% if it is twice as long, and 0 if you have not joined them. The average of all trips is your connectivity.</li>
+  <li>Thrift: 100% with no track, 50% when your track is twice par, and less the more you build. Par, ${n.par} on this map, is the shortest way to join every city by lines from city to city.</li>
+  <li>Length: ${r.plain} for each piece of track on plains, ${r.mountain} into or out of mountains and ${r.mountain + r.ridge} from mountain to mountain. A river adds ${r.river}${S.map.wide ? `, a broad river, drawn thicker, ${r.wideRiver}` : ''}. Trips are measured the same way.</li>${S.map.ferries?.length ? `
+  <li>Ferries: tap a dashed line at sea to take that ferry, or choose it in the list. It counts as length ${r.ferryCost} unless the list says otherwise, however far it sails, and goes from port to port.</li>` : ''}
+  <li>Every city counts the same, small towns too. A dashed ring marks those outside your largest network.${S.map.abroad ? ' Abroad, shaded grey, a line may only end on the first hex across the border.' : ''}${S.map.specials ? ' Places off the map do not count here.' : ''}</li></ul></details></section>`; };
+function soloTray() {
+  $('#solo').hidden = !solo() || tab !== 'play'; if ($('#solo').hidden) return;
+  $('#soloNow').innerHTML = `<b>${soloNow.score}</b> connectivity ${pct(soloNow.connectivity)}, track ${soloNow.length}`;
+  for (const b of $('#solo').querySelectorAll('button')) { const d = b.dataset; if (d.do === 'tool') b.setAttribute('aria-pressed', d.v === tool); else b.disabled = !(d.do === 'undo' ? hist : redo).length; }
+}
+function soloLive() { measure(); soloTray(); $('#soloBox').innerHTML = soloInfo(); paint(); persist(); } // while drawing: only what changes
+function soloAct(fn) { soloAsk = false; return act(fn); }
+function startSolo(map) {
+  leave(); S = Solo.newSolo(R.cloneMap(map));
+  hist = []; redo = []; from = last = -1; tab = 'play'; tool = 'draw'; soloAsk = false; if (newMap !== 'r') newMap = null; render();
+}
+function soloPress(h) {
+  before = null; from = last = -1; if (tool === 'move') return;
+  if (S.map.t[h.i] === '~') {
+    const f = (S.map.ferries || []).map((f, i) => i).filter(i => S.map.ferries[i].path.includes(h.i));
+    if (f.length > 1) say('Several ferries sail here. Choose one in the list of ferries.', true);
+    else if (f.length && (S.ferries[f[0]] === undefined) === (tool === 'draw')) { const name = S.map.ferries[f[0]].name; if (soloAct(() => Solo.ferry(S, f[0]))) say(tool === 'draw' ? 'You take the ferry ' + name + '.' : 'You give up the ferry ' + name + '.'); }
+    return render();
+  }
+  from = last = h.i; before = snap(); paint();
+}
+function soloDrag(h) { // one stroke is one step of undo
+  if (tool === 'move' || !before) return;
+  let done = 0, err = '';
+  while (last !== h.i) {
+    const to = Solo.toward(S.map, last, h.i), k = R.key(last, to), has = !!S.lines[k];
+    if (tool === 'erase' ? has : !has) { err = Solo[tool](S, last, to); if (!err) done++; }
+    last = err ? h.i : to; // at water the pen lifts, and goes down again where the hand is
+  }
+  from = S.map.t[last] === '~' ? -1 : last;
+  if (err) say(err, true); else if (done) say('');
+  if (done) { if (hist.at(-1) !== before) { hist.push(before); if (hist.length > 400) hist.shift(); redo = []; } soloAsk = false; soloLive(); } else paint();
+}
+const soloHints = () => { const i = tool !== 'draw' ? -1 : down ? from : hover ? hover.i : -1; return i < 0 ? [] : R.neighbours(S.map)[i].filter(j => j >= 0 && !S.lines[R.key(i, j)] && !Solo.allowed(S.map, i, j)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j), ok: true })); };
+
+function start(map, alone = setup.solo) {
+  const bad = R.mapProblems(map, alone ? 1 : setup.seats.length);
   if (bad.length) { say(bad[0], true); return; }
+  if (alone) return startSolo(map);
   leave();
   S = R.newGame(R.cloneMap(map), { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
@@ -166,6 +231,7 @@ function start(map) {
 const human = () => S.phase !== 'over' && (net ? net.v >= 0 && S.turn === net.seat : !S.players[S.turn].bot);
 function prompt_() {
   const p = R.me(S), n = p.name;
+  if (solo()) return { draw: 'Drag from hex to hex to draw track.' + (S.map.ferries?.length ? ' Tap a dashed line at sea to take that ferry.' : ''), erase: 'Drag along your track to take it up.', move: 'Drag to move the map.' }[tool];
   if (net && net.v < 0) return 'Joining the online game…';
   if (S.phase === 'over') return S.players[S.winner].name + ' wins with ' + S.players[S.winner].coins + ' coins.';
   if (net && S.turn !== net.seat) return p.bot ? n + ' is playing.' : net.seats[S.turn] === 'open' ? 'Waiting for someone to join as ' + n + '.' : 'Waiting for ' + n + '.';
@@ -225,7 +291,7 @@ const rulesText = () => { const r = S.rules; return `<section><details id="how">
 // New-game maps: '' is the one in play, 'p:' a preset, 'r' a random map, 's:' one saved in the map editor.
 const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') && R.PRESETS[v.slice(2)].credit; return c ? `<p class="soft">${esc(c)}</p>` : ''; };
 let newMap = null; // null until chosen, then follows the map in play
-const layout = m => JSON.stringify({ ...R.checkMap(m), name: '' });
+const layouts = new WeakMap(), layout = m => { let t = layouts.get(m); if (!t) layouts.set(m, t = JSON.stringify({ ...R.checkMap(m), name: '' })); return t; }; // worked out once for each map, as the panel asks at every move
 const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
 const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress']]; // a preset with no kind is official
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
@@ -236,12 +302,13 @@ const openAtlas = () => { const now = inPlay(), lib = MAPS();
     ...(now ? [] : [{ value: '', name: 'Current map: ' + S.map.name, map: S.map }]), ...Object.keys(lib).map(n => ({ value: 's:' + n, name: 'Saved: ' + n, map: R.checkMap(lib[n]) }))],
   newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
-  ${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
+  <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}</div>
+  ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
-  <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>
+  <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}
   <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
-  <div class="row">${btn('newGame', 'Start new game', 'class="go"')}${btn('host', 'Host online game')}</div>
-  <p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p></details></section>`;
+  <div class="row">${btn('newGame', setup.solo ? 'Start single player' : 'Start new game', 'class="go"')}${setup.solo ? '' : btn('host', 'Host online game')}</div>
+  ${setup.solo ? '' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
 
 function testPanel() {
   const T = S.map.towns.map(t => [t.at, t.name]), o = sim;
@@ -267,12 +334,12 @@ function testPanel() {
 }
 const BR = [['.', 'Plain'], ['M', 'Mountain'], ['~', 'Sea'], ['river', 'River'], ['town', 'Town']];
 function mapPanel() {
-  const bad = R.mapProblems(draft, setup.seats.length), lib = Object.keys(MAPS());
+  const bad = R.mapProblems(draft, setup.solo ? 1 : setup.seats.length), lib = Object.keys(MAPS());
   return `<section><h2>Brush</h2><div class="row">${BR.map(([k, t]) => btn('brush', t, `data-v="${k}" aria-pressed="${brush === k}"`)).join('')}</div>
    <label>Brush size<select id="bs" data-in="brushSize">${opts([[1, 'One hex'], [2, 'Seven hexes']], brushSize)}</select></label>
    <p class="soft">${brush === 'river' ? 'Drag along the sides between hexes. Start on a river to erase.' : brush === 'town' ? 'Click land to add a town. Click a town to remove it.' : 'Drag to paint.'}</p>
    <div class="row">${btn('mapUndo', 'Undo', mapHist.length ? '' : 'disabled')}${btn('blank', 'Clear')}${btn('fromGame', 'Copy map from game')}</div></section>
-  <section><h2>Use this map</h2>${bad.map(b => `<p class="warn">${esc(b)}</p>`).join('')}<div class="row">${btn('playMap', 'Start a new game', `class="go" ${bad.length ? 'disabled' : ''}`)}${btn('push', 'Put into current game')}</div></section>
+  <section><h2>Use this map</h2>${bad.map(b => `<p class="warn">${esc(b)}</p>`).join('')}<div class="row">${btn('playMap', setup.solo ? 'Start single player' : 'Start a new game', `class="go" ${bad.length ? 'disabled' : ''}`)}${btn('push', 'Put into current game')}</div></section>
   <section><h2>Generate</h2>${[['seed', 'Seed', 1, 999], ['w', 'Width', 10, 150], ['h', 'Height', 8, 120], ['sea', 'Sea %', 0, 60], ['rough', 'Mountains %', 0, 80], ['towns', 'Towns', 3, 180], ['rivers', 'Rivers', 0, 100]].map(([k, t, a, b]) => `<label><span style="width:110px">${t}</span><input type="range" id="g-${k}" data-in="gen" data-v="${k}" min="${a}" max="${b}" value="${gen[k]}"><output style="width:36px">${gen[k]}</output></label>`).join('')}<div class="row">${btn('gen', 'Generate')}${btn('genNext', 'Next seed')}</div></section>
   <section><h2>Name and towns</h2><label>Map name<input id="mn" data-in="mapName" value="${esc(draft.name)}" maxlength="40" style="width:200px"></label><details id="tn"><summary>${draft.towns.length} towns</summary>${draft.towns.map((t, i) => `<label>${t.at % draft.w},${Math.floor(t.at / draft.w)}<input id="t${i}" data-in="townName" data-v="${i}" value="${esc(t.name)}" maxlength="24" style="width:220px"></label>`).join('')}</details></section>
   <section><h2>Saved maps</h2><div class="row">${btn('libSave', 'Save in this browser')}</div>${lib.map(k => `<div class="ord"><span>${esc(k)}</span><span class="row">${btn('libLoad', 'Open', `data-v="${esc(k)}"`)}${btn('libDel', 'Delete', `data-v="${esc(k)}"`)}</span></div>`).join('')}
@@ -285,7 +352,7 @@ function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
   if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  side.innerHTML = tab === 'play' ? scores() + turnBox() + raceBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
+  side.innerHTML = tab === 'play' && solo() ? soloBox() + setupBox() + onlineBox() + lookBox() + soloHow() : tab === 'play' ? scores() + turnBox() + raceBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
   for (const id in keep) { const e = $('#' + id); if (e && (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === keep[id]))) e.value = keep[id]; }
   if (foc && foc !== 'cv') document.getElementById(foc)?.focus({ preventScroll: true }); else if (act_) side.querySelector(`[data-do="${act_}"]`)?.focus({ preventScroll: true });
@@ -293,8 +360,10 @@ function panel() {
   panelTab = tab;
 }
 function render() {
+  if (solo()) { if (tab === 'test') tab = 'play'; measure(); }
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-  cv.style.touchAction = tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) ? 'none' : 'auto';
+  cv.style.touchAction = tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) || (solo() && tool !== 'move') ? 'none' : 'auto';
+  cv.style.cursor = tab === 'play' && solo() && tool === 'move' ? 'grab' : ''; soloTray();
   if (tab !== 'map' && !fresh) say(prompt_());
   fresh = false;
   panel(); fit(); persist(); botLoop();
@@ -319,8 +388,8 @@ function paint() {
   if (S.phase === 'home' && human()) for (const i of R.homes(S)) targets[i] = 1;
   if (S.race) for (const h of [...R.raceStarts(S.race), ...R.raceEnds(S.race)]) targets[h] = 1;
   const routes = !S.race ? null : S.phase === 'enter' && human() ? [[S.turn, R.routes(S, S.turn, via)[choice]?.path || []]] : S.race.run.map(x => [x.p, x.path]);
-  B.paint({ map: S.map, S, turn: S.turn, targets, routes,
-    hints: mine && plain ? hintsFor(from >= 0 ? from : hover ? hover.i : p.home) : null,
+  B.paint({ map: S.map, S, turn: S.turn, targets, routes, apart: solo() && soloNow.joined ? soloNow.apart : null,
+    hints: solo() ? soloHints() : mine && plain ? hintsFor(from >= 0 ? from : hover ? hover.i : p.home) : null,
     coords: tab === 'test' && opt.coords, costs: tab === 'test' && opt.costs && S.rules, heat: tab === 'test' && opt.heat ? simHeat || S.use : null });
 }
 
@@ -355,6 +424,7 @@ function press(h) {
   if (tab === 'test' && opt.inspect !== 'draw') {
     last = h.i; return;
   }
+  if (solo()) return soloPress(h);
   if (!human()) return;
   if (S.phase === 'home') { if (go('chooseHome', [h.i], false)) say(''); return render(); }
   if (S.phase === 'enter') { via = h.i; choice = 0; return render(); }
@@ -366,17 +436,22 @@ function press(h) {
 function dragTo(h) {
   if (tab === 'map') { const was = draft; paintMap(h, false); if (draft !== was) paint(); return; }
   if (!h.near || h.i === last || last < 0) return;
+  if (solo()) return soloDrag(h);
   if (tab === 'test' && opt.inspect !== 'draw') { testStroke(last, h.i); last = h.i; return paint(); }
   if (!human() || S.phase !== 'act' || !R.adjacent(S.map, last, h.i)) return;
   if (S.lines[R.key(last, h.i)]?.includes(S.turn)) { from = last = h.i; return paint(); } // retrace your own line freely
   if (drawLine(last, h.i)) { from = last = h.i; say(''); render(); }
 }
-cv.addEventListener('pointerdown', e => { if (e.button) return; const h = B.hit(tab === 'map' ? draft : S.map, e); if (!h) return; down = true; if (cv.style.touchAction === 'none') cv.setPointerCapture(e.pointerId); hover = h; press(h); });
+cv.addEventListener('pointerdown', e => { if (e.button || solo() && tab === 'play' && !e.isPrimary) return; if (solo() && tab === 'play' && tool === 'move') { if (e.pointerType === 'mouse') { pan = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } return; } // a finger moves the map by itself
+  const h = B.hit(tab === 'map' ? draft : S.map, e); if (!h) return; down = true; if (cv.style.touchAction === 'none') cv.setPointerCapture(e.pointerId); hover = h; press(h); });
 cv.addEventListener('pointermove', e => {
+  if (pan) { $('#scroll').scrollBy(pan[0] - e.clientX, pan[1] - e.clientY); pan = [e.clientX, e.clientY]; return; }
+  if (solo() && tab === 'play' && !e.isPrimary) return;
   const h = B.hit(tab === 'map' ? draft : S.map, e), moved = h?.i !== hover?.i || h?.lean !== hover?.lean || h?.near !== hover?.near; hover = h;
   if (down && h) dragTo(h); if (moved) paint();
 });
 const lift = () => {
+  pan = null; if (down && tab === 'play' && solo()) { down = false; from = last = -1; const drew = before && hist.at(-1) === before; before = null; return drew ? render() : paint(); }
   if (down && tab === 'map' && mapHist.at(-1) === draft) mapHist.pop(); // the stroke changed nothing
   if (down && (stroke || last >= 0 && tab === 'test' && opt.inspect !== 'draw')) { stroke = false; last = -1; down = false; render(); } down = false; };
 cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
@@ -422,7 +497,9 @@ const DO = {
   zoomIn: () => { zoom = Math.min(6, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
   ferry: v => go('buyFerry', [+v], false),
   oneMore: () => go('oneMoreTurn'),
-  again: () => { setSeats(); start(S.map); },
+  again: () => { setSeats(); start(S.map, false); },
+  alone: v => { setup.solo = !!v; }, tool: v => { tool = v; from = last = -1; }, clear: () => { soloAsk = true; }, clearNo: () => { soloAsk = false; },
+  clearYes: () => { soloAct(() => Solo.lay(S, { lines: [], ferries: [] })); }, best: () => { if (best.net && soloAct(() => Solo.lay(S, best.net))) say('This is your best network on this map.'); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
     if (v === 'r') { setup.seed = 1 + Math.floor(Math.random() * 999); start(R.generate({ seed: setup.seed })); }
@@ -445,6 +522,10 @@ const DO = {
     if (m.w !== S.map.w || m.h !== S.map.h) return say('The current game’s board is a different size.', true);
     if (bad.length) return say(bad[0], true);
     if (S.players.some(p => p.home >= 0 && !at(p.home) || p.at >= 0 && !LANDAT(m, p.at)) || S.race && !(at(S.race.from) && at(S.race.to))) return say('A starting city, train or race in the current game would vanish. Put it back first.', true);
+    if (solo()) {
+      const net_ = Solo.network(S), ends = (q, i) => { const p = q.ferries?.[i]?.path; return p && p[0] + '_' + p.at(-1); }, old = S.map; net_.ferries = net_.ferries.filter(i => ends(old, i) === ends(m, i));
+      soloAct(() => { S.map = R.withStations(m); return Solo.lay(S, net_); }); tab = 'play'; return say('The current game now uses this map.');
+    }
     act(() => { S.map = R.withStations(m); for (const k in S.lines) if (k.split('_').some(i => m.t[i] === '~')) delete S.lines[k]; return ''; }, true);
     tab = 'test'; opt.holdBots = true; say('The current game now uses this map. Bots are on hold.');
   },
@@ -455,7 +536,7 @@ const DO = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab) { if (net && b.dataset.tab === 'test') { say('Test tools are off in an online game.', true); return render(); } tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
+  if (b.dataset.tab) { if (net && b.dataset.tab === 'test') { say('Test tools are off in an online game.', true); return render(); } if (solo() && b.dataset.tab === 'test') { tab = 'play'; say('Test tools are off in single player.', true); return render(); } tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
   const f = DO[b.dataset.do]; if (!f) return;
   $('#msg').className = '';
   try { f(b.dataset.v); } catch (x) { say(x instanceof SyntaxError ? 'That text is not valid JSON.' : x.message, true); }
@@ -463,6 +544,7 @@ document.addEventListener('click', e => {
 });
 const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; };
 const IN = {
+  soloFerry: (e, v) => soloAct(() => Solo.ferry(S, +v, e.checked)),
   look: e => setLook({ grid: e.checked }),
   newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
@@ -478,7 +560,7 @@ document.addEventListener('input', e => { if (e.target.type === 'range') { const
 document.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA|SUMMARY/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (tab === 'map') { DO.mapUndo(); render(); } else if (e.shiftKey) { if (tab === 'test') redoIt(); } else undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (tab === 'map') { DO.mapUndo(); render(); } else if (e.shiftKey) { if (tab === 'test' || solo()) redoIt(); } else undo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || tab === 'map' || !human()) return;
   if (k === 'r' && S.phase === 'roll') { DO.roll(); say(''); render(); }
 });
