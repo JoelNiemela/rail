@@ -25,7 +25,7 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 
 The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has:
 
-- maps read off the published boards and map sheets: Western USA, South Sweden, France, Germany, Africa, Central Scotland, Czech Republic, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, South Germany, South Scotland, South Wales Coalfield (East), Washington and Yorkshire;
+- maps read off the published boards and map sheets: Western USA, South Sweden, France, Germany, Africa, Central Scotland, Czech Republic, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern Italy, South Germany, South Scotland, South Wales Coalfield (East), Washington and Yorkshire;
 - maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland and Great Britain;
 - a random map, the size of the western USA map;
 - any maps you saved in the Map editor.
