@@ -1713,3 +1713,60 @@ costs unchanged (see the block above).
   Aarhus–Kalundborg are not verified.
 - Sea is 38% and abroad 19% of the board; the board (1980 hexes) is larger than any official one.
 - GeoNames populations are uneven (Oslo 1.08 million is the urban area, Helsinki 0.66 million the municipality).
+
+<!-- world set -->
+# World set: countries, continents, the Earth
+
+Maps made by one generator from data by rule (`reference/real-map-scripts/world/`, not in the repository), with one line of settings each. Every map here was accepted by three independent reviewers (numbers, geography, play).
+
+- Coasts, lakes, rivers and borders: Natural Earth 1:10 m (public domain). Towns and positions: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles.
+- A town stands in the hex that holds its GeoNames position; "Off" is the distance to the hex centre in hexes. Towns are chosen by population with a least distance; `must` and `skip` in the settings name those chosen or left out for play.
+- Hills are hexes with high relief for their surroundings, joined into ranges. Rivers run on hex sides along the data line; narrow straits are broad river sides.
+- Ferries stand for real routes, running or former. `rise`, `sink` and `course` in the settings are corrections where a hex is too coarse for the true shore or river.
+
+## Sweden
+
+28x58 hexes. Generated map, not an official sheet. 31 km from hex to hex. Ferries: Nynäshamn-Visby; Oskarshamn-Visby. Best with 4 players; one player should start in Sundsvall.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'sweden': C(name='Sweden', box=[10.8,55.2,24.3,69], km=31, n=36, home=['SWE'], rk=8, rivers=22, river=['Gta lv', 'Indalsälven', 'Dalälven', 'ngermanlven', 'Lule lv', 'Tornelven', 'Klarlven'], dry=['Skelleftelven', 'Kalix', 'Motala strm', 'Stora Lule lv'], course=[('Indalsälven', 9, [(63.293, 14.484), (63.325, 14.638), (63.33, 14.883), (63.215, 15.392), (63.18, 15.586), (63.167, 15.765), (63.164, 15.93), (63.153, 16.162), (63.152, 16.352), (63.102, 16.47), (63.048, 16.607), (62.959, 16.686), (62.88, 16.638), (62.77, 16.718), (62.689, 16.837), (62.644, 16.969), (62.548, 17.152), (62.513, 17.32), (62.536, 17.406)]), ('Dalälven', 6, [(61.698, 13.178), (61.636, 13.271), (61.572, 13.357), (61.521, 13.521), (61.487, 13.657), (61.414, 13.717), (61.326, 13.736), (61.273, 13.847), (61.265, 14.004), (61.156, 14.124), (60.997, 14.552), (60.93, 14.613), (60.867, 14.785), (60.832, 14.937), (60.754, 14.953), (60.705, 15.072), (60.636, 15.014), (60.574, 15.11), (60.542, 15.244), (60.542, 15.411), (60.471, 15.508), (60.417, 15.627), (60.405, 15.797), (60.419, 15.951), (60.356, 16.068), (60.279, 16.051), (60.2, 16.029), (60.141, 16.167), (60.122, 16.323), (60.177, 16.488), (60.193, 16.656), (60.207, 16.807), (60.278, 16.86), (60.313, 16.994), (60.37, 17.131), (60.416, 17.273), (60.459, 17.4), (60.532, 17.452), (60.605, 17.451), (60.641, 17.459)]), ('Lule lv', 7, [(67.001, 19.797), (66.928, 19.819), (66.843, 19.843), (66.769, 19.996), (66.737, 20.179), (66.687, 20.338), (66.618, 20.427), (66.543, 20.504), (66.477, 20.613), (66.409, 20.704), (66.339, 20.774), (66.265, 20.87), (66.162, 20.908), (66.083, 20.96), (66.018, 21.038), (65.989, 21.21), (65.918, 21.293), (65.857, 21.443), (65.828, 21.627), (65.763, 21.716), (65.728, 21.764)])], lakes=2, straits='all', rename={'Gothenburg': 'Göteborg'}, note='Best with 4 players; one player should start in Sundsvall.', ferrynotes=['Nynäshamn-Visby', 'Oskarshamn-Visby'], hills=.3, hring=8, hfloor=.1, hloc=14, small=1, starts=['Stockholm', 'Gothenburg', 'Linköping', 'Sundsvall'], sea=[('Nynäshamn', 'Visby'), ('Oskarshamn', 'Visby')], must=['Stockholm', 'Nynäshamn', 'Linköping', 'Norrköping', 'Malmö', 'Helsingborg', 'Gothenburg', 'Borås', 'Mora', 'Sveg', 'Hudiksvall', 'Luleå', 'Haparanda', 'Gällivare', 'Kiruna', 'Lycksele', 'Arvidsjaur'], skip=['Trelleborg', 'Uddevalla'], rise=[(57.2, 17.0), (56.88, 16.7), (56.73, 16.7), (56.45, 16.55)], runs=[('Norway', 'Norway'), ('Finland', 'Finland'), ('Denmark', 'Denmark'), ('Lapland', ['Kiruna', 'Gällivare', 'Arvidsjaur', 'Lycksele']), ('West Coast', ['Gothenburg', 'Halmstad', 'Helsingborg']), ('Baltic Coast', ['Norrköping', 'Kalmar', 'Karlskrona'])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 1135 | 33, 34, 35, 36 | 0.36 |
+| Göteborg | 2711537 | 57.70716 | 11.96679 | 608462 | 1291 | 54, 55, 56 | 0.38 |
+| Malmö | 2692969 | 55.60587 | 13.00073 | 362133 | 1544 | 46 | 0.26 |
+| Uppsala | 2666199 | 59.85882 | 17.63889 | 177074 | 1078 | 32 | 0.10 |
+| Linköping | 2694762 | 58.41086 | 15.62157 | 166673 | 1242 | 63 | 0.13 |
+| Örebro | 2686657 | 59.27412 | 15.2066 | 155989 | 1157 | 65 | 0.54 |
+| Umeå | 602150 | 63.82842 | 20.25972 | 130224 | 634 | 16 | 0.43 |
+| Västerås | 2664454 | 59.61617 | 16.55276 | 127799 | 1103 | 31 | 0.44 |
+| Jönköping | 2702979 | 57.78145 | 14.15618 | 112766 | 1295 | 62 | 0.47 |
+| Helsingborg | 2706767 | 56.04673 | 12.69437 | 104250 | 1516 | 51 | 0.50 |
+| Norrköping | 2688368 | 58.59419 | 16.1826 | 93765 | 1215 | 64 | 0.38 |
+| Luleå | 604490 | 65.58415 | 22.15465 | 77832 | 413 | 13 | 0.43 |
+| Gävle | 2712414 | 60.67452 | 17.14174 | 74884 | 993 | 25 | 0.55 |
+| Borås | 2720501 | 57.72101 | 12.9401 | 71700 | 1293 | 53 | 0.48 |
+| Växjö | 2663536 | 56.87767 | 14.80906 | 71282 | 1408 | 44 | 0.44 |
+| Halmstad | 2708365 | 56.67446 | 12.85676 | 70480 | 1432 | 52 | 0.12 |
+| Karlskrona | 2701713 | 56.16156 | 15.58661 | 66675 | 1493 | 43 | 0.41 |
+| Karlstad | 2701680 | 59.3793 | 13.50357 | 61492 | 1126 | 66 | 0.41 |
+| Sundsvall | 2670781 | 62.39129 | 17.3063 | 57606 | 769 | 24 | 0.51 |
+| Östersund | 2685750 | 63.1792 | 14.63566 | 49806 | 681 | 22 | 0.15 |
+| Trollhättan | 2667303 | 58.28365 | 12.28864 | 48573 | 1236 | 61 | 0.19 |
+| Borlänge | 2720383 | 60.4858 | 15.43714 | 41955 | 1018 | 26 | 0.53 |
+| Kristianstad | 2699310 | 56.03129 | 14.15242 | 39762 | 1519 | 45 | 0.27 |
+| Kalmar | 2702261 | 56.66157 | 16.36163 | 38408 | 1439 | 43 | 0.25 |
+| Skellefteå | 602913 | 64.75067 | 20.95279 | 35516 | 523 | 14 | 0.32 |
+| Örnsköldsvik | 2686469 | 63.29091 | 18.71525 | 32493 | 688 | 21 | 0.40 |
+| Visby | 2662689 | 57.64089 | 18.29602 | 23402 | 1331 | 42 | 0.37 |
+| Kiruna | 605155 | 67.85572 | 20.22513 | 17037 | 157 | 11 | 0.19 |
+| Hudiksvall | 2704613 | 61.72744 | 17.10558 | 16081 | 853 | 24 | 0.27 |
+| Nynäshamn | 2687636 | 58.90337 | 17.94793 | 14532 | 1190 | 41 | 0.49 |
+| Mora | 2691400 | 61.00704 | 14.54316 | 12602 | 932 | 23 | 0.14 |
+| Gällivare | 606086 | 67.13387 | 20.65278 | 10362 | 242 | 11 | 0.19 |
+| Lycksele | 2693347 | 64.59537 | 18.67351 | 8545 | 547 | 15 | 0.51 |
+| Haparanda | 605859 | 65.83549 | 24.13676 | 6679 | 387 | 12 | 0.26 |
+| Arvidsjaur | 2725136 | 65.59033 | 19.16682 | 4655 | 408 | 15 | 0.28 |
+| Sveg | 2670061 | 62.03407 | 14.36577 | 2543 | 820 | 23 | 0.14 |
