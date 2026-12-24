@@ -1893,6 +1893,145 @@ Settings: `'africa': C(name='Africa (continent)', box=[-20,-35.5,52,38], km=205,
 | Juba | 373303 | 4.85165 | 31.58247 | 450000 | 886 | 53 | 0.37 |
 | Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 1540 | 65 | 0.31 |
 
+## Asia (large)
+
+67x58 hexes. Generated map, not an official sheet. 158 km from hex to hex. Ferries: Baku-Türkmenbaşy: ferry from the port of Alat, running; Mumbai-Muscat: former steamer route by Karachi, 1947-1982; Nagapattinam-Jaffna: ferry to Kankesanthurai, running with pauses since 2023; Chennai-George Town: former steamer route Madras-Penang, seen from 1956, to 1985; George Town-Medan: former ferry Penang-Belawan, years not found; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Jakarta-Pontianak: passenger ship by Belitung, running; Surabaya-Banjarmasin: ferry, running; Surabaya-Makassar: passenger ship, running; Balikpapan-Palu: passenger ship Balikpapan-Pantoloan, running; Sandakan-Zamboanga: ferry, irregular; Cebu City-Cagayan de Oro: ferry, running; Ho Chi Minh City-Manila: former steamer route Saigon-Manila, 1966; Hong Kong-Manila: former steamer route, 1926-1932; Xiamen-Taipei: ferry Xiamen-Keelung, 2018; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Busan-Fukuoka: ferry, running; Vladivostok-Donghae: ferry, by a timetable of 2023.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'asia-l': C(name='Asia (large)', box=[41.5, -9.5, 133, 55.5], km=158, n=128, serial=1, home='asia', hills=0.27, rk=3, rivers=22, river=['Yangtze', 'Huang', 'Ganges', 'Indus', 'Mekong', 'Brahmaputra', 'Euphrates', 'Tigris', 'Amur', 'Ob', 'Yenisey', 'Salween'], dry=[], near=0.5, townland=0.25, two=99, lone=99, islet=1, starts=['Baghdad', 'Riyadh', 'Tehran', 'Tashkent', 'Delhi', 'Mumbai', 'Beijing', 'Shanghai', 'Seoul', 'Bangkok', 'Singapore'], runs=[('Any city in South-West Asia', ['Istanbul', 'Izmir', 'Ankara', 'Damascus', 'Amman', 'Jeddah', 'Sanaa', 'Salalah', 'Muscat', 'Dubai', 'Riyadh', 'Basra', 'Baghdad', 'Erzurum', 'Tbilisi', 'Baku', 'Tehran', 'Isfahan', 'Shiraz', 'Bandar Abbas', 'Mashhad']), ('Any city in Central or North Asia', ['Ashgabat', 'Türkmenbaşy', 'Nukus', 'Dushanbe', 'Tashkent', 'Almaty', 'Öskemen', 'Astana', 'Aktobe', 'Yekaterinburg', 'Omsk', 'Novosibirsk', 'Krasnoyarsk', 'Irkutsk', 'Ulaanbaatar', 'Chita', 'Blagoveshchensk', 'Khabarovsk', 'Vladivostok']), ('Any city in Japan, Korea or Taiwan', ['Sapporo', 'Sendai', 'Tokyo', 'Osaka', 'Hiroshima', 'Pyongyang', 'Seoul', 'Busan', 'Fukuoka', 'Kagoshima', 'Taipei', 'Kaohsiung']), ('Any city in China', ['Xiamen', 'Hong Kong', 'Guangzhou', 'Haikou', 'Nanning', 'Kunming', 'Guiyang', 'Changsha', 'Wuhan', 'Shanghai', 'Qingdao', 'Beijing', 'Shenyang', 'Harbin', 'Manzhouli', 'Baotou', 'Zhengzhou', 'Xi’an', 'Chongqing', 'Chengdu', 'Lanzhou', 'Golmud', 'Hami', 'Ürümqi', 'Kashgar', 'Lhasa']), ('Any city in South Asia', ['Kathmandu', 'Patna', 'Delhi', 'Jaipur', 'Lahore', 'Islamabad', 'Kabul', 'Herat', 'Kandahar', 'Karachi', 'Ahmedabad', 'Mumbai', 'Nagpur', 'Hyderabad', 'Bengaluru', 'Kochi', 'Colombo', 'Jaffna', 'Chennai', 'Kolkata', 'Dhaka']), ('Any city in South-East Asia', ['Mandalay', 'Yangon', 'Bangkok', 'Vientiane', 'Hanoi', 'Da Nang', 'Ho Chi Minh City', 'Phnom Penh', 'George Town', 'Kuala Lumpur', 'Singapore', 'Medan', 'Padang', 'Palembang', 'Jakarta', 'Surabaya', 'Denpasar', 'Makassar', 'Manado', 'Palu', 'Balikpapan', 'Banjarmasin', 'Pontianak', 'Sandakan', 'Zamboanga', 'Cagayan de Oro', 'Cebu City', 'Naga', 'Manila'])], must=['Istanbul', 'Izmir', 'Ankara', 'Damascus', 'Amman', 'Jeddah', 'Sanaa', 'Salalah', 'Muscat', 'Dubai', 'Riyadh', 'Basra', 'Baghdad', 'Erzurum', 'Tbilisi', 'Baku', 'Tehran', 'Isfahan', 'Shiraz', 'Bandar Abbas', 'Mashhad', 'Ashgabat', 'Türkmenbaşy', 'Nukus', 'Dushanbe', 'Tashkent', 'Almaty', 'Öskemen', 'Astana', 'Aktobe', 'Yekaterinburg', 'Omsk', 'Novosibirsk', 'Krasnoyarsk', 'Irkutsk', 'Ulaanbaatar', 'Chita', 'Blagoveshchensk', 'Khabarovsk', 'Vladivostok', 'Sapporo', 'Sendai', 'Tokyo', 'Osaka', 'Hiroshima', 'Pyongyang', 'Seoul', 'Busan', 'Fukuoka', 'Kagoshima', 'Taipei', 'Kaohsiung', 'Xiamen', 'Hong Kong', 'Guangzhou', 'Haikou', 'Nanning', 'Kunming', 'Guiyang', 'Changsha', 'Wuhan', 'Shanghai', 'Qingdao', 'Beijing', 'Shenyang', 'Harbin', 'Manzhouli', 'Baotou', 'Zhengzhou', 'Xi’an', 'Chongqing', 'Chengdu', 'Lanzhou', 'Golmud', 'Hami', 'Ürümqi', 'Kashgar', 'Lhasa', 'Kathmandu', 'Patna', 'Delhi', 'Jaipur', 'Lahore', 'Islamabad', 'Kabul', 'Herat', 'Kandahar', 'Karachi', 'Ahmedabad', 'Mumbai', 'Nagpur', 'Hyderabad', 'Bengaluru', 'Kochi', 'Colombo', 'Jaffna', 'Chennai', 'Kolkata', 'Dhaka', 'Mandalay', 'Yangon', 'Bangkok', 'Vientiane', 'Hanoi', 'Da Nang', 'Ho Chi Minh City', 'Phnom Penh', 'George Town', 'Kuala Lumpur', 'Singapore', 'Medan', 'Padang', 'Palembang', 'Jakarta', 'Surabaya', 'Denpasar', 'Makassar', 'Manado', 'Palu', 'Balikpapan', 'Banjarmasin', 'Pontianak', 'Sandakan', 'Zamboanga', 'Cagayan de Oro', 'Cebu City', 'Naga', 'Manila'], sea=[('Baku', 'Türkmenbaşy'), ('Mumbai', 'Muscat'), ('Nagapattinam', 'Jaffna'), ('Chennai', 'George Town'), ('George Town', 'Medan'), ('Singapore', 'Jakarta'), ('Jakarta', 'Pontianak'), ('Surabaya', 'Banjarmasin'), ('Surabaya', 'Makassar'), ('Balikpapan', 'Palu'), ('Sandakan', 'Zamboanga'), ('Cebu City', 'Cagayan de Oro'), ('Ho Chi Minh City', 'Manila'), ('Hong Kong', 'Manila'), ('Xiamen', 'Taipei'), ('Shanghai', 'Osaka'), ('Busan', 'Fukuoka'), ('Vladivostok', 'Donghae City')], ferrynotes=['Baku-Türkmenbaşy: ferry from the port of Alat, running', 'Mumbai-Muscat: former steamer route by Karachi, 1947-1982', 'Nagapattinam-Jaffna: ferry to Kankesanthurai, running with pauses since 2023', 'Chennai-George Town: former steamer route Madras-Penang, seen from 1956, to 1985', 'George Town-Medan: former ferry Penang-Belawan, years not found', 'Singapore-Jakarta: former steamer route Singapore-Batavia, 1925', 'Jakarta-Pontianak: passenger ship by Belitung, running', 'Surabaya-Banjarmasin: ferry, running', 'Surabaya-Makassar: passenger ship, running', 'Balikpapan-Palu: passenger ship Balikpapan-Pantoloan, running', 'Sandakan-Zamboanga: ferry, irregular', 'Cebu City-Cagayan de Oro: ferry, running', 'Ho Chi Minh City-Manila: former steamer route Saigon-Manila, 1966', 'Hong Kong-Manila: former steamer route, 1926-1932', 'Xiamen-Taipei: ferry Xiamen-Keelung, 2018', 'Shanghai-Osaka: ferry, passenger service suspended in December 2025', 'Busan-Fukuoka: ferry, running', 'Vladivostok-Donghae: ferry, by a timetable of 2023'], sink=[(10.0, 79.3)], rise=[(9.66, 80.01), (10.5, 99.1), (11.8, 99.7), (-3.0, 119.9), (-3.8, 119.9), (-4.0, 122.3), (-2.9, 121.7), (-1.5, 120.7), (0.6, 120.8), (0.7, 122.0), (0.6, 123.1), (14.05, 122.95), (12.4, 124.8), (42.3, 140.3), (40.8, 140.4), (7.78, 122.59), (-7.4, 112.6)]),` Then corrected by hand after the reviews, with the script in `world/asia-l/`.
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 1460 | 1062 | 0.23 |
+| Chongqing | 1814906 | 29.56026 | 106.55771 | 22000000 | 1720 | 1071 | 0.51 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 1651 | 1072 | 0.43 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 1054 | 1064 | 0.48 |
+| Guangzhou | 1809858 | 23.11667 | 113.25 | 18676605 | 1992 | 1055 | 0.52 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 472 | 1001 | 0.02 |
+| Ho Chi Minh City | 1566083 | 10.82302 | 106.62965 | 14002598 | 2727 | 1106 | 0.28 |
+| Wuhan | 1791247 | 30.58333 | 114.26667 | 13739000 | 1590 | 1061 | 0.07 |
+| Lahore | 1172451 | 31.558 | 74.35071 | 13004135 | 1566 | 1083 | 0.56 |
+| Xi’an | 1790630 | 34.25833 | 108.92861 | 12952907 | 1452 | 1070 | 0.48 |
+| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 2302 | 1090 | 0.38 |
+| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 1963 | 1088 | 0.48 |
+| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 1769 | 1081 | 0.18 |
+| Dhaka | 1185241 | 23.7104 | 90.40744 | 10356500 | 2045 | 1099 | 0.48 |
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 1060 | 1047 | 0.34 |
+| Harbin | 2037013 | 45.75 | 126.65 | 10009854 | 655 | 1066 | 0.49 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 933 | 1043 | 0.18 |
+| Shenyang | 2034937 | 41.79222 | 123.43278 | 9070093 | 856 | 1065 | 0.29 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 3666 | 1114 | 0.45 |
+| Bengaluru | 1277333 | 12.97194 | 77.59369 | 8495492 | 2639 | 1093 | 0.10 |
+| Hanoi | 1581130 | 21.0245 | 105.84117 | 8053663 | 2189 | 1104 | 0.48 |
+| Taipei | 1668341 | 25.05306 | 121.52639 | 7871900 | 1797 | 1051 | 0.27 |
+| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 2061 | 1054 | 0.37 |
+| Baghdad | 98182 | 33.34058 | 44.40088 | 7216000 | 1147 | 1013 | 0.54 |
+| Qingdao | 1797929 | 36.06488 | 120.38042 | 7172451 | 1258 | 1063 | 0.47 |
+| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 1151 | 1017 | 0.49 |
+| Hyderabad | 1269843 | 17.38405 | 78.45636 | 6993262 | 2372 | 1092 | 0.40 |
+| Zhengzhou | 1784658 | 34.75778 | 113.64861 | 6650532 | 1321 | 1069 | 0.54 |
+| Ahmedabad | 1279233 | 23.02579 | 72.58727 | 6357693 | 2034 | 1089 | 0.47 |
+| Nanning | 1799869 | 22.81667 | 108.31667 | 5977185 | 2057 | 1057 | 0.14 |
+| Kunming | 1804651 | 25.03889 | 102.71833 | 5950578 | 1986 | 1058 | 0.45 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 3261 | 1110 | 0.24 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 2588 | 1102 | 0.36 |
+| Jeddah | 105343 | 21.49012 | 39.18624 | 4697000 | 1745 | 1006 | 0.67 |
+| Chennai | 1264527 | 13.08784 | 80.27847 | 4681087 | 2641 | 1097 | 0.05 |
+| Kolkata | 1275004 | 22.56263 | 88.36304 | 4631392 | 2178 | 1098 | 0.52 |
+| Xiamen | 1790645 | 24.47979 | 118.08187 | 4617251 | 1861 | 1053 | 0.46 |
+| Guiyang | 1809461 | 26.58333 | 106.71667 | 4506134 | 1854 | 1059 | 0.13 |
+| Yangon | 1298824 | 16.80528 | 96.15611 | 4477638 | 2451 | 1101 | 0.28 |
+| Kabul | 1138958 | 34.52813 | 69.17233 | 4434550 | 1429 | 1085 | 0.29 |
+| Lanzhou | 1804430 | 36.05701 | 103.83987 | 4359446 | 1383 | 1073 | 0.37 |
+| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 1682 | 1011 | 0.35 |
+| Ürümqi | 1529102 | 43.80096 | 87.60046 | 4054000 | 971 | 1076 | 0.45 |
+| Dubai | 292223 | 25.07725 | 55.30927 | 3790000 | 1822 | 1010 | 0.51 |
+| Ankara | 323786 | 39.91987 | 32.85427 | 3517182 | 607 | 1003 | 0.34 |
+| Busan | 1838524 | 35.10168 | 129.03004 | 3285147 | 1129 | 1048 | 0.39 |
+| Pyongyang | 1871859 | 39.03385 | 125.75432 | 3222000 | 992 | 1046 | 0.12 |
+| Changsha | 1815577 | 28.19874 | 112.97087 | 3093980 | 1724 | 1060 | 0.38 |
+| Jaipur | 1269515 | 26.91962 | 75.78781 | 3046163 | 1902 | 1082 | 0.42 |
+| Surabaya | 1625822 | -7.24917 | 112.75083 | 3018022 | 3670 | 1115 | 0.48 |
+| Haikou | 1809078 | 20.03421 | 110.34651 | 3001600 | 2192 | 1056 | 0.48 |
+| Izmir | 311046 | 38.41273 | 27.13838 | 2938292 | 604 | 1002 | 0.49 |
+| Baotou | 2038432 | 40.6516 | 109.84389 | 2761700 | 1050 | 1068 | 0.31 |
+| Osaka | 1853909 | 34.69379 | 135.50107 | 2753862 | 1065 | 1044 | 0.12 |
+| Kaohsiung | 1673820 | 22.61626 | 120.31333 | 2737660 | 1931 | 1052 | 0.64 |
+| Medan | 1214520 | 3.58333 | 98.66667 | 2486283 | 3190 | 1111 | 0.39 |
+| Nagpur | 1262180 | 21.14631 | 79.08491 | 2405665 | 2172 | 1091 | 0.35 |
+| Baku | 587084 | 40.37767 | 49.89201 | 2351300 | 884 | 1016 | 0.21 |
+| Mashhad | 124665 | 36.29807 | 59.60567 | 2307177 | 1224 | 1021 | 0.44 |
+| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 1028 | 1026 | 0.31 |
+| Almaty | 1526384 | 43.25249 | 76.9115 | 1977011 | 966 | 1027 | 0.31 |
+| Sapporo | 2128295 | 43.06667 | 141.35 | 1973832 | 529 | 1041 | 0.33 |
+| Sanaa | 71137 | 15.35452 | 44.20646 | 1937451 | 2215 | 1007 | 0.37 |
+| Palembang | 1633070 | -2.91673 | 104.7458 | 1801367 | 3530 | 1113 | 0.40 |
+| Patna | 1260086 | 25.59408 | 85.13563 | 1684297 | 1974 | 1080 | 0.41 |
+| Novosibirsk | 1496747 | 55.02259 | 82.93175 | 1612833 | 366 | 1033 | 0.09 |
+| Fukuoka | 1863967 | 33.6 | 130.41667 | 1612392 | 1197 | 1049 | 0.48 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 2401 | 1128 | 0.35 |
+| Phnom Penh | 1821306 | 11.56245 | 104.91601 | 1573544 | 2658 | 1107 | 0.54 |
+| Damascus | 170654 | 33.5102 | 36.29128 | 1569394 | 1009 | 1004 | 0.45 |
+| Isfahan | 418863 | 32.65246 | 51.67462 | 1547164 | 1352 | 1018 | 0.43 |
+| Astana | 1526273 | 51.1801 | 71.44598 | 1544142 | 562 | 1029 | 0.42 |
+| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 157 | 1031 | 0.46 |
+| Makassar | 1622786 | -5.14861 | 119.43194 | 1474393 | 3541 | 1117 | 0.31 |
+| Kuala Lumpur | 1735161 | 3.1412 | 101.68653 | 1453975 | 3192 | 1109 | 0.23 |
+| Kathmandu | 1283240 | 27.70169 | 85.3206 | 1442271 | 1841 | 1079 | 0.49 |
+| Tbilisi | 611717 | 41.69143 | 44.83412 | 1331485 | 748 | 1015 | 0.30 |
+| Basra | 99532 | 30.50852 | 47.7804 | 1326564 | 1416 | 1012 | 0.28 |
+| Da Nang | 1583992 | 16.06778 | 108.22083 | 1276000 | 2459 | 1105 | 0.55 |
+| Amman | 250441 | 31.95522 | 35.94503 | 1275857 | 1142 | 1005 | 0.43 |
+| Shiraz | 115019 | 29.61031 | 52.53113 | 1249942 | 1486 | 1019 | 0.44 |
+| Mandalay | 1311874 | 21.97473 | 96.08359 | 1208099 | 2183 | 1100 | 0.28 |
+| Hiroshima | 1862415 | 34.4 | 132.45 | 1200754 | 1131 | 1045 | 0.16 |
+| Omsk | 1496153 | 54.99244 | 73.36859 | 1172070 | 362 | 1032 | 0.39 |
+| Sendai | 2111149 | 38.26667 | 140.86667 | 1096704 | 798 | 1042 | 0.54 |
+| Krasnoyarsk | 1502026 | 56.03742 | 92.93136 | 1090811 | 304 | 1034 | 0.40 |
+| Ashgabat | 162183 | 37.95 | 58.38333 | 1030063 | 1156 | 1022 | 0.40 |
+| Zamboanga | 1679432 | 6.91028 | 122.07389 | 1018849 | 2804 | 1124 | 0.47 |
+| Cebu City | 1717512 | 10.31672 | 123.89071 | 965332 | 2605 | 1126 | 0.38 |
+| Padang | 1633419 | -0.94924 | 100.35427 | 942938 | 3393 | 1112 | 0.30 |
+| Lhasa | 1280737 | 29.65 | 91.1 | 867900 | 1778 | 1078 | 0.52 |
+| Ulaanbaatar | 2028462 | 47.90771 | 106.88324 | 844818 | 713 | 1036 | 0.31 |
+| Vientiane | 1651944 | 17.96667 | 102.6 | 840940 | 2388 | 1103 | 0.39 |
+| Muscat | 287286 | 23.58413 | 58.40778 | 797000 | 1957 | 1009 | 0.58 |
+| Erzurum | 315368 | 39.90861 | 41.27694 | 767848 | 813 | 1014 | 0.42 |
+| Cagayan de Oro | 1721080 | 8.48222 | 124.64722 | 741617 | 2739 | 1125 | 0.51 |
+| Balikpapan | 1650527 | -1.26753 | 116.82887 | 695287 | 3337 | 1120 | 0.17 |
+| Pontianak | 1630789 | -0.03194 | 109.325 | 686019 | 3332 | 1122 | 0.35 |
+| Dushanbe | 1221874 | 38.53575 | 68.77905 | 679400 | 1229 | 1025 | 0.42 |
+| Denpasar | 1645528 | -8.65 | 115.21667 | 670210 | 3738 | 1116 | 0.48 |
+| Banjarmasin | 1650213 | -3.31987 | 114.59075 | 657663 | 3470 | 1121 | 0.38 |
+| Colombo | 1248991 | 6.93548 | 79.84868 | 648034 | 2976 | 1095 | 0.02 |
+| Kochi | 1273874 | 9.93988 | 76.26022 | 633553 | 2772 | 1094 | 0.34 |
+| Irkutsk | 2023469 | 52.29566 | 104.29076 | 623869 | 443 | 1035 | 0.46 |
+| Khabarovsk | 2022890 | 48.46204 | 135.0971 | 618150 | 323 | 1039 | 0.44 |
+| Vladivostok | 2013348 | 43.10562 | 131.87353 | 604901 | 658 | 1040 | 0.48 |
+| Islamabad | 1176615 | 33.72148 | 73.04329 | 601600 | 1499 | 1084 | 0.20 |
+| Kagoshima | 1860827 | 31.56667 | 130.55 | 595049 | 1331 | 1050 | 0.25 |
+| Herat | 1140026 | 34.34817 | 62.19967 | 574300 | 1359 | 1086 | 0.31 |
+| Kandahar | 1138336 | 31.61332 | 65.71013 | 523300 | 1561 | 1087 | 0.22 |
+| Kashgar | 1280849 | 39.46718 | 75.98675 | 506640 | 1166 | 1077 | 0.53 |
+| Aktobe | 610611 | 50.27969 | 57.20718 | 500757 | 488 | 1030 | 0.37 |
+| Manado | 1636544 | 1.48218 | 124.84892 | 458582 | 3142 | 1118 | 0.39 |
+| Sandakan | 1734052 | 5.8402 | 118.1179 | 439050 | 2936 | 1123 | 0.39 |
+| Palu | 1633034 | -0.90833 | 119.87083 | 389959 | 3273 | 1119 | 0.39 |
+| Bandar Abbas | 141681 | 27.1865 | 56.2808 | 352173 | 1689 | 1020 | 0.49 |
+| Chita | 2025339 | 52.04311 | 113.49171 | 349005 | 447 | 1037 | 0.25 |
+| Nukus | 601294 | 42.45861 | 59.60576 | 332500 | 889 | 1024 | 0.34 |
+| Öskemen | 1520316 | 49.97143 | 82.60586 | 319067 | 634 | 1028 | 0.44 |
+| Hami | 1529484 | 42.83393 | 93.50601 | 246373 | 1041 | 1075 | 0.16 |
+| Blagoveshchensk | 2026609 | 50.27593 | 127.52637 | 225091 | 386 | 1038 | 0.25 |
+| Naga | 1698829 | 13.61917 | 123.18139 | 174931 | 2470 | 1127 | 0.45 |
+| Jaffna | 1242833 | 9.66845 | 80.00742 | 169102 | 2842 | 1096 | 0.27 |
+| Salalah | 286621 | 17.01505 | 54.09237 | 163140 | 2222 | 1008 | 0.48 |
+| George Town | 1735106 | 5.41123 | 100.33543 | 158336 | 3057 | 1108 | 0.06 |
+| Türkmenbaşy | 601594 | 40.02216 | 52.95517 | 91745 | 953 | 1023 | 0.19 |
+| Manzhouli | 2035836 | 49.6 | 117.43333 | 54808 | 516 | 1067 | 0.24 |
+| Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 1378 | 1074 | 0.42 |
+
 ## Asia
 
 45x38 hexes. Generated map, not an official sheet. 235 km from hex to hex. Ferries: Busan-Fukuoka, running; Shanghai-Osaka, a line opened in July 2025, passenger service suspended in December 2025; Xiamen-Keelung (Taipei), 2018; Saigon (Ho Chi Minh City)-Manila, former steamer route, 1966; Surabaya-Banjarmasin, running; Surabaya-Makassar, passenger ship, running.

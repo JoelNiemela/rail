@@ -97,7 +97,7 @@ MAPS: {
   'Benelux': 'benelux', 'France and Benelux': 'france', 'France (sheet FR)': 'france', 'Germany': 'germany', 'South Germany': 'southGermany', 'Bavaria': 'bavaria', 'Switzerland': 'switzerland', 'Austria': 'austria',
   'Czech Republic': 'czechia', 'Poland': 'poland', 'Belarus': 'belarus', 'Ukraine and Moldova': 'ukraine', 'Spain and Portugal': 'iberia', 'Italy': 'italy', 'Northern Italy': 'northItaly', 'Southern Italy': 'southItaly', 'Sardinia': 'sardinia', 'The Balkans': 'balkans',
   'Russia': 'russia', 'European Russia': 'europeanRussia',
-  'Asia': 'asia', 'The Middle East': 'middleEast', 'Central Asia': 'centralAsia', 'South Asia': 'southAsia', 'Sri Lanka': 'sriLanka', 'China and Taiwan': 'china', 'South-East Asia': 'southEastAsia', 'Cambodia': 'cambodia',
+  'Asia': 'asia', 'Asia (large)': 'asia', 'The Middle East': 'middleEast', 'Central Asia': 'centralAsia', 'South Asia': 'southAsia', 'Sri Lanka': 'sriLanka', 'China and Taiwan': 'china', 'South-East Asia': 'southEastAsia', 'Cambodia': 'cambodia',
   'Japan and Korea': 'japanKorea', 'Central Japan': 'centralJapan', 'Tokyo and the Kanto Plain': 'kanto', 'Kyushu': 'kyushu',
   'Africa': 'africa', 'Africa (continent)': 'africa', 'West Africa': 'westAfrica', 'Nigeria': 'nigeria', 'East Africa': 'eastAfrica', 'Nile Delta': 'nileDelta', 'Southern Africa': 'southernAfrica', 'South Africa (A)': 'southAfrica', 'South Africa (B)': 'southAfrica',
   'North America': 'northAmerica', 'Canada': 'canada', 'United States': 'usa', 'Western USA': 'westUsa', 'Eastern USA': 'eastUsa', 'New England': 'newEngland', 'Kentucky and Tennessee': 'kentucky', 'Washington': 'washington', 'Mexico and the Caribbean': 'caribbean',
