@@ -2039,6 +2039,63 @@ Settings: `'china': C(name='China and Taiwan', box=[78,18,129,53.5], km=112, n=4
 | Hailar | 2037078 | 49.2 | 119.7 | 211066 | 329 | 25 | 0.29 |
 | Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 1046 | 13 | 0.23 |
 
+## Japan and Korea
+
+44x46 hexes. Generated map, not an official sheet. 42 km from hex to hex. Ferries: Hakodate-Aomori; Tomakomai-Hachinohe; Mokpo-Jeju; Busan-Fukuoka; Gangneung-Matsue stands for Donghae-Sakaiminato, run by DBS from 2009 to 2019.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'japan-korea': C(name='Japan and Korea', box=[124.5,31,143.9,45.6], km=42, n=46, near=.9, home=['JPN','KOR','PRK'], rk=7, starts=['Seoul', 'Osaka', 'Hiroshima', 'Daejeon', 'Nagoya'], two=99, hills=.34, must=['Osaka', 'Kyoto', 'Fukuoka', 'Shimonoseki', 'Hiroshima', 'Matsuyama', 'Kochi', 'Kumamoto', 'Nagasaki', 'Kanazawa', 'Shizuoka', 'Wonsan'], rise=[(33.97, 130.93)], sink=[(41.5, 141.15)], sea=[('Hakodate', 'Aomori'), ('Tomakomai', 'Hachinohe'), ('Mokpo', 'Jeju City'), ('Busan', 'Fukuoka'), ('Gangneung', 'Matsue')], ferrynotes=['Hakodate-Aomori', 'Tomakomai-Hachinohe', 'Mokpo-Jeju', 'Busan-Fukuoka', 'Gangneung-Matsue stands for Donghae-Sakaiminato, run by DBS from 2009 to 2019'], runs=[('Any city in Hokkaido', ['Sapporo', 'Asahikawa', 'Kushiro', 'Hakodate']), ('Any city in Kyushu', ['Fukuoka', 'Oita', 'Nagasaki', 'Kumamoto', 'Miyazaki', 'Kagoshima'])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 1106 | 54, 55, 56, 61 | 0.33 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 1397 | 21, 22, 23 | 0.30 |
+| Busan | 1838524 | 35.10168 | 129.03004 | 3285147 | 1419 | 46 | 0.62 |
+| Pyongyang | 1871859 | 39.03385 | 125.75432 | 3222000 | 884 | 63 | 0.41 |
+| Osaka | 1853909 | 34.69379 | 135.50107 | 2753862 | 1521 | 32 | 0.42 |
+| Daegu | 1835329 | 35.87102 | 128.60121 | 2365523 | 1330 | 51 | 0.27 |
+| Nagoya | 1856057 | 35.18147 | 136.90641 | 2332176 | 1479 | 26 | 0.44 |
+| Sapporo | 2128295 | 43.06667 | 141.35 | 1973832 | 388 | 12 | 0.44 |
+| Fukuoka | 1863967 | 33.6 | 130.41667 | 1612392 | 1641 | 41 | 0.24 |
+| Kyoto | 1857910 | 35.02107 | 135.75385 | 1463723 | 1477 | 31 | 0.38 |
+| Daejeon | 1835235 | 36.35022 | 127.3848 | 1441203 | 1239 | 52 | 0.43 |
+| Gwangju | 1841811 | 35.15472 | 126.91556 | 1401235 | 1414 | 45 | 0.01 |
+| Hiroshima | 1862415 | 34.4 | 132.45 | 1200754 | 1557 | 34 | 0.43 |
+| Sendai | 2111149 | 38.26667 | 140.86667 | 1096704 | 1047 | 14 | 0.36 |
+| Niigata | 1855431 | 37.92259 | 139.04125 | 797591 | 1088 | 15 | 0.16 |
+| Kumamoto | 1858421 | 32.80589 | 130.69181 | 738907 | 1774 | 42 | 0.26 |
+| Okayama | 1854383 | 34.65 | 133.93333 | 724691 | 1517 | 33 | 0.26 |
+| Shizuoka | 1851717 | 34.98333 | 138.38333 | 693389 | 1482 | 25 | 0.33 |
+| Kagoshima | 1860827 | 31.56667 | 130.55 | 595049 | 1905 | 43 | 0.42 |
+| Hamhung | 1877449 | 39.91833 | 127.53639 | 559056 | 800 | 65 | 0.45 |
+| Utsunomiya | 1849053 | 36.56667 | 139.88333 | 518757 | 1266 | 16 | 0.18 |
+| Matsuyama | 1926099 | 33.83916 | 132.76574 | 511192 | 1646 | 35 | 0.29 |
+| Jeju City | 1846266 | 33.50972 | 126.52194 | 488844 | 1632 | 44 | 0.30 |
+| Oita | 1854487 | 33.23333 | 131.6 | 477715 | 1688 | 36 | 0.41 |
+| Kanazawa | 1860243 | 36.6 | 136.61667 | 466029 | 1259 | 25 | 0.20 |
+| Nagasaki | 1856177 | 32.75 | 129.88333 | 409118 | 1772 | 42 | 0.22 |
+| Miyazaki | 1856717 | 31.91667 | 131.41667 | 401339 | 1907 | 43 | 0.45 |
+| Takasaki | 1851002 | 36.33333 | 139.01667 | 372973 | 1308 | 24 | 0.52 |
+| Nagano | 1856215 | 36.65 | 138.18333 | 372760 | 1262 | 24 | 0.22 |
+| Iwaki | 2112539 | 37.05 | 140.88333 | 357309 | 1180 | 16 | 0.30 |
+| Asahikawa | 2130629 | 43.77063 | 142.36489 | 333530 | 257 | 11 | 0.47 |
+| Wonju | 1833105 | 37.35139 | 127.94528 | 332849 | 1108 | 53 | 0.41 |
+| Kochi | 1859146 | 33.55 | 133.53333 | 332059 | 1692 | 35 | 0.45 |
+| Wonsan | 1866923 | 39.15278 | 127.44361 | 329207 | 888 | 65 | 0.15 |
+| Chongjin | 2044757 | 41.79556 | 129.77583 | 327000 | 541 | 66 | 0.12 |
+| Akita | 2113126 | 39.71667 | 140.11667 | 307672 | 826 | 14 | 0.33 |
+| Aomori | 2130658 | 40.81667 | 140.73333 | 298394 | 694 | 13 | 0.36 |
+| Sinuiju | 2040893 | 40.10056 | 124.39806 | 288112 | 706 | 64 | 0.30 |
+| Hakodate | 2130188 | 41.77583 | 140.73667 | 275730 | 563 | 13 | 0.36 |
+| Shimonoseki | 1852225 | 33.95548 | 130.93713 | 265684 | 1599 | 36 | 0.46 |
+| Haeju | 1877615 | 38.04056 | 125.71472 | 222396 | 1016 | 62 | 0.42 |
+| Kanggye | 2043572 | 40.96946 | 126.58523 | 209530 | 623 | 64 | 0.48 |
+| Gangneung | 1843137 | 37.75266 | 128.87239 | 208161 | 1110 | 53 | 0.55 |
+| Kimchaek | 2045220 | 40.60611 | 128.78194 | 207299 | 715 | 66 | 0.33 |
+| Matsue | 1857550 | 35.48333 | 133.05 | 203616 | 1427 | 33 | 0.39 |
+| Kushiro | 2129376 | 42.975 | 144.37472 | 167875 | 349 | 11 | 0.43 |
+
 ## The Middle East
 
 43x41 hexes. Generated map, not an official sheet. 98 km from hex to hex. Ferries: Bandar Abbas-Dubai: stands for Bandar Abbas-Sharjah, present state unclear; Mersin-Nicosia: stands for Mersin-Famagusta, present state unclear.
