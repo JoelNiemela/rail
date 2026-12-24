@@ -27,7 +27,7 @@ The game opens on the western USA map. To change players or map, open **New game
 
 - maps read off the published boards and map sheets: Western USA, South Sweden, France and Benelux, Germany (these four are the boards of Alga's Rail), Africa, Austria, Bavaria, Central Scotland, Czech Republic, Eastern USA, European Russia, France (sheet FR), Ireland, Kentucky and Tennessee, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern England (1979, an earlier edition of London and Liverpool), Southern Italy, South Germany, South Scotland, South Sweden (cards), South Wales Coalfield (East), Switzerland, Washington and Yorkshire;
 - fan-made maps, converted from their designers' sheets and shown with the designer's credit: Belarus, Cambodia, Kyushu, Middle Earth, New South Wales, Nile Delta, South Africa (sheets A and B), Sri Lanka and Western Australia;
-- maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland, Great Britain, and five maps designed in the manner of the official ones and each accepted by three independent reviews: Benelux (a dense sheet with paired towns), Central Japan (Okayama to Sendai; north leans right), Nordic Countries (Finland lies behind two ferries; for a more open game, agree on one Finland crossing per player), Northern Sweden (the companion to South Sweden; the board is turned so that up is about 25 degrees east of north) and Spain and Portugal;
+- maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Great Britain, and five maps designed in the manner of the official ones and each accepted by three independent reviews: Benelux (a dense sheet with paired towns), Central Japan (Okayama to Sendai; north leans right), Nordic Countries (Finland lies behind two ferries; for a more open game, agree on one Finland crossing per player), Northern Sweden (the companion to South Sweden; the board is turned so that up is about 25 degrees east of north) and Spain and Portugal;
 - a random map, the size of the western USA map;
 - any maps you saved in the Map editor.
 
@@ -62,8 +62,8 @@ It takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for 
 | `maps.js` | Maps based on the published boards |
 | `fan-maps.js` | Fan-made maps, each with its designer's credit and licence |
 | `local-maps.js` | Optional and not in the repository: further maps of your own, in the same form, loaded if the file exists |
-| `real-maps.js` | Stockholm, Switzerland and Great Britain, computed from real geographical data |
-| `REAL-MAPS.md` | Sources, rules and coordinates for those three |
+| `real-maps.js` | Generated maps, computed from real geographical data |
+| `REAL-MAPS.md` | Sources, rules and coordinates for those maps |
 | `picker.js` | The map picker: the zooming world map |
 | `atlas.js` | The places in the picker, and which map belongs to which place |
 | `outline.js` | Country outlines for the picker, simplified from Natural Earth (public domain) |
@@ -87,7 +87,6 @@ The maps in `fan-maps.js` are by their named designers (B.R. Whyte, C.J. Reader,
 The maps in `real-maps.js` use open data:
 
 - Stockholm: Map data © OpenStreetMap contributors (ODbL, openstreetmap.org/copyright). Passengers: Region Stockholm, Fakta om SL och länet 2022. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).
-- Switzerland: Made with Natural Earth. Stations and passengers: Source: data.sbb.ch. Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).
 - Great Britain: Made with Natural Earth. Towns and population: © GeoNames, geonames.org (CC BY 4.0). Terrain: Mapzen terrain tiles, with EU-DEM (Copernicus data and information funded by the European Union), ETOPO1 (US NOAA), GMTED2010 and SRTM (US Geological Survey).
 - Large Stockholm: the same sources as Stockholm.
 - Spain and Portugal: Made with Natural Earth; town data © GeoNames (CC BY 4.0); elevation: Mapzen terrain tiles (Copernicus EU-DEM, SRTM/USGS, ETOPO1/NOAA).

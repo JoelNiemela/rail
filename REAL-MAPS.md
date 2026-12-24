@@ -1,6 +1,6 @@
 # Real maps: sources and rules
 
-How the Stockholm, Switzerland and Great Britain maps in `real-maps.js` were made.
+How the Stockholm and Great Britain maps in `real-maps.js` were made.
 
 All data retrieved 2026-12-23. Computed by script from that data.
 
@@ -58,49 +58,6 @@ All data retrieved 2026-12-23. Computed by script from that data.
 | Alby | osm:node/4225502306 | 59.23931 | 17.84481 | 5900 | 1606 | 0.317 | Alby (metro, 5900, osm:node/4225502306) |
 | Skärholmen | osm:node/2392009092 | 59.27692 | 17.90675 | 10100 | 1291 | 0.129 | Skärholmen (metro, 10100, osm:node/2392009092) |
 | Fruängen | osm:node/4225502322 | 59.28647 | 17.96488 | 6700 | 1217 | 0.292 | Fruängen (metro, 6700, osm:node/4225502322) |
-
-## switzerland
-
-- **Natural Earth 1:10m: land, minor_islands, lakes, lakes_europe, rivers_lake_centerlines, rivers_europe, admin_0_countries**: https://github.com/nvkelso/natural-earth-vector/tree/master/geojson. Licence: public domain. Attribution: Made with Natural Earth (optional).
-- **SBB Passagierfrequenz (Ein- und Aussteigende an Bahnhöfen), year 2024, average daily traffic (DTV)**: https://data.sbb.ch/explore/dataset/passagierfrequenz/. Licence: SBB open data terms, https://data.sbb.ch/page/licence. Attribution: Source: data.sbb.ch.
-- **Terrain Tiles (Tilezen/Mapzen, Terrarium PNG)**: https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png. Licence: open, per-source attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md. Attribution: Mapzen terrain tiles. Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers; global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration; GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
-
-- High ground: mean land elevation at least 1700 m (zoom 9 tiles).
-- Spacing 2.8 hexes.
-- Abroad: less than 40% of the land in the hex lies inside the Swiss border polygon (40% rather than 50% keeps narrow border strips such as Geneva connected). Town hexes are never abroad.
-
-| Town | Source ID | Lat | Lon | Figure | Hex | Error km | Added together |
-|---|---|---|---|---|---|---|---|
-| Chur | uic:8509000 | 46.85308 | 9.52894 | 28500 | 523 | 2.999 |  |
-| Klosters Platz | uic:8509068 | 46.86955 | 9.88085 | 3000 | 488 | 4.4 |  |
-| St. Moritz | uic:8509253 | 46.49799 | 9.84585 | 4900 | 716 | 3.887 |  |
-| Lugano | uic:8505300 | 46.00550 | 8.94700 | 30600 | 937 | 4.278 |  |
-| Visp | uic:8501605 | 46.29403 | 7.88147 | 25300 | 776 | 3.842 |  |
-| Sion | uic:8501506 | 46.22755 | 7.35920 | 13800 | 809 | 3.789 |  |
-| Aigle | uic:8501400 | 46.31686 | 6.96368 | 11200 | 769 | 3.901 |  |
-| Zweisimmen | uic:8507290 | 46.55348 | 7.37486 | 4500 | 657 | 4.296 |  |
-| Spiez | uic:8507483 | 46.68640 | 7.68010 | 17700 | 584 | 1.498 |  |
-| Meiringen | uic:8508308 | 46.72733 | 8.18425 | 4100 | 588 | 3.169 |  |
-| Andermatt | uic:8505165 | 46.63689 | 8.59328 | 3100 | 630 | 2.751 |  |
-| Luzern | uic:8505000 | 47.05018 | 8.31018 | 103500 | 399 | 4.921 |  |
-| Zürich HB | uic:8503000 | 47.37818 | 8.54021 | 410700 | 249 | 3.132 |  |
-| Rapperswil SG | uic:8503110 | 47.22489 | 8.81674 | 24600 | 327 | 4.805 |  |
-| Glarus | uic:8503230 | 47.03992 | 9.07157 | 3100 | 406 | 5.213 |  |
-| Buchs SG | uic:8509404 | 47.16841 | 9.47864 | 4900 | 370 | 4.389 |  |
-| St. Gallen | uic:8506302 | 47.42318 | 9.36990 | 44500 | 217 | 3.561 |  |
-| Kreuzlingen | uic:8506131 | 47.65255 | 9.16908 | 7600 | 102 | 2.27 |  |
-| Schaffhausen | uic:8503424 | 47.69828 | 8.63276 | 24400 | 98 | 4.241 |  |
-| Brugg AG | uic:8500309 | 47.48086 | 8.20884 | 22400 | 171 | 4.797 |  |
-| Olten | uic:8500218 | 47.35193 | 7.90770 | 78900 | 244 | 2.95 |  |
-| Basel SBB | uic:8500010 | 47.54741 | 7.58956 | 100500 | 166 | 4.587 |  |
-| Porrentruy | uic:8500126 | 47.42092 | 7.08008 | 3200 | 199 | 2.523 |  |
-| Solothurn | uic:8500207 | 47.20419 | 7.54269 | 15800 | 317 | 3.659 |  |
-| Bern | uic:8507000 | 46.94883 | 7.43913 | 177800 | 430 | 4.837 |  |
-| Fribourg/Freiburg | uic:8504100 | 46.80315 | 7.15105 | 30400 | 542 | 4.285 |  |
-| Neuchâtel | uic:8504221 | 46.99673 | 6.93570 | 29400 | 388 | 8.643 |  |
-| Yverdon-les-Bains | uic:8504200 | 46.78155 | 6.64094 | 19300 | 538 | 2.336 |  |
-| Lausanne | uic:8501120 | 46.51679 | 6.62909 | 102800 | 651 | 4.885 |  |
-| Genève | uic:8501008 | 46.21021 | 6.14245 | 80600 | 799 | 4.951 |  |
 
 ## great-britain
 
