@@ -90,7 +90,7 @@ PLACES: {
   otago: ['Otago and Southland', 'newZealand', { box: [166.3, -47, 171.4, -44.3] }]
 },
 MAPS: {
-  'Earth': 'earth',
+  'Earth': 'earth', 'Earth (small)': 'earth',
   'Europe': 'europe', 'Western Europe': 'westernEurope', 'Nordic Countries': 'nordic', 'Sweden': 'sweden', 'Sweden (small)': 'sweden', 'Northern Sweden': 'northSweden', 'South Sweden': 'southSweden', 'South Sweden (cards)': 'southSweden',
   'Stockholm': 'stockholm', 'Large Stockholm': 'stockholm', 'Greater Stockholm (warped)': 'stockholm', 'British Isles': 'britishIsles', 'Great Britain': 'britain', 'Ireland': 'ireland', 'Scotland': 'scotland', 'Central Scotland': 'centralScotland', 'South Scotland': 'southScotland',
   'Southern England (1979)': 'englandMiddle', 'London and Liverpool': 'englandMiddle', 'Lake District': 'lakeDistrict', 'Yorkshire': 'yorkshire', 'South Wales Coalfield (East)': 'walesCoal',

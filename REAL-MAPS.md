@@ -2265,9 +2265,77 @@ Settings: `'china': C(name='China and Taiwan', box=[78,18,129,53.5], km=112, n=4
 | Hailar | 2037078 | 49.2 | 119.7 | 211066 | 329 | 25 | 0.29 |
 | Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 1046 | 13 | 0.23 |
 
+## Earth (small)
+
+68x33 hexes. Generated map, not an official sheet. 480 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Cape Town-Perth: former steamer route Cape Town-Fremantle, in timetables of 1939-1940, 1954 and 1961-1962; Hong Kong-Manila: former steamer route, 1926-1932; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Manila-Sydney: former steamer route by Brisbane, 1927-1974; Port Moresby-Cairns: former steamer route, 1939; Dakar-Rio de Janeiro: former steamer route, 1952; Seoul-Tokyo: stands for the ferry Busan-Osaka, running; Maputo-Antsiranana: former steamer route by Beira and Mozambique, before 1914; Sydney-Auckland: former steamer route, 1933-1962.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'earth-small': C(name='Earth (small)', box=[-170,-55.41,190,67.94], flat=35, km=480, n=57, home='all', hills=.24, rivers=22, river=['Amazonas', 'Nile', 'Congo', 'Mississippi', 'Yangtze', 'Huang', 'Volga', 'Danube', 'Ganges'], dry=['Negro', 'Ucayali', 'Columbia', 'Ob'], by='CONTINENT', starts=['London', 'New York City', 'Mexico City', 'São Paulo', 'Kinshasa', 'Johannesburg', 'Istanbul', 'Mumbai', 'Shanghai'], units=36, alone=['New York City', 'Los Angeles', 'Chicago', 'Mexico City', 'São Paulo', 'Buenos Aires', 'Bogotá'], two=99, gap=1.5, runs=[('Any city in Asia', ['Tashkent', 'Istanbul', 'Beijing', 'Tehran', 'Seoul', 'Tokyo', 'Chengdu', 'Shanghai', 'Delhi', 'Riyadh', 'Karachi', 'Kolkata', 'Hong Kong', 'Mumbai', 'Bangkok', 'Manila', 'Singapore', 'Jakarta', 'Yekaterinburg']), ('Any city in Africa', ['Casablanca', 'Cairo', 'Dakar', 'Lagos', 'Nairobi', 'Kinshasa', 'Antananarivo', 'Johannesburg', 'Cape Town']), ('Any city in South America', ['Caracas', 'Bogotá', 'Manaus', 'Fortaleza', 'Lima', 'Brasília', 'São Paulo', 'Santiago', 'Buenos Aires']), ('Any city in North America', ['Vancouver', 'Chicago', 'Denver', 'New York City', 'Los Angeles', 'Atlanta', 'Houston', 'Miami', 'Mexico City']), ('Any city in Europe', ['Stockholm', 'Moscow', 'London', 'Berlin', 'Rome', 'Madrid', 'Istanbul', 'Paris']), ('Any city in Oceania', ['Port Moresby', 'Perth', 'Sydney', 'Auckland'])], near=.75, must=['Paris', 'New York City', 'Chicago', 'Denver', 'Atlanta', 'Los Angeles', 'Vancouver', 'Houston', 'Miami', 'Mexico City', 'Bogotá', 'Lima', 'Santiago', 'Buenos Aires', 'São Paulo', 'Fortaleza', 'Manaus', 'Brasília', 'Caracas', 'London', 'Madrid', 'Berlin', 'Rome', 'Stockholm', 'Moscow', 'Istanbul', 'Cairo', 'Casablanca', 'Dakar', 'Lagos', 'Kinshasa', 'Nairobi', 'Johannesburg', 'Cape Town', 'Antananarivo', 'Tehran', 'Riyadh', 'Karachi', 'Mumbai', 'Delhi', 'Kolkata', 'Bangkok', 'Singapore', 'Jakarta', 'Manila', 'Hong Kong', 'Shanghai', 'Beijing', 'Chengdu', 'Seoul', 'Tokyo', 'Yekaterinburg', 'Tashkent', 'Port Moresby', 'Perth', 'Sydney', 'Auckland'], sea=[('New York City', 'London'), ('Cape Town', 'Perth'), ('Hong Kong', 'Manila'), ('Singapore', 'Jakarta'), ('Manila', 'Sydney'), ('Port Moresby', 'Cairns'), ('Dakar', 'Rio de Janeiro'), ('Seoul', 'Tokyo'), ('Maputo', 'Antsiranana'), ('Sydney', 'Auckland')], ferrynotes=['New York City-London: liner New York-Southampton, running', 'Cape Town-Perth: former steamer route Cape Town-Fremantle, in timetables of 1939-1940, 1954 and 1961-1962', 'Hong Kong-Manila: former steamer route, 1926-1932', 'Singapore-Jakarta: former steamer route Singapore-Batavia, 1925', 'Manila-Sydney: former steamer route by Brisbane, 1927-1974', 'Port Moresby-Cairns: former steamer route, 1939', 'Dakar-Rio de Janeiro: former steamer route, 1952', 'Seoul-Tokyo: stands for the ferry Busan-Osaka, running', 'Maputo-Antsiranana: former steamer route by Beira and Mozambique, before 1914', 'Sydney-Auckland: former steamer route, 1933-1962'], sink=[(35.95, -6.6), (32.0, 128.6)], rise=[(-22.6, -43.2), (10.2, 98.9), (9.0, -79.9), (8.4, -81.0)]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 666 | 62 | 0.49 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 663 | 55 | 0.42 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 529 | 56 | 0.44 |
+| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 1326 | 33 | 0.30 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 513 | 44 | 0.30 |
+| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 1120 | 34 | 0.50 |
+| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 929 | 53 | 0.41 |
+| São Paulo | 3448439 | -23.5475 | -46.63611 | 12400232 | 1655 | 25 | 0.02 |
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 829 | 13 | 0.42 |
+| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 792 | 52 | 0.07 |
+| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 727 | 52 | 0.49 |
+| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 242 | 43 | 0.53 |
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 600 | 61 | 0.33 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 602 | 61 | 0.38 |
+| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 718 | 45 | 0.38 |
+| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 1737 | 31 | 0.43 |
+| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 304 | 41 | 0.19 |
+| New York City | 5128581 | 40.71427 | -74.00597 | 8804190 | 493 | 16 | 0.36 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 1344 | 64 | 0.47 |
+| Lima | 3936456 | -12.04318 | -77.02824 | 7737002 | 1445 | 23 | 0.28 |
+| Bogotá | 3688689 | 4.60971 | -74.08175 | 7674366 | 1106 | 21 | 0.44 |
+| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 869 | 63 | 0.57 |
+| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 586 | 46 | 0.41 |
+| Sydney | 2147714 | -33.86785 | 151.20732 | 5638830 | 1896 | 65 | 0.23 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 1207 | 64 | 0.29 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 1003 | 54 | 0.08 |
+| Santiago | 3871336 | -33.45694 | -70.64827 | 4837295 | 1854 | 23 | 0.33 |
+| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 1871 | 31 | 0.26 |
+| Kolkata | 1275004 | 22.56263 | 88.36304 | 4631392 | 865 | 54 | 0.49 |
+| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 1263 | 32 | 0.16 |
+| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 788 | 46 | 0.23 |
+| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 621 | 12 | 0.38 |
+| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 642 | 36 | 0.28 |
+| Berlin | 2950159 | 52.52437 | 13.41053 | 3426354 | 306 | 42 | 0.51 |
+| Madrid | 3117735 | 40.4165 | -3.70256 | 3255944 | 507 | 36 | 0.37 |
+| Caracas | 3646738 | 10.48801 | -66.87919 | 3000000 | 1039 | 22 | 0.36 |
+| Buenos Aires | 3435910 | -34.61315 | -58.37723 | 2891082 | 1856 | 24 | 0.28 |
+| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 423 | 15 | 0.47 |
+| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 981 | 35 | 0.51 |
+| Fortaleza | 3399415 | -3.71722 | -38.54306 | 2400000 | 1316 | 26 | 0.29 |
+| Perth | 2063523 | -31.95224 | 115.8614 | 2384371 | 1822 | 65 | 0.25 |
+| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 442 | 45 | 0.47 |
+| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 694 | 14 | 0.35 |
+| Manaus | 3663517 | -3.10194 | -60.025 | 2219580 | 1312 | 22 | 0.43 |
+| Brasília | 3469058 | -15.77972 | -47.92972 | 2207718 | 1519 | 26 | 0.26 |
+| Paris | 2988507 | 48.85341 | 2.3488 | 2138551 | 372 | 41 | 0.40 |
+| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 453 | 51 | 0.55 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 1007 | 63 | 0.28 |
+| Auckland | 2193733 | -36.84853 | 174.76349 | 1547200 | 1969 | 66 | 0.41 |
+| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 171 | 42 | 0.33 |
+| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 247 | 51 | 0.48 |
+| Antananarivo | 1070940 | -18.91368 | 47.53613 | 1349501 | 1604 | 32 | 0.44 |
+| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 487 | 11 | 0.43 |
+| Vancouver | 6173331 | 49.24966 | -123.11934 | 662248 | 348 | 11 | 0.43 |
+| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 627 | 14 | 0.46 |
+| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 764 | 14 | 0.23 |
+| Port Moresby | 2088122 | -9.47723 | 147.15089 | 283733 | 1420 | 66 | 0.29 |
+
 ## Earth
 
-102x49 hexes. Generated map, not an official sheet. 320 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Dakar-Rio de Janeiro: former steamer route, 1952; Cape Town-Rio de Janeiro: former steamer route, 1966; Marseille-Algiers: ferry, running; Stockholm-Helsinki: ferry, running; Mumbai-Mombasa: former steamer route, from 1947; Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955; Hong Kong-Manila: former steamer route, 1926-1932; Ho Chi Minh City-Manila: former steamer route, 1966; Manila-Brisbane: former steamer route, 1965; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Surabaya-Jayapura: passenger ship by Makassar and other ports, running; Surabaya-Banjarmasin: ferry, running; Townsville-Port Moresby: two voyages by passenger ship, February 1973 and February 1974; Seoul-Osaka: stands for the ferry Busan-Osaka, running; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Sydney-Auckland: former steamer route, 1933-1962, not 1941-1946; Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years; Maputo-Antsiranana: former steamer route by Beira and Mozambique, year not given in the source; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957. After review a few hexes, river sides, numbers and ferry notes were corrected by hand (reference/real-map-scripts/world/earthfix.py).
+102x49 hexes. Generated map, not an official sheet. 320 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Dakar-Rio de Janeiro: former steamer route, 1952; Cape Town-Rio de Janeiro: former steamer route, 1966; Marseille-Algiers: ferry, running; Stockholm-Helsinki: ferry, running; Mumbai-Mombasa: former steamer route, from 1947; Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955; Hong Kong-Manila: former steamer route, 1926-1932; Ho Chi Minh City-Manila: former steamer route, 1966; Manila-Brisbane: former steamer route, 1965; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Surabaya-Jayapura: passenger ship by Makassar and other ports, running; Surabaya-Banjarmasin: ferry, running; Townsville-Port Moresby: two voyages by passenger ship, February 1973 and February 1974; Seoul-Osaka: stands for the ferry Busan-Osaka, running; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Sydney-Auckland: former steamer route, 1933-1962, not 1941-1946; Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years; Maputo-Antsiranana: former steamer route by Beira and Mozambique, year not given in the source; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957; Surabaya-Makassar: ferry, running. After review a few hexes, river sides, numbers and ferry notes were corrected by hand (reference/real-map-scripts/world/earthfix.py).
 
 Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
 
