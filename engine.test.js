@@ -2,7 +2,7 @@
 // node engine.test.js rules    only the rules
 // node engine.test.js 2|3|4    only bot games with that many players, to run side by side
 
-require('./engine.js'); require('./maps.js'); require('./real-maps.js');
+require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); require('./real-maps.js');
 const assert = require('assert'), R = globalThis.Rail, P = R.PRESETS[0], arg = process.argv[2];
 function rules() {
   // the map: every number from 11 to 66 once, the published starting cities

@@ -75,7 +75,7 @@ function checkMap(x) {
   for (const k of x.rivers || []) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.rivers.push(key(a, b)); }
   for (const t of x.towns || []) if (Number.isInteger(t.at) && LAND.includes(m.t[t.at] || '?') && !townAt(m, t.at)) m.towns.push({ at: t.at, name: String(t.name || 'Town').slice(0, 24), ...(Array.isArray(t.nos) && { nos: t.nos.map(Number).filter(n => STATIONS.includes(n) || CARDS.includes(n) || SERIAL(n)).slice(0, 6) }) });
   // ports: named places without a station. ferries: sea routes between two land hexes. specials: races to places off the map.
-  const land = i => Number.isInteger(i) && LAND.includes(m.t[i] || '?'), text = (v, n) => String(v ?? '').replace(/[<>&"']/g, '').slice(0, n);
+  const land = i => Number.isInteger(i) && LAND.includes(m.t[i] || '?'), text = (v, n) => String(v ?? '').replace(/[<>&"']/g, '').slice(0, n).trim();
   if (Array.isArray(x.ports)) m.ports = x.ports.map(p => Array.isArray(p) ? { at: p[0], name: p[1] } : p).filter(p => p && land(p.at)).map(p => ({ at: p.at, name: text(p.name, 24) || 'Port' }));
   if (Array.isArray(x.ferries)) m.ferries = x.ferries.filter(f => f && Array.isArray(f.path) && f.path.length > 1 && land(f.path[0]) && land(f.path.at(-1)) && f.path.every((h, k) => (!k || adjacent(m, f.path[k - 1], h)) && (k === 0 || k === f.path.length - 1 || m.t[h] === '~')))
     .map(f => ({ name: text(f.name, 40) || 'Ferry', path: f.path.slice(), ...(f.cost >= 0 && { cost: +f.cost }), ...(f.fee >= 0 && { fee: +f.fee }) }));
