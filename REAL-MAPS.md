@@ -1714,6 +1714,107 @@ costs unchanged (see the block above).
 - Sea is 38% and abroad 19% of the board; the board (1980 hexes) is larger than any official one.
 - GeoNames populations are uneven (Oslo 1.08 million is the urban area, Helsinki 0.66 million the municipality).
 
+<!-- warped stockholm -->
+# Greater Stockholm (warped)
+
+The third Stockholm map. Distances are stretched in the centre and shortened outside it, so that the centre has room and far towns are within reach. Accepted by three independent reviewers (numbers, geography, play). The scripts named here are kept in `reference/real-map-scripts/stockholm3/` (not in the repository).
+
+## Method
+1. `src/places.py`: 44 places chosen by hand; positions from OpenStreetMap, boardings from Region Stockholm.
+2. `src/warp.py`: a sheet of triangles starts as a radial root curve. Springs join neighbouring places; a term keeps bearings; the sheet resists shear and bending. For every two places more than 4.5 km apart north-south (or east-west) a term keeps their order on the board; `src/order.py` prints every pair that breaks it (over 5 km apart, more than one row or column the wrong way): 15 before, 0 now. A step that would fold the sheet is refused, so there are no folds.
+3. `src/truth.py`: true raster, 20 m a pixel, of coast, lakes and canals. `src/board.py` looks up every board pixel through the inverse warp, so shores, bridges, heights and places are all warped alike.
+4. Hex = land if enough of it is land. Neighbours whose dry ground is not joined get a water side: +2 if a real bridge or tunnel lies within 0.8 hex, road 222, 227 or 274 crosses there, or the water is under 200 m wide; else +4. Short loose sides and small stubs are removed.
+5. Hills: ground that is high and steep compared with the country round it, evened into belts. Ground within 13 km of T-Centralen is ranked by itself, so that low ridges there (by Järvafältet) count. Hexes under main lines, Roslagsbanan, Saltsjöbanan and roads 222 (Värmdöleden, Skärgårdsvägen) and 274 (over Resarö to Vaxholm), not tunnels, are never hills.
+## Set by hand
+List of places; starts; pairs that share a number; double numbers (T-Centralen, Södertälje, Uppsala); ferries; special races; wished lengths of some springs; the limits in the rules above, which were tuned while looking at the picture and at bot games. One hex is made land by a named rule (Västerbron, 42 % land). One hex is kept plain by name (847, see above). Two bridges are named in the rules: Svindersviksbron may serve only the land it touches, Lullehovsbron marks the nearest side between its two islands.
+## Ferries (real lines, OpenStreetMap)
+SL 82 Slussen-Djurgården; SL 80, only its part Nacka strand-Dalénum; Ekeröleden (Slagsta-Ekerö side); Waxholm boat Stavsnäs-Sandhamn. Landings are drawn on the nearest free shore hex or in the town. The Strömkajen-Vaxholm boat was tried and dropped: one buyer ran past everything with it.
+## Scales, folds, springs (measured)
+```
+start 524.7857844483632
+final: steps 1189, energy 58.1, folds 0, smallest area ratio 0.0133 hex2/km2
+  0-1.5 km: 0.75 km/hex (across 0.55 to 1.18), aspect med 2.08, turn 7 deg
+  1.5-4 km: 1.12 km/hex (across 0.67 to 1.56), aspect med 2.50, turn 9 deg
+  4-8 km: 1.64 km/hex (across 1.04 to 2.54), aspect med 2.51, turn 7 deg
+  8-15 km: 2.06 km/hex (across 1.48 to 2.81), aspect med 1.94, turn 4 deg
+  15-25 km: 2.65 km/hex (across 1.93 to 3.62), aspect med 1.89, turn 5 deg
+  25-40 km: 3.19 km/hex (across 2.46 to 4.42), aspect med 1.74, turn 7 deg
+  40-60 km: 3.47 km/hex (across 2.77 to 4.33), aspect med 1.49, turn 12 deg
+ springs 76 length/wish [0.52 0.65 0.96 1.38 2.96] bearing off med/max 10.5 33.5
+ nearest [2.46 2.57 2.81 3.35 6.68]
+ edges north [('Märsta', 'Upplands Väsby', 4.2), ('Arlanda', 'Märsta', 3.5), ('Vallentuna', 'Arlanda', 4.4), ('Rimbo', 'Arlanda', 5.0), ('Rimbo', 'Vallentuna', 5.4), ('Rimbo', 'Åkersberga', 5.9), ('Rimbo', 'Norrtälje', 3.7), ('Uppsala', 'Märsta', 4.3), ('Uppsala', 'Arlanda', 4.3), ('Bålsta', 'Kungsängen', 3.7), ('Dalarö', 'Handen', 4.5), ('Dalarö', 'Tyresö', 4.4), ('Saltsjöbaden', 'Dalarö', 4.5), ('Gustavsberg', 'Vaxholm', 3.5), ('Gustavsberg', 'Saltsjöbaden', 3.5), ('Stavsnäs', 'Gustavsberg', 3.1), ('Kapellskär', 'Norrtälje', 2.8), ('Kapellskär', 'Stavsnäs', 5.2), ('Sandhamn', 'Stavsnäs', 2.8), ('Sandhamn', 'Kapellskär', 5.2)]
+ extent [-11.7 -17.6] [12.9 16.9]
+```
+## Play, 24 + 24 bot games (seeds 1-6, 7-12; 3 and 4 seats, both rulebooks)
+Played on this board before the Slagsta quay was moved from hex 847 to 874; nothing else differs. 48 games are few, so differences under about 15 coins mean little.
+```
+Greater Stockholm (warped) (map.json) 24 games | rounds L 17/22 S 20/26 | races 20.5, runners 1.74, rivals(2+) 66%, length med 18, cancelled 3%
+ track sides shared by 2+ 1%, land hexes used 31%, sides used in >60% of games 260 of 576 (45%), most first-links by one 39%, win margin 20%, networks in pieces 21%, boat runs 18%
+ starts Nacka 3/6 14, Huddinge 6/14 13, Solna 7/20 12, Sundbyberg 3/12 4, Jakobsberg 2/12 -5, Farsta 3/20 -25
+ left Norrtälje 9, Ekerö 6, Rimbo 5, Gustavsberg 5, Stavsnäs 5, Bålsta 3, Nynäshamn 2, Vaxholm 1 | ferries Djurgårdsfärjan (SL 82) 24, Ekeröleden 24, Sjövägen (SL 80) 24, Waxholm boat, Stavsnäs–Sandhamn 24
+ specials the Gotland ferry (Nynäshamn): 24x, runners 1.3; Lake Mälaren (Bålsta, Ekerö): 24x, runners 2.0; Göteborg by the main line (south-west): 24x, runners 0.8; the plane at Arlanda: 24x, runners 2.0; the Åland boat (Kapellskär, Värtahamnen): 24x, runners 1.9; archipelago (Sandhamn, Vaxholm, Dalarö): 24x, runners 1.6
+Greater Stockholm (warped) (map.json) 24 games | rounds L 16/20 S 21/25 | races 20.3, runners 1.64, rivals(2+) 60%, length med 18, cancelled 3%
+ track sides shared by 2+ 1%, land hexes used 30%, sides used in >60% of games 261 of 522 (50%), most first-links by one 38%, win margin 19%, networks in pieces 21%, boat runs 20%
+ starts Huddinge 3/8 17, Jakobsberg 4/12 14, Farsta 8/18 5, Sundbyberg 3/14 -8, Nacka 2/16 -9, Solna 4/16 -9
+ left Norrtälje 8, Ekerö 6, Stavsnäs 6, Rimbo 6, Gustavsberg 3, Nynäshamn 3, Vaxholm 3, Bålsta 1 | ferries Djurgårdsfärjan (SL 82) 24, Sjövägen (SL 80) 24, Ekeröleden 24, Waxholm boat, Stavsnäs–Sandhamn 24
+ specials the Gotland ferry (Nynäshamn): 24x, runners 1.4; the Åland boat (Kapellskär, Värtahamnen): 24x, runners 1.6; the plane at Arlanda: 24x, runners 1.3; Lake Mälaren (Bålsta, Ekerö): 24x, runners 1.6; archipelago (Sandhamn, Vaxholm, Dalarö): 24x, runners 1.6; Göteborg by the main line (south-west): 24x, runners 0.9
+```
+Both together, starts (wins/games, mean coins against the table): Huddinge 9/22 +14, Jakobsberg 6/24 +4, Solna 11/36 +3, Sundbyberg 6/26 -2, Nacka 5/22 -3, Farsta 11/38 -11.
+Best with 3 or 4 players; an independent play review, which also tried 2 and 5-6, agrees.
+## Known faults
+- No link in 48 games: Norrtälje 17, Ekerö 12, Rimbo 11, Stavsnäs 11, Gustavsberg 8, Vaxholm 4.
+- Värmdö is turned: Gustavsberg bears 41 degrees from Nacka, 82 in truth; Stavsnäs and Sandhamn stand too far north.
+- Bearings between linked places are off by 10.5 degrees in the mean, 33.5 at most.
+## Sources
+OpenStreetMap through Overpass, 24 Dec 2026 (coast, water, canals, bridges, ferries, railways, main roads, places): ODbL, © OpenStreetMap contributors. Boardings: Region Stockholm, Fakta om SL och länet 2022. Heights: Mapzen terrain tiles, zoom 10.
+## Places
+| no. | name | OSM name | OSM id | lat | lon | km from T-C | boardings |
+|---|---|---|---|---|---|---|---|
+| 11 | Norrtälje | Norrtälje | osm:node/28797960 | 59.7592 | 18.7037 | 59.7 | - |
+| 11 | Rimbo | Rimbo | osm:node/249163982 | 59.7453 | 18.3602 | 49.0 | - |
+| 12 | Vaxholm | Vaxholm | osm:node/80275734 | 59.4041 | 18.3313 | 17.3 | - |
+| 12 | Åkersberga | Åkersberga | osm:node/59751301 | 59.4792 | 18.2982 | 21.2 | 3300 |
+| 13 | Lidingö | Lidingö | osm:node/29756716 | 59.3643 | 18.1317 | 5.4 | - |
+| 14,15 | T-Centralen | T-Centralen | osm:node/4225502381 | 59.3319 | 18.0609 | 0.0 | 188900 |
+| 16 | Fridhemsplan | Fridhemsplan | osm:node/4225502321 | 59.3329 | 18.0311 | 1.7 | 40200 |
+| 16 | Odenplan | Odenplan | osm:node/4225502357 | 59.3430 | 18.0479 | 1.4 | 67300 |
+| 21 | Solna | Solna centrum | osm:node/4225502373 | 59.3595 | 17.9978 | 4.7 | 12300 |
+| 22 | Sundbyberg | Sundbybergs centrum | osm:node/4225502379 | 59.3607 | 17.9725 | 5.9 | 25800 |
+| 23 | Kista | Kista | osm:node/4225502343 | 59.4031 | 17.9424 | 10.4 | 12000 |
+| 23 | Sollentuna | Sollentuna | osm:node/35690049 | 59.4284 | 17.9485 | 12.5 | 11000 |
+| 24 | Danderyd | Danderyd | osm:node/31110308 | 59.4044 | 18.0359 | 8.2 | - |
+| 25 | Täby | Täby centrum | osm:node/31495467 | 59.4443 | 18.0747 | 12.5 | 3300 |
+| 26 | Upplands Väsby | Upplands Väsby | osm:node/13984881059 | 59.5211 | 17.8993 | 22.9 | 9000 |
+| 26 | Vallentuna | Vallentuna | osm:node/267215149 | 59.5342 | 18.0801 | 22.5 | 2100 |
+| 31 | Arlanda | Arlanda central | osm:node/662932765 | 59.6494 | 17.9285 | 36.1 | 1800 |
+| 31 | Märsta | Märsta | osm:node/7882181878 | 59.6281 | 17.8610 | 34.8 | 7200 |
+| 32,33 | Uppsala | Uppsala | osm:node/25735371 | 59.8586 | 17.6387 | 63.2 | - |
+| 34 | Bålsta | Bålsta | osm:node/13031967127 | 59.5685 | 17.5335 | 39.8 | 2300 |
+| 35 | Kungsängen | Kungsängen | osm:node/8417596922 | 59.4778 | 17.7522 | 23.8 | 4300 |
+| 36 | Jakobsberg | Jakobsberg | osm:node/27594731 | 59.4239 | 17.8330 | 16.5 | 11400 |
+| 41 | Vällingby | Vällingby | osm:node/4225502387 | 59.3639 | 17.8708 | 11.3 | 9500 |
+| 42 | Alvik | Alvik | osm:node/4225502307 | 59.3334 | 17.9823 | 4.5 | 21700 |
+| 43 | Hornstull | Hornstull | osm:node/4225502332 | 59.3164 | 18.0367 | 2.2 | 13100 |
+| 43 | Liljeholmen | Liljeholmen | osm:node/4225502346 | 59.3107 | 18.0231 | 3.2 | 36300 |
+| 44 | Ekerö | Ekerö | osm:node/56520072 | 59.2905 | 17.8131 | 14.8 | - |
+| 45,46 | Södertälje | Södertälje centrum | osm:node/7776408810 | 59.1916 | 17.6277 | 29.1 | 7600 |
+| 51 | Tumba | Tumba | osm:node/2831276467 | 59.1996 | 17.8363 | 19.5 | 8300 |
+| 52 | Huddinge | Huddinge | osm:node/312051 | 59.2362 | 17.9787 | 11.6 | 8400 |
+| 52 | Skärholmen | Skärholmen | osm:node/2392009092 | 59.2769 | 17.9068 | 10.7 | 10100 |
+| 53 | Älvsjö | Älvsjö | osm:node/5758700209 | 59.2785 | 18.0111 | 6.6 | 16700 |
+| 54 | Gullmarsplan | Gullmarsplan | osm:node/4225502326 | 59.2995 | 18.0806 | 3.8 | 40400 |
+| 55 | Slussen | Slussen | osm:node/4225502371 | 59.3193 | 18.0722 | 1.5 | 67000 |
+| 56 | Djurgården | Djurgården | osm:node/90310866 | 59.3267 | 18.1151 | 3.1 | - |
+| 61 | Gustavsberg | Gustavsberg | osm:node/2387025831 | 59.3256 | 18.3885 | 18.6 | - |
+| 62 | Stavsnäs | Stavsnäs | osm:node/883458264 | 59.2882 | 18.6918 | 36.1 | - |
+| 63 | Nacka | Nacka | osm:node/276047511 | 59.3099 | 18.1677 | 6.5 | - |
+| 63 | Saltsjöbaden | Saltsjöbaden | osm:node/37014205 | 59.2790 | 18.3123 | 15.4 | 500 |
+| 64 | Dalarö | Dalarö | osm:node/115221613 | 59.1338 | 18.4083 | 29.6 | - |
+| 64 | Tyresö | Bollmora | osm:node/30820999 | 59.2397 | 18.2255 | 13.9 | - |
+| 65 | Farsta | Farsta | osm:node/4225502320 | 59.2434 | 18.0939 | 10.0 | 8100 |
+| 65 | Handen | Handen | osm:node/7882228876 | 59.1664 | 18.1341 | 18.9 | 7200 |
+| 66 | Nynäshamn | Nynäshamn | osm:node/80268995 | 58.9056 | 17.9471 | 47.8 | - |
+
 <!-- world set -->
 # World set: countries, continents, the Earth
 
