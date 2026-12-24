@@ -27,7 +27,7 @@ The game opens on the western USA map. To change players or map, open **New game
 
 - maps read off the published boards and map sheets: Western USA, South Sweden, France and Benelux, Germany (these four are the boards of Alga's Rail), Africa, Austria, Bavaria, Central Scotland, Czech Republic, Eastern USA, European Russia, France (sheet FR), Ireland, Kentucky and Tennessee, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern England (1979, an earlier edition of London and Liverpool), Southern Italy, South Germany, South Scotland, South Sweden (cards), South Wales Coalfield (East), Switzerland, Washington and Yorkshire;
 - fan-made maps, converted from their designers' sheets and shown with the designer's credit: Belarus, Cambodia, Kyushu, Middle Earth, New South Wales, Nile Delta, South Africa, Sri Lanka and Western Australia;
-- maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland, Great Britain, and two maps designed in the manner of the official ones and each accepted by three independent reviews: Northern Sweden (the companion to South Sweden; the board is turned so that up is about 25 degrees east of north) and Spain and Portugal;
+- maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland, Great Britain, and three maps designed in the manner of the official ones and each accepted by three independent reviews: Benelux (a dense sheet with paired towns), Northern Sweden (the companion to South Sweden; the board is turned so that up is about 25 degrees east of north) and Spain and Portugal;
 - a random map, the size of the western USA map;
 - any maps you saved in the Map editor.
 
@@ -80,3 +80,4 @@ The maps in `real-maps.js` use open data:
 - Large Stockholm: the same sources as Stockholm.
 - Spain and Portugal: Made with Natural Earth; town data © GeoNames (CC BY 4.0); elevation: Mapzen terrain tiles (Copernicus EU-DEM, SRTM/USGS, ETOPO1/NOAA).
 - Northern Sweden: Made with Natural Earth; places © GeoNames (CC BY 4.0); terrain: Mapzen terrain tiles (EU-DEM/Copernicus, ETOPO1, GMTED2010, SRTM).
+- Benelux: coast, lakes, rivers, borders © Natural Earth (public domain); towns © GeoNames (CC BY 4.0); Sambre, Ourthe, railways and fixed links © OpenStreetMap contributors (ODbL); relief from Mapzen/Tilezen terrain tiles.
