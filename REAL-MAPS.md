@@ -1881,6 +1881,60 @@ Settings: `'africa': C(name='Africa (continent)', box=[-20,-35.5,52,38], km=205,
 | Juba | 373303 | 4.85165 | 31.58247 | 450000 | 886 | 53 | 0.37 |
 | Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 1540 | 65 | 0.31 |
 
+## Asia
+
+45x38 hexes. Generated map, not an official sheet. 235 km from hex to hex. Ferries: Busan-Fukuoka, running; Shanghai-Osaka, a line opened in July 2025; Xiamen-Keelung (Taipei), 2018; Saigon (Ho Chi Minh City)-Manila, former steamer route, 1966; Surabaya-Banjarmasin, running; Surabaya-Makassar, passenger ship, running.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'asia': C(name='Asia', box=[41,-9.5,132,54.5], km=235, lone=3, islet=6, n=43, home='asia', hills=.27, rk=3, starts=['Shanghai', 'Beijing', 'Ho Chi Minh City', 'Singapore', 'Mumbai'], must=['Tokyo', 'Osaka', 'Fukuoka', 'Sapporo', 'Xiamen', 'Taipei', 'Delhi', 'Manila', 'Medan', 'Yangon', 'Ulan Bator', 'Istanbul', 'Ankara', 'Surabaya', 'Makassar', 'Banjarmasin', 'Novosibirsk'], skip=['Yekaterinburg', 'Sanaa'], sea=[('Busan', 'Fukuoka'), ('Shanghai', 'Osaka'), ('Xiamen', 'Taipei'), ('Ho Chi Minh City', 'Manila'), ('Surabaya', 'Banjarmasin'), ('Surabaya', 'Makassar')], two=99, river=['Yangtze', 'Huang', 'Ganges', 'Indus', 'Mekong', 'Brahmaputra', 'Euphrates'], dry=['Irtysh', 'Salween'], rivers=22, runs=[('Russia', 'Russia')], norun=['Vietnam', 'Saudi Arabia'], sink=[(34.2, 129.8), (26.3, 54.6)], rise=[(39.71667, 140.11667), (9.14011, 99.33311), (8.43333, 99.96667), (-6.7063, 108.557), (-6.99306, 110.42083), (-5.1, 119.5)], ferrynotes=['Busan-Fukuoka, running', 'Shanghai-Osaka, a line opened in July 2025', 'Xiamen-Keelung (Taipei), 2018', 'Saigon (Ho Chi Minh City)-Manila, former steamer route, 1966', 'Surabaya-Banjarmasin, running', 'Surabaya-Makassar, passenger ship, running']),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 621 | 43, 44, 45 | 0.32 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 704 | 52, 53 | 0.20 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 438 | 33, 34 | 0.38 |
+| Guangzhou | 1809858 | 23.11667 | 113.25 | 18676605 | 888 | 55, 56 | 0.45 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 182 | 12 | 0.45 |
+| Ho Chi Minh City | 1566083 | 10.82302 | 106.62965 | 14002598 | 1202 | 63 | 0.35 |
+| Wuhan | 1791247 | 30.58333 | 114.26667 | 13739000 | 708 | 46 | 0.50 |
+| Xi’an | 1790630 | 34.25833 | 108.92861 | 12952907 | 616 | 51 | 0.48 |
+| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 1006 | 21 | 0.26 |
+| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 824 | 16 | 0.24 |
+| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 783 | 25 | 0.28 |
+| Dhaka | 1185241 | 23.7104 | 90.40744 | 10356500 | 924 | 24 | 0.42 |
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 442 | 42 | 0.24 |
+| Harbin | 2037013 | 45.75 | 126.65 | 10009854 | 260 | 35 | 0.30 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 402 | 36 | 0.22 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 1652 | 65 | 0.54 |
+| Bengaluru | 1277333 | 12.97194 | 77.59369 | 8495492 | 1143 | 22 | 0.45 |
+| Hanoi | 1581130 | 21.0245 | 105.84117 | 8053663 | 931 | 54 | 0.40 |
+| Taipei | 1668341 | 25.05306 | 121.52639 | 7871900 | 802 | 61 | 0.49 |
+| Baghdad | 98182 | 33.34058 | 44.40088 | 7216000 | 500 | 14 | 0.37 |
+| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 503 | 14 | 0.41 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 1425 | 64 | 0.37 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 1153 | 23 | 0.35 |
+| Jeddah | 105343 | 21.49012 | 39.18624 | 4697000 | 766 | 11 | 0.31 |
+| Xiamen | 1790645 | 24.47979 | 118.08187 | 4617251 | 800 | 61 | 0.41 |
+| Yangon | 1298824 | 16.80528 | 96.15611 | 4477638 | 1061 | 23 | 0.19 |
+| Kabul | 1138958 | 34.52813 | 69.17233 | 4434550 | 600 | 26 | 0.09 |
+| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 725 | 15 | 0.43 |
+| Ürümqi | 1529102 | 43.80096 | 87.60046 | 4054000 | 427 | 32 | 0.40 |
+| Dubai | 292223 | 25.07725 | 55.30927 | 3790000 | 773 | 15 | 0.50 |
+| Ankara | 323786 | 39.91987 | 32.85427 | 3517182 | 228 | 13 | 0.38 |
+| Surabaya | 1625822 | -7.24917 | 112.75083 | 3018022 | 1655 | 65 | 0.29 |
+| Osaka | 1853909 | 34.69379 | 135.50107 | 2753862 | 445 | 41 | 0.39 |
+| Medan | 1214520 | 3.58333 | 98.66667 | 2486283 | 1378 | 64 | 0.31 |
+| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 466 | 26 | 0.50 |
+| Sapporo | 2128295 | 43.06667 | 141.35 | 1973832 | 175 | 36 | 0.45 |
+| Novosibirsk | 1496747 | 55.02259 | 82.93175 | 1612833 | 111 | 31 | 0.43 |
+| Fukuoka | 1863967 | 33.6 | 130.41667 | 1612392 | 534 | 41 | 0.40 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 1028 | 62 | 0.52 |
+| Astana | 1526273 | 51.1801 | 71.44598 | 1544142 | 198 | 31 | 0.41 |
+| Makassar | 1622786 | -5.14861 | 119.43194 | 1474393 | 1568 | 66 | 0.36 |
+| Ulaanbaatar | 2028462 | 47.90771 | 106.88324 | 844818 | 299 | 32 | 0.36 |
+| Banjarmasin | 1650213 | -3.31987 | 114.59075 | 657663 | 1520 | 66 | 0.56 |
+
 ## Australia
 
 45x45 hexes. Generated map, not an official sheet. 100 km from hex to hex. Ferries: Geelong-Devonport, ferry, running.
@@ -2038,6 +2092,60 @@ Settings: `'china': C(name='China and Taiwan', box=[78,18,129,53.5], km=112, n=4
 | Hami | 1529484 | 42.83393 | 93.50601 | 246373 | 703 | 13 | 0.23 |
 | Hailar | 2037078 | 49.2 | 119.7 | 211066 | 329 | 25 | 0.29 |
 | Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 1046 | 13 | 0.23 |
+
+## Italy
+
+42x53 hexes. Generated map, not an official sheet. 26 km from hex to hex. Ferries: Civitavecchia-Olbia, ferry, running; Palermo-Cagliari, ferry, running.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright. River courses: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'italy': C(name='Italy', box=[6.5,36.5,18.6,47.1], km=26, n=43, home=['ITA','SMR','VAT'], rk=8, starts=['Rome', 'Milan', 'Naples', 'Bologna', 'Bari', 'Genoa'], hills=.31, small=1, must=['Venice', 'Civitavecchia', 'Catanzaro', 'Siracusa'], skip=['Licata'], sea=[('Civitavecchia', 'Olbia'), ('Palermo', 'Cagliari')], rise=[(45.8046, 13.5329)], runs=[('Any eastern seaport', ['Trieste', 'Venice', 'Rimini', 'Ancona', 'Pescara', 'Bari', 'Taranto', 'Lecce', 'Messina', 'Catania', 'Syracuse']), ('Any western seaport', ['Genoa', 'La Spezia', 'Livorno', 'Civitavecchia', 'Naples', 'Sassari', 'Marsala']), ('Any southern seaport', ['Naples', 'Cagliari', 'Palermo', 'Gela', 'Syracuse'])], ferrynotes=['Civitavecchia-Olbia, ferry, running', 'Palermo-Cagliari, ferry, running'], river=['Po', 'Adige', 'Tevere', 'Ticino', 'Arno'], dry=['Dora Baltea', 'Mincio', 'Ofanto'], rivers=22, credit='River courses: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.', course=[('Arno', 7, [(43.507,11.636),(43.556,11.544),(43.644,11.454),(43.771,11.456),(43.792,11.386),(43.765,11.283),(43.767,11.254),(43.771,11.247),(43.773,11.241),(43.783,11.212),(43.782,11.072),(43.723,10.944),(43.72,10.807),(43.661,10.677),(43.709,10.409),(43.716,10.402),(43.68,10.275)])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 1113 | 42, 43, 44, 45 | 0.38 |
+| Milan | 3173435 | 45.46427 | 9.18951 | 1371498 | 347 | 16, 21, 22 | 0.34 |
+| Naples | 3172394 | 40.85216 | 14.26811 | 909048 | 1328 | 51 | 0.19 |
+| Turin | 3165524 | 45.07049 | 7.68682 | 847287 | 426 | 23 | 0.24 |
+| Palermo | 2523920 | 38.1166 | 13.3636 | 648260 | 1913 | 63 | 0.39 |
+| Genoa | 3176219 | 44.40478 | 8.94439 | 580097 | 555 | 25 | 0.31 |
+| Bologna | 3181928 | 44.49381 | 11.33875 | 394843 | 563 | 31 | 0.45 |
+| Florence | 3176959 | 43.77925 | 11.24626 | 367150 | 730 | 32 | 0.44 |
+| Bari | 3182351 | 41.12066 | 16.86982 | 316491 | 1252 | 53 | 0.32 |
+| Catania | 2525068 | 37.49223 | 15.07041 | 311584 | 2003 | 61 | 0.48 |
+| Verona | 3164527 | 45.43854 | 10.9938 | 258031 | 352 | 14 | 0.31 |
+| Messina | 2524170 | 38.19394 | 15.55256 | 219948 | 1879 | 56 | 0.15 |
+| Trieste | 3165185 | 45.64953 | 13.77678 | 204338 | 318 | 11 | 0.30 |
+| Brescia | 3181554 | 45.53558 | 10.21472 | 200423 | 350 | 14 | 0.30 |
+| Taranto | 3165926 | 40.46438 | 17.24707 | 198585 | 1380 | 54 | 0.42 |
+| Parma | 3171457 | 44.79935 | 10.32618 | 198292 | 518 | 15 | 0.47 |
+| Livorno | 3174659 | 43.54427 | 10.32615 | 157017 | 770 | 26 | 0.33 |
+| Cagliari | 2525473 | 39.23054 | 9.11917 | 149257 | 1647 | 65 | 0.21 |
+| Rimini | 3169361 | 44.05755 | 12.56528 | 148688 | 650 | 34 | 0.35 |
+| Foggia | 3176885 | 41.45845 | 15.55188 | 137032 | 1206 | 52 | 0.39 |
+| Syracuse | 2523083 | 37.07542 | 15.28664 | 121605 | 2130 | 62 | 0.41 |
+| Perugia | 3171180 | 43.1122 | 12.38878 | 120137 | 860 | 33 | 0.26 |
+| Pescara | 3171168 | 42.4584 | 14.20283 | 119554 | 991 | 35 | 0.47 |
+| Terni | 3165771 | 42.56335 | 12.64329 | 111189 | 945 | 36 | 0.52 |
+| Bolzano | 3181913 | 46.49067 | 11.33982 | 107436 | 143 | 13 | 0.35 |
+| Piacenza | 3171058 | 45.05242 | 9.69342 | 103607 | 432 | 15 | 0.17 |
+| Arezzo | 3182884 | 43.46276 | 11.88068 | 100734 | 775 | 33 | 0.35 |
+| Udine | 3165072 | 46.0693 | 13.23715 | 100170 | 232 | 12 | 0.38 |
+| La Spezia | 3175081 | 44.103 | 9.82375 | 93288 | 642 | 26 | 0.18 |
+| Alessandria | 3183299 | 44.90924 | 8.61007 | 92104 | 470 | 24 | 0.41 |
+| Sassari | 3167096 | 40.72586 | 8.55552 | 91895 | 1309 | 66 | 0.42 |
+| Ancona | 3183089 | 43.60717 | 13.5103 | 89994 | 780 | 34 | 0.57 |
+| Lecce | 3174953 | 40.35481 | 18.17244 | 80695 | 1425 | 54 | 0.46 |
+| Catanzaro | 2525059 | 38.88247 | 16.60086 | 78970 | 1714 | 55 | 0.43 |
+| Marsala | 2524245 | 37.7992 | 12.4367 | 77915 | 1953 | 64 | 0.64 |
+| Latina | 3175058 | 41.46614 | 12.9043 | 76305 | 1198 | 46 | 0.12 |
+| Gela | 2524653 | 37.07381 | 14.24038 | 75001 | 2084 | 62 | 0.56 |
+| Grosseto | 3175786 | 42.76296 | 11.10941 | 60922 | 940 | 41 | 0.44 |
+| Olbia | 3172087 | 40.92337 | 9.49802 | 60345 | 1271 | 66 | 0.45 |
+| Potenza | 3170027 | 40.64175 | 15.80794 | 56433 | 1375 | 52 | 0.34 |
+| Venice | 3164603 | 45.43713 | 12.33265 | 51298 | 356 | 12 | 0.37 |
+| Civitavecchia | 3178587 | 42.09325 | 11.79674 | 47543 | 1068 | 41 | 0.16 |
+| Sanremo | 3167777 | 43.81725 | 7.7772 | 47043 | 678 | 24 | 0.07 |
 
 ## Japan and Korea
 
@@ -2254,6 +2362,49 @@ Settings: `'north-america': C(name='North America', box=[-121, 7, -65, 56.6], km
 | San José | 3621849 | 9.93388 | -84.08489 | 335007 | 1469 | 55 | 0.27 |
 | Regina | 6119109 | 50.45008 | -104.6178 | 226404 | 242 | 25 | 0.32 |
 | Salt Lake City | 5780993 | 40.76078 | -111.89105 | 215548 | 503 | 34 | 0.37 |
+
+## Russia
+
+49x26 hexes. Generated map, not an official sheet. 156 km from hex to hex.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'russia': C(name='Russia', box=[27, 48.5, 144.5, 71.5], km=156, n=32, home=['RUS'], skip=['Kaliningrad','Chernyakhovsk','Sovetsk','Gusev','Baltiysk','Svetlogorsk', 'Magadan'], must=['Vladivostok', 'Bratsk'], rk=3, hills=.26, river=['Yenisey', 'Volga', 'Ob', 'Lena', 'Amur'], dry=['Ural', 'Ertis', 'Selenga', 'Daugava'], rivers=22, rivermax=26, runs=[('Any of the five largest cities', ['Moscow', 'Saint Petersburg', 'Novosibirsk', 'Yekaterinburg', 'Kazan'])], starts=['Moscow', 'Rostov-on-Don', 'Kazan', 'Yekaterinburg', 'Omsk', 'Tyumen']),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 545 | 21, 22, 23, 24 | 0.49 |
+| Saint Petersburg | 498817 | 59.93863 | 30.31413 | 5351935 | 349 | 15, 16 | 0.36 |
+| Novosibirsk | 1496747 | 55.02259 | 82.93175 | 1612833 | 1003 | 54 | 0.12 |
+| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 799 | 46 | 0.43 |
+| Nizhny Novgorod | 520555 | 56.32867 | 44.00205 | 1259013 | 645 | 36 | 0.30 |
+| Kazan | 551487 | 55.78874 | 49.12214 | 1243500 | 745 | 42 | 0.31 |
+| Omsk | 1496153 | 54.99244 | 73.36859 | 1172070 | 950 | 53 | 0.47 |
+| Samara | 499099 | 53.20767 | 50.13553 | 1163399 | 842 | 43 | 0.23 |
+| Rostov-on-Don | 501175 | 47.21997 | 39.70769 | 1130305 | 885 | 26 | 0.39 |
+| Ufa | 479561 | 54.74306 | 55.96779 | 1120547 | 845 | 45 | 0.14 |
+| Krasnoyarsk | 1502026 | 56.03742 | 92.93136 | 1090811 | 958 | 55 | 0.40 |
+| Voronezh | 472045 | 51.66833 | 39.19204 | 1047549 | 740 | 25 | 0.40 |
+| Volgograd | 472757 | 48.71378 | 44.4976 | 1013533 | 888 | 34 | 0.44 |
+| Saratov | 498677 | 51.54048 | 45.9901 | 844858 | 840 | 35 | 0.07 |
+| Tyumen | 1488754 | 57.15222 | 65.52722 | 768358 | 849 | 51 | 0.15 |
+| Irkutsk | 2023469 | 52.29566 | 104.29076 | 623869 | 1061 | 61 | 0.25 |
+| Khabarovsk | 2022890 | 48.46204 | 135.0971 | 618150 | 830 | 65 | 0.26 |
+| Vladivostok | 2013348 | 43.10562 | 131.87353 | 604901 | 1075 | 64 | 0.52 |
+| Makhachkala | 532096 | 42.97782 | 47.50027 | 596356 | 1181 | 32 | 0.39 |
+| Orenburg | 515003 | 51.76712 | 55.09883 | 564773 | 942 | 44 | 0.39 |
+| Astrakhan | 580497 | 46.34968 | 48.04076 | 533925 | 1035 | 33 | 0.25 |
+| Kirov | 548408 | 58.59809 | 49.65783 | 507155 | 648 | 41 | 0.11 |
+| Arkhangelsk | 581049 | 64.5461 | 40.55183 | 349742 | 354 | 14 | 0.24 |
+| Chita | 2025339 | 52.04311 | 113.49171 | 349005 | 1016 | 62 | 0.41 |
+| Sochi | 491422 | 43.59699 | 39.72477 | 327608 | 982 | 31 | 0.35 |
+| Surgut | 1490624 | 61.25757 | 73.41775 | 300367 | 706 | 52 | 0.31 |
+| Murmansk | 524305 | 68.96778 | 33.09922 | 295374 | 110 | 13 | 0.41 |
+| Bratsk | 2051523 | 56.1325 | 101.61417 | 256600 | 912 | 56 | 0.52 |
+| Yakutsk | 2013159 | 62.03114 | 129.72288 | 235600 | 478 | 66 | 0.47 |
+| Blagoveshchensk | 2026609 | 50.27593 | 127.52637 | 225091 | 875 | 63 | 0.34 |
+| Norilsk | 1497337 | 69.3535 | 88.2027 | 140800 | 417 | 11 | 0.18 |
+| Vorkuta | 1486910 | 67.50867 | 64.0667 | 80039 | 459 | 12 | 0.42 |
 
 ## South America
 
