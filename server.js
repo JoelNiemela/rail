@@ -17,7 +17,7 @@ let botMs = 260;
 const newKey = () => crypto.randomBytes(16).toString('hex');
 const newCode = () => Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join('');
 const cleanRules = r => Object.fromEntries(Object.keys(R.RULES).filter(k => Number.isFinite(r?.[k]))
-  .map(k => [k, Math.min(k === 'races' ? 18 : 500, Math.max(MIN[k] || 0, Math.floor(r[k])))]));
+  .map(k => [k, Math.min(k === 'races' ? 200 : 500, Math.max(MIN[k] || 0, Math.floor(r[k])))]));
 
 // ---------- rooms ----------
 // room.keys[i] is the secret of whoever sits in seat i, or null for a bot or an open seat.

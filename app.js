@@ -469,7 +469,7 @@ const IN = {
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
   force: (e, v) => act(() => { S.force[v] = +e.value; return ''; }), coins: (e, v) => act(() => { S.players[v].coins = clampN(e, 0, 999) | 0; return ''; }), pink: (e, v) => act(() => { S.players[v].ink = clampN(e, 0, 99) | 0; return ''; }),
   isBot: (e, v) => act(() => { S.players[v].bot = e.value === '1'; return ''; }),
-  rule: (e, v) => { const n = clampN(e, { plain: 1, mountain: 1, races: 1, buildEvery: 1 }[v] || 0, v === 'races' ? 18 : 500) | 0; act(() => { S.rules = { ...S.rules, [v]: n }; return ''; }); setup.rules = { ...S.rules }; },
+  rule: (e, v) => { const n = clampN(e, { plain: 1, mountain: 1, races: 1, buildEvery: 1 }[v] || 0, v === 'races' ? 200 : 500) | 0; act(() => { S.rules = { ...S.rules, [v]: n }; return ''; }); setup.rules = { ...S.rules }; },
   brushSize: e => { brushSize = +e.value; }, gen: (e, v) => { gen[v] = +e.value; }, mapName: e => { editMap({ name: e.value.trim() || 'Untitled' }); },
   townName: (e, v) => { markMap(); editMap({ towns: draft.towns.map((t, i) => i === +v ? { ...t, name: e.value.trim() || t.name } : t) }); }
 };
