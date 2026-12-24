@@ -7,11 +7,12 @@ let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 
 let setup = { seats: ['human', 'bot', 'bot'], seed: 7, rules: {}, ruleset: 'schmidt' };
 let hist = [], redo = [], mapHist = [], opt = { coords: false, costs: false, heat: false, holdBots: false, delay: 260, pen: 0, inspect: 'draw' };
 let from = -1, hover = null, down = false, last = -1, riverMode = null, simHeat = null, via = -1, choice = 0, sim = null, timer = 0, stroke = false;
+let net = null, offline = null; // online play: see below. The game on this screen waits in `offline` meanwhile.
 const MAPS = () => { try { return JSON.parse(localStorage.getItem(LIB)) || {}; } catch { return {}; } };
 
 // ---------- saving ----------
-const pack = () => { const { map, ...rest } = S; return { S: rest, map, draft, tab, opt, setup, gen }; };
-let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
+const pack = () => { const { map, ...rest } = offline || S; return { S: rest, map, draft, tab, opt, setup, gen }; };
+let saveT; const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
 function unpack(d) {
   const map = R.checkMap(d.map), g = JSON.parse(JSON.stringify(d.S ?? null), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
   if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > 6 || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
@@ -44,27 +45,137 @@ function act(fn, hard = false) { // hard: Play mode cannot undo past it, because
   if (err) { say(err, true); return false; }
   h.hard = hard; hist.push(h); if (hist.length > 400) hist.shift(); redo = []; return true;
 }
-function undo() { const h = hist.at(-1); if (!h || (tab === 'play' && h.hard)) return; redo.push({ ...snap(), hard: h.hard }); restore(hist.pop()); from = -1; if (tab === 'test') opt.holdBots = true; say('Undone.'); render(); }
+function undo() { if (net) { if (net.undo && human()) go('undo'); return; } const h = hist.at(-1); if (!h || (tab === 'play' && h.hard)) return; redo.push({ ...snap(), hard: h.hard }); restore(hist.pop()); from = -1; if (tab === 'test') opt.holdBots = true; say('Undone.'); render(); }
 function redoIt() { const h = redo.pop(); if (!h) return; hist.push({ ...snap(), hard: h.hard }); restore(h); render(); }
 
+// ---------- online play: the server holds the game; this page sends moves and shows what comes back ----------
+// net is null in a game on this screen. Otherwise: room code, this page's seat (-1 when only watching) and its secret,
+// the version, seats and map last heard from the server, and the moves still on their way.
+const NET = 'inkrail-net-1', NOSERVER = 'No answer from the game server. Online play needs it: run “node server.js” and open the address it prints.';
+const seatKeys = () => { try { return JSON.parse(localStorage.getItem(NET)) || {}; } catch { return {}; } }; // { room: { seat: secret } }, to come back to a seat
+function keepKey(room, seat, token) {
+  const k = seatKeys(); if (token) (k[room] ||= {})[seat] = token; else if (k[room]) delete k[room][seat];
+  for (const r of Object.keys(k).slice(0, -8)) delete k[r];
+  try { localStorage.setItem(NET, JSON.stringify(k)); } catch {}
+}
+async function post(path, body) {
+  let r; try { r = await fetch('api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch { throw Error(NOSERVER); }
+  const d = await r.json().catch(() => null);
+  if (!d || typeof d !== 'object') throw Error(NOSERVER);
+  return d;
+}
+async function api(path, body) { const d = await post(path, body); if (d.error) throw Object.assign(Error(d.error), { said: true }); return d; }
+const fail = x => say(x.message, true);
+const link = () => location.origin + location.pathname + '?room=' + net.room;
+const remember = () => { try { sessionStorage.setItem(NET, JSON.stringify({ room: net.room, seat: net.seat })); } catch {} }; // this tab's seat, for a reload
+let away = false; // the page is being left or reloaded: its stream closing then does not mean the game has ended
+for (const t of ['beforeunload', 'pagehide']) addEventListener(t, () => { away = true; }); // the stream closes between these two
+addEventListener('pageshow', e => { away = false; if (e.persisted && net?.es.readyState === 2) connect(net.room, net.seat); });
+function connect(room, seat = -1) {
+  const back = offline || S; if (net) net.es.close();
+  offline = back; from = last = via = -1; choice = 0; if (tab === 'test') tab = 'play';
+  const n = net = { room, seat: -1, token: null, v: -1, seats: [], host: -1, undo: false, map: null, busy: 0, wait: false, held: null, dirty: false, chain: Promise.resolve() };
+  try { history.replaceState(null, '', '?room=' + room); } catch {}
+  n.es = new EventSource('api/rooms/' + room + '/events');
+  n.es.onmessage = e => { if (net === n) got(JSON.parse(e.data)); };
+  n.es.onerror = () => {
+    if (net !== n || away) return;
+    if (n.es.readyState !== 2) return say('Connection lost. Trying again…', true); // the browser reconnects by itself
+    leave(); say(location.protocol === 'file:' ? NOSERVER : n.v < 0 ? 'No online game has that code on this server.' : 'That online game has ended.', true); render();
+  };
+  if (seat >= 0) take(seat); else remember();
+  render();
+}
+function leave() {
+  if (!net) return;
+  net.es.close(); net = null; S = offline; offline = null; from = last = via = -1; choice = 0;
+  try { sessionStorage.removeItem(NET); history.replaceState(null, '', location.pathname); } catch {}
+}
+function got(m) {
+  if (m.map) net.map = R.checkMap(m.map);
+  if (net.busy) { if (!net.held || m.v >= net.held.v) net.held = m; } else if (m.v > net.v || net.dirty) adopt(m);
+}
+function adopt(m) { // the server's word replaces whatever this page had
+  const g = JSON.parse(JSON.stringify(m.S), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
+  g.players.forEach((p, i) => { p.name = R.NAMES[i]; });
+  S = { ...g, map: net.map }; Object.assign(net, { v: m.v, seats: m.seats, host: m.host, undo: m.undo, dirty: false });
+  if (!human() || S.phase !== 'act') from = last = -1;
+  if (!human() || S.phase !== 'enter') { via = -1; choice = 0; }
+  render();
+}
+function send(action, args = [], wait = true) { // moves go one at a time, in order; `wait` holds further moves until the answer
+  const n = net; n.busy++; if (wait) n.wait = true;
+  n.chain = n.chain.then(async () => {
+    let d = null;
+    try { d = await post('rooms/' + n.room + '/act', { token: n.token, action, args }); } catch (x) { n.dirty = true; if (net === n) fail(x); }
+    if (net !== n) return;
+    if (d?.error) say(d.error, true);
+    if (d?.lost) { keepKey(n.room, n.seat); n.seat = -1; n.token = null; remember(); }
+    if (d?.S && (!n.held || d.v >= n.held.v)) n.held = d;
+    if (--n.busy) return;
+    const h = n.held; n.held = null; n.wait = false;
+    if (h) adopt(h); else render();
+  });
+}
+// go: a move by name. On this screen it is played and kept for undo; online it is sent.
+const go = (name, args = [], hard = true) => !net ? act(() => R[name](S, ...args), hard) : net.wait || net.seat < 0 ? false : (send(name, args), true);
+function netDraw(a, b) { // track shows at once when nothing random can follow; the server's answer comes after
+  if (net.wait) return false;
+  const err = R.canDraw(S, a, b); if (err) { say(err, true); return false; }
+  const ends = !S.late && R.unlinked(S) - [a, b].filter(i => R.townAt(S.map, i) && S.linked[i] === undefined).length <= S.rules.leave; // building would end, and a race is drawn
+  if (!ends) { R.draw(S, a, b); net.undo = true; }
+  send('draw', [a, b], ends); return true;
+}
+const drawLine = (a, b) => net ? netDraw(a, b) : act(() => R.draw(S, a, b));
+async function take(i) { // sit down in an open seat, or come back to one this browser holds
+  const n = net; i = +i; const old = seatKeys()[n.room]?.[i];
+  try { const d = await api('rooms/' + n.room + '/join', { seat: i, token: old }); keepKey(n.room, i, d.token); if (net === n) { n.seat = i; n.token = d.token; } }
+  catch (x) { if (old && x.said) keepKey(n.room, i); if (net === n) fail(x); }
+  if (net === n) { remember(); render(); }
+}
+async function hostGame() {
+  setSeats(); const v = newMap ?? inPlay();
+  const map = v === 'r' ? 'r' : v.startsWith('p:') ? +v.slice(2) : v.startsWith('s:') ? R.checkMap(MAPS()[v.slice(2)]) : S.map;
+  const d = await api('rooms', { seats: setup.seats, map, mapName: Number.isInteger(map) ? R.PRESETS[map].name : '', rules: setup.rules, ruleset: setup.ruleset });
+  keepKey(d.room, d.seat, d.token); connect(d.room, d.seat);
+}
+function onlineBox() {
+  if (!net) return `<section><details id="net"><summary>Join an online game</summary>
+  <label>Room code<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" style="width:110px;text-transform:uppercase"></label><div class="row">${btn('join', 'Join')}</div>
+  <p class="soft">To host one, open New game and press Host online game.</p></details></section>`;
+  const mine = seatKeys()[net.room] || {}, local = /^(localhost|127\.|\[::1\])/.test(location.host);
+  const sit = net.seat >= 0 ? '' : net.seats.map((s, i) => s === 'open' ? btn('take', 'Play ' + R.NAMES[i], `data-v="${i}" class="go"`) : s === 'taken' && mine[i] ? btn('take', 'Carry on as ' + R.NAMES[i], `data-v="${i}" class="go"`) : '').join('');
+  const open = net.seats.map((s, i) => s === 'open' ? R.NAMES[i] : '').filter(Boolean);
+  const frees = net.seat < 0 || net.seat !== net.host ? '' : net.seats.map((s, i) => s === 'taken' && i !== net.host ? btn('free', 'Free ' + R.NAMES[i] + '’s seat', `data-v="${i}"`) : '').join(''); // the host's to give
+  return `<section><h2>Online game <span class="soft">room ${net.room}</span></h2>
+  ${net.seat < 0 && net.v >= 0 ? `<p>${sit ? 'Choose a colour to join.' : 'Every seat is taken. You are watching.'}</p><div class="row" style="margin-bottom:8px">${sit}</div>` : ''}
+  ${open.length && net.seat >= 0 ? `<p>Waiting for someone to join as ${open.join(' and ')}.</p>` : ''}
+  <label>Link to join<input id="lnk" readonly value="${esc(link())}" style="width:230px"></label>
+  ${local ? '<p class="soft">On other devices, use this computer’s network address in place of localhost. The server prints it when it starts.</p>' : ''}
+  <div class="row">${btn('copyLink', 'Copy link')}${btn('leave', 'Leave')}</div>
+  ${frees ? `<p class="soft" style="margin-top:8px">If someone has gone for good, free their seat for another player.</p><div class="row">${frees}</div>` : ''}</section>`;
+}
 
 function start(map) {
   const bad = R.mapProblems(map, setup.seats.length);
   if (bad.length) { say(bad[0], true); return; }
+  leave();
   S = R.newGame(R.cloneMap(map), { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
 }
-const human = () => S.phase !== 'over' && !S.players[S.turn].bot;
+const human = () => S.phase !== 'over' && (net ? net.v >= 0 && S.turn === net.seat : !S.players[S.turn].bot);
 function prompt_() {
   const p = R.me(S), n = p.name;
+  if (net && net.v < 0) return 'Joining the online game…';
   if (S.phase === 'over') return S.players[S.winner].name + ' wins with ' + S.players[S.winner].coins + ' coins.';
+  if (net && S.turn !== net.seat) return p.bot ? n + ' is playing.' : net.seats[S.turn] === 'open' ? 'Waiting for someone to join as ' + n + '.' : 'Waiting for ' + n + '.';
   if (p.bot) return n + (opt.holdBots ? ' is a bot, and bots are on hold in Test tools.' : ' is playing.');
   return { home: n + ': pick a starting city. Several players may share one.', roll: n + (S.rules.ownDie ? ': roll the die to build.' : ': roll the die. Everyone builds with the same number.'), act: n + ': drag from hex to hex to build track.',
     enter: n + ': choose a route, or click track to go a different way.', run: n + ': roll to move your train.' }[S.phase];
 }
 function botLoop() {
   clearTimeout(timer);
-  if (S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden) return;
+  if (net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden) return;
   timer = setTimeout(() => { act(() => { R.botStep(S); return ''; }, true); render(); }, opt.delay);
 }
 // ---------- templates ----------
@@ -75,8 +186,9 @@ const num = (id, v, min, max, step = 1) => `<input type="number" id="${id}" valu
 const opts = (a, v) => a.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const btn = (d, t, x = '') => `<button data-do="${d}" ${x}>${t}</button>`;
 
+const seatTag = (p, i) => net ? i === net.seat ? 'you' : p.bot ? 'bot' : net.seats[i] === 'open' ? 'open seat' : '' : p.bot ? 'bot' : '';
 const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
-  <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${p.bot ? ' <span class="soft">bot</span>' : ''}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b> coins</span></div>`).join('')}</section>`;
+  <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b> coins</span></div>`).join('')}</section>`;
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
@@ -90,10 +202,11 @@ const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${esc(R
 function turnBox() {
   const p = R.me(S), mine = human(), last_ = hist.at(-1);
   let h = '';
-  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees`).join('<br>')}</p><div class="row">${btn('oneMore', 'One More Turn', 'class="go"')}${btn('again', 'Play again')}</div>`;
+  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees`).join('<br>')}</p><div class="row">${!net || net.seat >= 0 ? btn('oneMore', 'One More Turn', 'class="go"') : ''}${net ? '' : btn('again', 'Play again')}</div>`;
+  else if (net && !mine) h = `<p>${esc(prompt_())}</p>`;
   else if (!mine) h = `<p>${p.name} is ${opt.holdBots ? 'on hold' : 'playing'}.</p>${opt.holdBots ? btn('release', 'Let bots play', 'class="go"') : ''}`;
   else h = turnActions(p);
-  return `<section><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && last_ && !last_.hard ? btn('undo', 'Undo') : ''}</section>`;
+  return `<section><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && (net ? net.undo : last_ && !last_.hard) ? btn('undo', 'Undo') : ''}</section>`;
 }
 const log = () => `<section><h2>Log</h2><ol class="log">${S.log.slice(-60).reverse().map(l => `<li style="--c:var(--p${l.who})"><em>${S.players[l.who].name}</em> ${esc(l.text)}</li>`).join('')}</ol></section>`;
 const rulesText = () => { const r = S.rules; return `<section><details id="how"><summary>How to play</summary><p class="soft">Rules: ${esc(R.RULESET_NAMES[S.ruleset] || 'your own numbers')}. Choose the rulebook under New game.</p><ul>
@@ -127,7 +240,8 @@ const setupBox = () => `<section><details id="new"><summary>New game</summary>
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
   <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>
   <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
-  <div class="row">${btn('newGame', 'Start new game', 'class="go"')}</div></details></section>`;
+  <div class="row">${btn('newGame', 'Start new game', 'class="go"')}${btn('host', 'Host online game')}</div>
+  <p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p></details></section>`;
 
 function testPanel() {
   const T = S.map.towns.map(t => [t.at, t.name]), o = sim;
@@ -169,9 +283,9 @@ function mapPanel() {
 let panelTab = '';
 function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
-  if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp']) { const e = $('#' + id); if (e) keep[id] = e.value; }
+  if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  side.innerHTML = tab === 'play' ? scores() + turnBox() + raceBox() + setupBox() + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
+  side.innerHTML = tab === 'play' ? scores() + turnBox() + raceBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
   for (const id in keep) { const e = $('#' + id); if (e && (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === keep[id]))) e.value = keep[id]; }
   if (foc && foc !== 'cv') document.getElementById(foc)?.focus({ preventScroll: true }); else if (act_) side.querySelector(`[data-do="${act_}"]`)?.focus({ preventScroll: true });
@@ -242,10 +356,10 @@ function press(h) {
     last = h.i; return;
   }
   if (!human()) return;
-  if (S.phase === 'home') { if (act(() => R.chooseHome(S, h.i))) say(''); return render(); }
+  if (S.phase === 'home') { if (go('chooseHome', [h.i], false)) say(''); return render(); }
   if (S.phase === 'enter') { via = h.i; choice = 0; return render(); }
   if (S.phase !== 'act') return say(prompt_());
-  if (from >= 0 && R.adjacent(S.map, from, h.i)) { const a = from; last = from = h.i; if (!act(() => R.draw(S, a, h.i))) from = last = R.touches(S, S.turn, h.i) ? h.i : -1; else say(''); return render(); }
+  if (from >= 0 && R.adjacent(S.map, from, h.i)) { const a = from; last = from = h.i; if (!drawLine(a, h.i)) from = last = R.touches(S, S.turn, h.i) ? h.i : -1; else say(''); return render(); }
   if (R.touches(S, S.turn, h.i)) { from = last = h.i; say(prompt_()); } else { from = last = -1; say('Build on from your own network.', true); }
   paint();
 }
@@ -255,7 +369,7 @@ function dragTo(h) {
   if (tab === 'test' && opt.inspect !== 'draw') { testStroke(last, h.i); last = h.i; return paint(); }
   if (!human() || S.phase !== 'act' || !R.adjacent(S.map, last, h.i)) return;
   if (S.lines[R.key(last, h.i)]?.includes(S.turn)) { from = last = h.i; return paint(); } // retrace your own line freely
-  if (act(() => R.draw(S, last, h.i))) { from = last = h.i; say(''); render(); }
+  if (drawLine(last, h.i)) { from = last = h.i; say(''); render(); }
 }
 cv.addEventListener('pointerdown', e => { if (e.button) return; const h = B.hit(tab === 'map' ? draft : S.map, e); if (!h) return; down = true; if (cv.style.touchAction === 'none') cv.setPointerCapture(e.pointerId); hover = h; press(h); });
 cv.addEventListener('pointermove', e => {
@@ -298,20 +412,24 @@ function runSim() {
 async function copy(text, box) { $(box).value = text; try { await navigator.clipboard.writeText(text); say('Copied.'); } catch { $(box).select(); say('Copying was blocked. The text is in the box, selected.'); } }
 const setSeats = () => { setup.seats = setup.seats.filter(x => x && x !== 'none'); };
 const DO = {
-  roll: () => act(() => R.roll(S), true), 
-  end: () => { from = -1; act(() => R.endTurn(S), true); }, undo, redo: redoIt,
+  roll: () => go('roll'),
+  end: () => { from = -1; go('endTurn'); }, undo, redo: redoIt,
+  host: () => { hostGame().catch(fail); }, take: v => { take(v); }, copyLink: () => copy(link(), '#lnk'),
+  join: () => { const c = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return say('Type the room code first.', true); connect(c); },
+  free: v => { api('rooms/' + net.room + '/free', { token: net.token, seat: +v }).catch(fail); },
+  leave: () => { const c = net.room; leave(); say('You left room ' + c + '. Your seat is kept for you: join again with that code.'); },
   inspect: v => { opt.inspect = v; last = from = -1; },
   zoomIn: () => { zoom = Math.min(6, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
-  ferry: v => act(() => R.buyFerry(S, +v)),
-  oneMore: () => act(() => R.oneMoreTurn(S), true),
+  ferry: v => go('buyFerry', [+v], false),
+  oneMore: () => go('oneMoreTurn'),
   again: () => { setSeats(); start(S.map); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
     if (v === 'r') { setup.seed = 1 + Math.floor(Math.random() * 999); start(R.generate({ seed: setup.seed })); }
     else start(v.startsWith('p:') ? R.PRESETS[v.slice(2)].map : v.startsWith('s:') ? R.checkMap(MAPS()[v.slice(2)]) : S.map);
   },
-  raceRoll: () => act(() => R.runRoll(S), true), route: v => { choice = +v; }, viaOff: () => { via = -1; choice = 0; },
-  enter: () => { const o = R.routes(S, S.turn, via)[choice]; via = -1; choice = 0; act(() => o ? R.enter(S, o.path) : 'Pick a route first.', true); }, sitOut: () => { via = -1; choice = 0; act(() => R.enter(S, null), true); },
+  raceRoll: () => go('runRoll'), route: v => { choice = +v; }, viaOff: () => { via = -1; choice = 0; },
+  enter: () => { const o = R.routes(S, S.turn, via)[choice]; via = -1; choice = 0; if (o) go('enter', [o.path]); else say('Pick a route first.', true); }, sitOut: () => { via = -1; choice = 0; go('enter', [null]); },
   atlas: openAtlas, release: () => { opt.holdBots = false; },
   botStep: () => { act(() => { R.botStep(S); return ''; }, true); }, 
   botTurn: () => { act(() => { const t = S.turn, r = S.round, ph = S.phase === 'home'; let k = 0; do R.botStep(S); while (k++ < 400 && S.phase !== 'over' && S.turn === t && S.round === r && (S.phase === 'home') === ph); return ''; }, true); },
@@ -322,6 +440,7 @@ const DO = {
   brush: v => { brush = v; }, mapUndo: () => { draft = mapHist.pop() || draft; }, blank: () => { markMap(); draft = R.blankMap(gen.w, gen.h); say('Cleared. Undo brings the old map back.'); },
   fromGame: () => { markMap(); draft = R.cloneMap(S.map); }, playMap: () => { setSeats(); start(draft); },
   push: () => {
+    if (net) return say('An online game keeps its map. Leave it first.', true);
     const m = R.cloneMap(draft), at = i => R.townAt(m, i), bad = R.mapProblems(m, S.players.length);
     if (m.w !== S.map.w || m.h !== S.map.h) return say('The current game’s board is a different size.', true);
     if (bad.length) return say(bad[0], true);
@@ -336,7 +455,7 @@ const DO = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
+  if (b.dataset.tab) { if (net && b.dataset.tab === 'test') { say('Test tools are off in an online game.', true); return render(); } tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
   const f = DO[b.dataset.do]; if (!f) return;
   $('#msg').className = '';
   try { f(b.dataset.v); } catch (x) { say(x instanceof SyntaxError ? 'That text is not valid JSON.' : x.message, true); }
@@ -372,6 +491,8 @@ function boot(d) {
   try { if (d) { unpack(d); if (['play', 'test', 'map'].includes(d.tab)) tab = d.tab; } } catch { S = null; try { draft = R.checkMap(d.draft); } catch {} } // an unusable game still leaves its map to edit
   if (!S) S = R.newGame(R.PRESETS[0].map, { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed, ruleset: setup.ruleset });
   B.colours(); B.setGrid(look.grid); render();
+  const room = new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9]/g, ''); // a link to an online game
+  if (room) { let t = null; try { t = JSON.parse(sessionStorage.getItem(NET)); } catch {} connect(room, t?.room === room && t.seat >= 0 ? t.seat : -1); }
   const ro = new ResizeObserver(() => fit()); ro.observe($('#scroll'));
   const theme = () => { B.colours(); paint(); };
   const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
