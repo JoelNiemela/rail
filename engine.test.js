@@ -9,7 +9,7 @@ function rules() {
   const nos = P.map.towns.flatMap(t => t.nos).sort(); assert.equal(nos.length, 36); assert.equal(new Set(nos).size, 36);
   assert.deepEqual(P.map.starts.map(i => R.townName(P.map, i)), ['Chicago', 'Milwaukee', 'Memphis', 'New Orleans']);
   // every preset: sound, saveable, station numbers as their scheme allows, every city and start within reach by land or ferry
-  assert.deepEqual(R.PRESETS.map(p => p.name).slice(0, 4), ['Western USA', 'South Sweden', 'France', 'Germany']); assert(R.PRESETS.length >= 17);
+  assert.deepEqual(R.PRESETS.map(p => p.name).slice(0, 4), ['Western USA', 'South Sweden', 'France and Benelux', 'Germany']); assert(R.PRESETS.length >= 17);
   for (const { name, map: m } of R.PRESETS) {
     const a = m.towns.flatMap(t => t.nos), kinds = new Set(a.map(n => n > 1000 ? 's' : n > 100 ? 'c' : 'd')); assert.equal(kinds.size, 1, name);
     if (!m.pairs) assert.equal(new Set(a).size, a.length, name); if (kinds.has('d')) assert.equal(new Set(a).size, 36, name); assert(m.towns.every(t => t.nos.length), name);
