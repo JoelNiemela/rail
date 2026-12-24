@@ -98,6 +98,9 @@ function rules() {
   S = R.newGame(sea({ starts: [0, 7, 40], soloStart: 0 }), { bots: [false, false, false] }); R.chooseHome(S, 7); assert.match(R.chooseHome(S, 0), /Start in/); assert.equal(R.chooseHome(S, 40), '');
   // maps with very many stations number them 1, 2, 3, ...
   fm = sea(); fm.towns.forEach((t, i) => { t.nos = [1001 + i]; }); assert.deepEqual(R.withStations(R.checkMap(fm)).towns.map(t => t.nos[0]), [1001, 1002, 1003, 1004]); assert.equal(R.stationName(1002), '2');
+  // more than 36 cities are too many for two dice: they are numbered 1, 2, 3, ... too, and the game plays to its end
+  fm = R.withStations(R.generate({ seed: 3, w: 100, h: 50, sea: 40, towns: 110, rivers: 40 })); assert.equal(fm.towns.length, 110); assert.deepEqual(fm.towns.map(t => t.nos).flat().sort(), Array.from({ length: 110 }, (_, i) => 1001 + i)); assert.equal(new Set(fm.towns.map(t => t.name)).size, 110);
+  assert.deepEqual(R.withStations(R.checkMap(JSON.parse(JSON.stringify(fm)))).towns, fm.towns);
   assert.equal(play(1, 6).players.length, 6); // up to six players
   // minor towns share a station number: 3 for the first there, and a race may start or end at either
   fm = sea({ pairs: true }); fm.towns[2].nos = [12]; fm = R.checkMap(fm); assert.deepEqual(R.withStations(fm).towns.map(t => t.nos[0]), [11, 12, 12, 14]);

@@ -68,7 +68,7 @@ const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m
 function checkMap(x) {
   if (!x || typeof x !== 'object') throw Error('That is not a map.');
   const w = x.w | 0, h = x.h | 0;
-  if (w < 6 || h < 6 || w > 80 || h > 80) throw Error('Map size must be from 6 × 6 to 80 × 80.');
+  if (w < 6 || h < 6 || w > 250 || h > 250) throw Error('Map size must be from 6 × 6 to 250 × 250.');
   const t = typeof x.t === 'string' ? x.t.replace(/\^/g, 'M') : ''; // maps saved before hills were removed
   if (typeof x.t !== 'string' || x.t.length !== w * h || /[^.M~]/.test(t)) throw Error('The terrain text does not match the map size.');
   const m = { name: String(x.name || 'Untitled').slice(0, 40), w, h, t, rivers: [], towns: [] };
@@ -161,7 +161,7 @@ function generate({ seed = 1, w = 39, h = 35, sea = 25, rough = 25, towns = 29, 
   let land = new Set();
   for (let i = 0; i < n; i++) if (m.t[i] !== '~' && !land.has(i)) { const l = landmass(m, i); if (l.size > land.size) land = l; }
   const pos = i => { const r = Math.floor(i / w); return [(i % w) + (r & 1) / 2, r * 0.866]; };
-  const names = [...TOWNS];
+  const names = [...TOWNS], more = ['New ', 'Great ', 'Little ', 'North ', 'South '];
   const spots = [...land].filter(i => m.t[i] !== 'M' && i % w > 0 && i % w < w - 1 && i >= w && i < n - w);
   while (m.towns.length < towns && spots.length) {
     let best = -1, bv = -1;
@@ -172,22 +172,24 @@ function generate({ seed = 1, w = 39, h = 35, sea = 25, rough = 25, towns = 29, 
       if (near >= 2 && v > bv) { bv = v; best = i; }
     }
     if (best < 0) break;
+    if (!names.length && more.length) { const a = more.shift(); names.push(...TOWNS.map(n => a + n)); }
     m.towns.push({ at: best, name: names.splice(rint(o, names.length), 1)[0] || 'Town ' + (m.towns.length + 1) });
   }
   return m;
 }
 
 // Every station number from 11 to 66 belongs to one city. Fills in what a drawn or generated map leaves open.
+// Maps with more than 36 cities, where two dice are too few, number them 1, 2, 3, ... instead.
 // Maps with more than 36 stations name them by playing cards instead; those keep the cards they came with.
 const STATIONS = [1, 2, 3, 4, 5, 6].flatMap(a => [1, 2, 3, 4, 5, 6].map(b => a * 10 + b));
 const SERIAL = n => Number.isInteger(n) && n > 1000 && n < 2000; // plain station numbers 1 to 999, for maps with very many stations
 const CARDS = [1, 2, 3, 4].flatMap(s => Array.from({ length: 12 }, (_, i) => s * 100 + i + 2));
 const stationName = n => n > 1000 ? String(n - 1000) : n > 100 ? '♣♦♥♠'[Math.floor(n / 100) - 1] + (['J', 'Q', 'K'][n % 100 - 11] || n % 100) : String(n);
 function withStations(map) {
-  const m = cloneMap(map), T = m.towns, used = new Set(), serial = T.some(t => t.nos?.some(SERIAL)), cards = serial || T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = serial ? Array.from({ length: 998 }, (_, i) => 1001 + i) : cards ? CARDS : STATIONS;
+  const m = cloneMap(map), T = m.towns, used = new Set(), shared = !!m.pairs || T.some(t => t.nos?.some(n => CARDS.includes(n))), serial = T.some(t => t.nos?.some(SERIAL)) || T.length > 36 && !shared, cards = serial || T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = serial ? Array.from({ length: 998 }, (_, i) => 1001 + i) : cards ? CARDS : STATIONS;
   const seen = {}; for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && (m.pairs ? (seen[n] = (seen[n] || 0) + 1) <= 12 && used.add(n) : !used.has(n) && used.add(n)));
   const free = ALL.filter(n => !used.has(n));
-  if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, Math.ceil(free.length / (T.length - i))); });
+  if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, serial ? 1 : Math.ceil(free.length / (T.length - i))); });
   for (const t of T) if (!t.nos.length) { const big = T.reduce((a, b) => b.nos.length > a.nos.length ? b : a), n = free.shift() ?? (big.nos.length > 1 ? big.nos.pop() : 0); if (n) t.nos.push(n); }
   if (!cards && !m.pairs) for (const n of free) if (T.length) T.reduce((a, b) => b.nos.length < a.nos.length ? b : a).nos.push(n);
   for (const t of T) t.nos.sort();
