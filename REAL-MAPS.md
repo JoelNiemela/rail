@@ -2487,6 +2487,60 @@ Settings: `'japan-korea': C(name='Japan and Korea', box=[124.5,31,143.9,45.6], k
 | Matsue | 1857550 | 35.48333 | 133.05 | 203616 | 1427 | 33 | 0.39 |
 | Kushiro | 2129376 | 42.975 | 144.37472 | 167875 | 349 | 11 | 0.43 |
 
+## Mexico and the Caribbean
+
+57x39 hexes. Generated map, not an official sheet. 94 km from hex to hex. Ferries: La Paz-Mazatlán and Santo Domingo-San Juan, ferries, running; Havana-Progreso (Mérida), former steamer route, 1911-1940; Kingston-Colón (Panama City), former steamer route, 1912-1941; Port-au-Prince-Kingston, former steamer route, 1934; Santiago de Cuba-Santo Domingo, former steamer route, about 1891-1927.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'mexico-caribbean': C(name='Mexico and the Caribbean', box=[-113.8,7.2,-66,33.9], km=94, n=43, home=['MEX','GTM','BLZ','SLV','HND','NIC','CRI','PAN','CUB','JAM','HTI','DOM','PRI'], rk=6, starts=['Mexico City', 'Monterrey', 'Veracruz', 'Mérida', 'Guatemala City', 'Santiago de Cuba'], hills=.38, rivers=21, river=['Rio Grande', 'Balsas', 'Lerma', 'Ro Grande de Santiago', 'Usumacinta', 'Grijalva'], dry=['Verde', 'Moctezuma', 'San Pedro', 'San Juan'], runs=[('Any western seaport', ['Tijuana', 'La Paz', 'Mazatlán', 'Acapulco'])], must=['Guadalajara', 'Veracruz', 'Tijuana', 'Guatemala City', 'Tegucigalpa', 'San Salvador', 'San Pedro Sula', 'Belize City', 'La Paz', 'Mazatlán', 'Morelia'], skip=['Uruapan', 'Chetumal', 'Cabo San Lucas', 'Ciudad Acuña', 'Heroica Matamoros', 'Tapachula de Córdova y Ordóñez'], two=99, rise=[(9.17, -79.1)], ferrynotes=['La Paz-Mazatlán and Santo Domingo-San Juan, ferries, running', 'Havana-Progreso (Mérida), former steamer route, 1911-1940', 'Kingston-Colón (Panama City), former steamer route, 1912-1941', 'Port-au-Prince-Kingston, former steamer route, 1934', 'Santiago de Cuba-Santo Domingo, former steamer route, about 1891-1927'], sea=[('Havana', 'Progreso'), ('La Paz', 'Mazatlán'), ('Kingston', 'Colón'), ('Port-au-Prince', 'Kingston'), ('Santiago de Cuba', 'Santo Domingo'), ('Santo Domingo', 'San Juan')]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 1272 | 32, 33, 34, 35 | 0.50 |
+| Santo Domingo | 3492908 | 18.47186 | -69.89232 | 2201941 | 1247 | 64, 65 | 0.47 |
+| Havana | 3553478 | 23.13302 | -82.38304 | 2163824 | 1005 | 55, 56 | 0.47 |
+| Tijuana | 3981609 | 32.5027 | -117.00371 | 1922523 | 58 | 11 | 0.35 |
+| Ciudad Juárez | 4013708 | 31.72024 | -106.46084 | 1512450 | 240 | 13 | 0.50 |
+| Guadalajara | 4005539 | 20.67738 | -103.34749 | 1385629 | 1096 | 31 | 0.31 |
+| Port-au-Prince | 3718426 | 18.54349 | -72.33881 | 1234742 | 1302 | 63 | 0.22 |
+| Mérida | 3523349 | 20.967 | -89.62318 | 1201000 | 1169 | 53 | 0.54 |
+| Monterrey | 3995465 | 25.68435 | -100.31721 | 1135512 | 758 | 23 | 0.41 |
+| Guatemala City | 3598132 | 14.64072 | -90.51327 | 994938 | 1624 | 43 | 0.52 |
+| Managua | 3617763 | 12.13282 | -86.2504 | 973087 | 1856 | 44 | 0.56 |
+| Kingston | 3489854 | 17.99702 | -76.79358 | 937700 | 1353 | 62 | 0.49 |
+| Chihuahua | 4014338 | 28.63528 | -106.08889 | 925762 | 467 | 14 | 0.43 |
+| Cancún | 3531673 | 21.17429 | -86.84656 | 888797 | 1114 | 54 | 0.31 |
+| Tegucigalpa | 3600949 | 14.0818 | -87.20681 | 850848 | 1684 | 51 | 0.16 |
+| Hermosillo | 4004898 | 29.08874 | -110.96677 | 812229 | 405 | 15 | 0.26 |
+| Culiacán | 4012176 | 24.80209 | -107.39421 | 808416 | 750 | 16 | 0.14 |
+| San Pedro Sula | 3601782 | 15.50585 | -88.02588 | 801259 | 1569 | 52 | 0.14 |
+| Morelia | 3995402 | 19.70078 | -101.18443 | 743275 | 1212 | 26 | 0.22 |
+| Torreón | 3981254 | 25.54389 | -103.41898 | 735340 | 754 | 22 | 0.44 |
+| San Luis Potosí | 3985606 | 22.15234 | -100.97135 | 722772 | 1042 | 26 | 0.42 |
+| Acapulco | 3533462 | 16.84942 | -99.90891 | 658609 | 1442 | 36 | 0.59 |
+| Tuxtla Gutiérrez | 3515001 | 16.75357 | -93.11578 | 604147 | 1449 | 42 | 0.33 |
+| Reynosa | 3520339 | 26.08005 | -98.28456 | 589466 | 703 | 24 | 0.47 |
+| Santiago de Cuba | 3536729 | 20.02287 | -75.82171 | 555865 | 1184 | 62 | 0.19 |
+| San Salvador | 3583361 | 13.68935 | -89.18718 | 525990 | 1739 | 43 | 0.36 |
+| Durango | 4011743 | 24.02032 | -104.65756 | 518709 | 867 | 21 | 0.39 |
+| Veracruz | 3514783 | 19.18095 | -96.1429 | 428323 | 1275 | 41 | 0.28 |
+| San Juan | 4568127 | 18.46633 | -66.10572 | 418140 | 1251 | 66 | 0.38 |
+| Nuevo Laredo | 3522551 | 27.47629 | -99.51639 | 416055 | 588 | 24 | 0.36 |
+| Panama City | 3703443 | 8.9936 | -79.51973 | 408168 | 2035 | 46 | 0.55 |
+| Mazatlán | 3996322 | 23.22163 | -106.41885 | 381583 | 865 | 21 | 0.45 |
+| Camagüey | 3566067 | 21.38083 | -77.91694 | 347562 | 1124 | 61 | 0.42 |
+| San José | 3621849 | 9.93388 | -84.08489 | 335007 | 1973 | 45 | 0.53 |
+| Ciudad Victoria | 3530580 | 23.74061 | -99.14364 | 332100 | 930 | 25 | 0.48 |
+| Ciudad Obregón | 4013704 | 27.48642 | -109.94079 | 329404 | 520 | 15 | 0.27 |
+| Coatzacoalcos | 3530517 | 18.14905 | -94.4447 | 310698 | 1391 | 41 | 0.52 |
+| Tampico | 3516355 | 22.28519 | -97.87777 | 309003 | 988 | 25 | 0.52 |
+| Nogales | 4004886 | 31.30862 | -110.94217 | 264782 | 235 | 12 | 0.31 |
+| Oaxaca | 3522507 | 17.06025 | -96.72544 | 255029 | 1445 | 36 | 0.17 |
+| Santa Clara | 3537906 | 22.40711 | -79.96581 | 250512 | 1008 | 61 | 0.46 |
+| La Paz | 4000900 | 24.14231 | -110.31316 | 250141 | 804 | 16 | 0.43 |
+| Belize City | 3582677 | 17.49952 | -88.19756 | 65222 | 1398 | 52 | 0.37 |
+
 ## The Middle East
 
 43x41 hexes. Generated map, not an official sheet. 98 km from hex to hex. Ferries: Bandar Abbas-Dubai: stands for Bandar Abbas-Sharjah, present state unclear; Mersin-Nicosia: stands for Mersin-Famagusta, present state unclear.
