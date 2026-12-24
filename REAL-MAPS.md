@@ -3491,6 +3491,140 @@ Settings: `'russia': C(name='Russia', box=[27, 48.5, 144.5, 71.5], km=156, n=32,
 | Norilsk | 1497337 | 69.3535 | 88.2027 | 140800 | 417 | 11 | 0.18 |
 | Vorkuta | 1486910 | 67.50867 | 64.0667 | 80039 | 459 | 12 | 0.42 |
 
+## South America (large)
+
+48x78 hexes. Generated map, not an official sheet. 115 km from hex to hex. Ferries: Buenos Aires-Montevideo: ferry, running; Belém-Macapá: river passenger ship, running; Puerto Montt-Puerto Natales: ferry by Puerto Edén, running.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'south-america-l': C(name='South America (large)', box=[-82, -55.5, -34, 13], km=115, n=123, serial=1, home='samerica', rk=3, hills=0.27, rivers=22, river=['Amazonas', 'Paraná', 'Orinoco', 'Magdalena', 'São Francisco', 'Madeira', 'Tocantins', 'Uruguay', 'Paranaíba', 'Colorado'], dry=['Grande', 'Negro'], near=0.8, starts=['São Paulo', 'Buenos Aires', 'Santiago', 'Lima', 'Bogotá', 'Caracas', 'Manaus', 'Asunción', 'Recife', 'Brasília'], runs=[('Any city from the Guianas to Ecuador', ['Cayenne', 'Paramaribo', 'Georgetown', 'Ciudad Guayana', 'Puerto Ayacucho', 'Barcelona', 'Caracas', 'Barquisimeto', 'Mérida', 'Maracaibo', 'Barranquilla', 'Montería', 'Medellín', 'Bucaramanga', 'Bogotá', 'San José del Guaviare', 'Leticia', 'Florencia', 'Cali', 'Quito', 'Guayaquil']), ('Any city in Peru or Bolivia', ['Piura', 'Trujillo', 'Tarapoto', 'Iquitos', 'Pucallpa', 'Huánuco', 'Lima', 'Ica', 'Arequipa', 'Cusco', 'Puerto Maldonado', 'Riberalta', 'Trinidad', 'Santa Cruz de la Sierra', 'Tarija', 'Sucre', 'Cochabamba', 'La Paz']), ('Any city in Chile or Argentina', ['Arica', 'Iquique', 'Antofagasta', 'Copiapó', 'La Serena', 'Santiago', 'Concepción', 'Temuco', 'Puerto Montt', 'Coyhaique', 'Punta Arenas', 'Ushuaia', 'Río Gallegos', 'Puerto San Julián', 'Comodoro Rivadavia', 'Trelew', 'Viedma', 'Neuquén', 'Bahía Blanca', 'Santa Rosa', 'Mar del Plata', 'Buenos Aires', 'Rosario', 'Córdoba', 'San Luis', 'Mendoza', 'La Rioja', 'San Miguel de Tucumán', 'Salta', 'Resistencia', 'Posadas']), ('Any city from Paraguay to South Brazil', ['Filadelfia', 'Asunción', 'Ciudad del Este', 'Paysandú', 'Montevideo', 'Pelotas', 'Porto Alegre', 'Santa Maria', 'Chapecó', 'Florianópolis', 'Curitiba', 'Londrina']), ('Any city in eastern Brazil', ['São Paulo', 'Ribeirão Preto', 'Uberlândia', 'Belo Horizonte', 'Rio de Janeiro', 'Vitória', 'Montes Claros', 'Barreiras', 'Vitória da Conquista', 'Salvador', 'Aracaju', 'Maceió', 'Recife', 'Natal', 'Fortaleza', 'Juazeiro do Norte', 'Petrolina', 'Teresina', 'São Luís', 'Imperatriz']), ('Any city in northern or western Brazil', ['Belém', 'Macapá', 'Altamira', 'Santarém', 'Itaituba', 'Manaus', 'Boa Vista', 'Tefé', 'Cruzeiro do Sul', 'Rio Branco', 'Porto Velho', 'Vilhena', 'Sinop', 'Cuiabá', 'Corumbá', 'Campo Grande', 'Três Lagoas', 'Barra do Garças', 'Goiânia', 'Brasília', 'Palmas'])], must=['Cayenne', 'Paramaribo', 'Georgetown', 'Ciudad Guayana', 'Puerto Ayacucho', 'Barcelona', 'Caracas', 'Barquisimeto', 'Mérida', 'Maracaibo', 'Barranquilla', 'Montería', 'Medellín', 'Bucaramanga', 'Bogotá', 'San José del Guaviare', 'Leticia', 'Florencia', 'Cali', 'Quito', 'Guayaquil', 'Piura', 'Trujillo', 'Tarapoto', 'Iquitos', 'Pucallpa', 'Huánuco', 'Lima', 'Ica', 'Arequipa', 'Cusco', 'Puerto Maldonado', 'Riberalta', 'Trinidad', 'Santa Cruz de la Sierra', 'Tarija', 'Sucre', 'Cochabamba', 'La Paz', 'Arica', 'Iquique', 'Antofagasta', 'Copiapó', 'La Serena', 'Santiago', 'Concepción', 'Temuco', 'Puerto Montt', 'Coyhaique', 'Punta Arenas', 'Ushuaia', 'Río Gallegos', 'Puerto San Julián', 'Comodoro Rivadavia', 'Trelew', 'Viedma', 'Neuquén', 'Bahía Blanca', 'Santa Rosa', 'Mar del Plata', 'Buenos Aires', 'Rosario', 'Córdoba', 'San Luis', 'Mendoza', 'La Rioja', 'San Miguel de Tucumán', 'Salta', 'Resistencia', 'Posadas', 'Filadelfia', 'Asunción', 'Ciudad del Este', 'Paysandú', 'Montevideo', 'Pelotas', 'Porto Alegre', 'Santa Maria', 'Chapecó', 'Florianópolis', 'Curitiba', 'Londrina', 'São Paulo', 'Ribeirão Preto', 'Uberlândia', 'Belo Horizonte', 'Rio de Janeiro', 'Vitória', 'Montes Claros', 'Barreiras', 'Vitória da Conquista', 'Salvador', 'Aracaju', 'Maceió', 'Recife', 'Natal', 'Fortaleza', 'Juazeiro do Norte', 'Petrolina', 'Teresina', 'São Luís', 'Imperatriz', 'Belém', 'Macapá', 'Altamira', 'Santarém', 'Itaituba', 'Manaus', 'Boa Vista', 'Tefé', 'Cruzeiro do Sul', 'Rio Branco', 'Porto Velho', 'Vilhena', 'Sinop', 'Cuiabá', 'Corumbá', 'Campo Grande', 'Três Lagoas', 'Barra do Garças', 'Goiânia', 'Brasília', 'Palmas'], sea=[('Buenos Aires', 'Montevideo'), ('Belém', 'Macapá'), ('Puerto Montt', 'Puerto Natales')], ferrynotes=['Buenos Aires-Montevideo: ferry, running', 'Belém-Macapá: river passenger ship, running', 'Puerto Montt-Puerto Natales: ferry by Puerto Edén, running'], sink=[(9.8, -71.5)], rise=[]),` Then corrected by hand after the reviews, with the script in `world/south-america-l/`.
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| São Paulo | 3448439 | -23.5475 | -46.63611 | 12400232 | 2001 | 1083 | 0.49 |
+| Lima | 3936456 | -12.04318 | -77.02824 | 7737002 | 1350 | 1028 | 0.44 |
+| Bogotá | 3688689 | 4.60971 | -74.08175 | 7674366 | 439 | 1015 | 0.32 |
+| Rio de Janeiro | 3451190 | -22.90642 | -43.18223 | 6747815 | 1957 | 1087 | 0.15 |
+| Santiago | 3871336 | -33.45694 | -70.64827 | 4837295 | 2509 | 1045 | 0.53 |
+| Caracas | 3646738 | 10.48801 | -66.87919 | 3000000 | 111 | 1007 | 0.28 |
+| Buenos Aires | 3435910 | -34.61315 | -58.37723 | 2891082 | 2567 | 1061 | 0.45 |
+| Quito | 3652462 | -0.22985 | -78.52495 | 2781641 | 723 | 1020 | 0.13 |
+| Guayaquil | 3657509 | -2.19616 | -79.88621 | 2723665 | 866 | 1021 | 0.47 |
+| Belo Horizonte | 3470127 | -19.92083 | -43.93778 | 2721564 | 1812 | 1086 | 0.24 |
+| Salvador | 3450554 | -12.97563 | -38.49096 | 2711840 | 1482 | 1092 | 0.47 |
+| Fortaleza | 3399415 | -3.71722 | -38.54306 | 2400000 | 954 | 1097 | 0.30 |
+| Cali | 3687925 | 3.43054 | -76.5199 | 2392877 | 533 | 1019 | 0.25 |
+| Manaus | 3663517 | -3.10194 | -60.025 | 2219580 | 837 | 1108 | 0.38 |
+| Brasília | 3469058 | -15.77972 | -47.92972 | 2207718 | 1569 | 1122 | 0.23 |
+| Córdoba | 3860259 | -31.40648 | -64.18853 | 2106734 | 2370 | 1063 | 0.12 |
+| La Paz | 3911925 | -16.5 | -68.15 | 2004652 | 1598 | 1039 | 0.40 |
+| Medellín | 3674962 | 6.245 | -75.57151 | 1999979 | 390 | 1013 | 0.46 |
+| Curitiba | 3464975 | -25.42778 | -49.27306 | 1948626 | 2095 | 1081 | 0.46 |
+| Santa Cruz de la Sierra | 3904906 | -17.78629 | -63.18117 | 1831434 | 1651 | 1035 | 0.19 |
+| Maracaibo | 3633009 | 10.64232 | -71.61089 | 1752602 | 106 | 1010 | 0.29 |
+| Recife | 3390760 | -8.05389 | -34.88111 | 1653461 | 1198 | 1095 | 0.31 |
+| Goiânia | 3462377 | -16.67861 | -49.25389 | 1536097 | 1615 | 1121 | 0.44 |
+| Belém | 3405870 | -1.45583 | -48.50444 | 1499641 | 753 | 1103 | 0.71 |
+| Porto Alegre | 3452925 | -30.03283 | -51.23019 | 1488252 | 2334 | 1077 | 0.70 |
+| Asunción | 3439389 | -25.28646 | -57.647 | 1482200 | 2040 | 1072 | 0.09 |
+| Montevideo | 3441575 | -34.90328 | -56.18816 | 1270737 | 2521 | 1075 | 0.74 |
+| Barquisimeto | 3648522 | 10.0647 | -69.35703 | 1240714 | 156 | 1008 | 0.18 |
+| Barranquilla | 3689147 | 10.96854 | -74.78132 | 1206319 | 103 | 1011 | 0.11 |
+| Arequipa | 3947322 | -16.39899 | -71.53747 | 1195700 | 1595 | 1030 | 0.39 |
+| Trujillo | 3691175 | -8.11599 | -79.02998 | 1067700 | 1155 | 1023 | 0.49 |
+| Maceió | 3395981 | -9.66583 | -35.73528 | 1031597 | 1293 | 1094 | 0.10 |
+| Ciudad Guayana | 3645528 | 8.35122 | -62.64102 | 978202 | 211 | 1004 | 0.49 |
+| Rosario | 3838583 | -32.94682 | -60.63932 | 948312 | 2469 | 1062 | 0.32 |
+| São Luís | 3388368 | -2.52972 | -44.30278 | 917237 | 853 | 1101 | 0.31 |
+| Campo Grande | 3467747 | -20.44278 | -54.64639 | 906092 | 1802 | 1118 | 0.39 |
+| Natal | 3394023 | -5.795 | -35.20944 | 896708 | 1102 | 1096 | 0.24 |
+| Teresina | 3386496 | -5.08917 | -42.80194 | 871126 | 999 | 1100 | 0.44 |
+| Cochabamba | 3919968 | -17.38195 | -66.15995 | 841276 | 1600 | 1038 | 0.49 |
+| Barcelona | 3648559 | 10.1384 | -64.68769 | 815141 | 161 | 1006 | 0.56 |
+| Uberlândia | 3445831 | -18.91861 | -48.27722 | 754954 | 1712 | 1085 | 0.27 |
+| Ribeirão Preto | 3451328 | -21.1775 | -47.81028 | 698642 | 1857 | 1084 | 0.17 |
+| Aracaju | 3471872 | -10.91111 | -37.07167 | 664908 | 1339 | 1093 | 0.34 |
+| Piura | 3693528 | -5.18192 | -80.65715 | 630000 | 1009 | 1022 | 0.18 |
+| Cuiabá | 3465038 | -15.59611 | -56.09667 | 618124 | 1513 | 1116 | 0.23 |
+| Mar del Plata | 3430863 | -38.00042 | -57.5562 | 593337 | 2712 | 1060 | 0.25 |
+| Londrina | 3458449 | -23.31028 | -51.16278 | 581382 | 1950 | 1082 | 0.18 |
+| Bucaramanga | 3688465 | 7.125 | -73.11895 | 581130 | 297 | 1014 | 0.48 |
+| Porto Velho | 3662762 | -8.76194 | -63.90389 | 548952 | 1170 | 1113 | 0.25 |
+| San Miguel de Tucumán | 3836873 | -26.81601 | -65.21051 | 548866 | 2130 | 1067 | 0.48 |
+| Salta | 3838233 | -24.80645 | -65.41999 | 520683 | 2033 | 1068 | 0.34 |
+| Macapá | 3396016 | 0.03889 | -51.06639 | 512902 | 702 | 1104 | 0.62 |
+| Florianópolis | 3463237 | -27.59667 | -48.54917 | 508826 | 2191 | 1080 | 0.36 |
+| Montería | 3674453 | 8.75081 | -75.87823 | 490935 | 245 | 1012 | 0.44 |
+| Montes Claros | 3456814 | -16.735 | -43.86167 | 437601 | 1620 | 1089 | 0.37 |
+| Cusco | 3941584 | -13.53188 | -71.96701 | 428450 | 1402 | 1031 | 0.48 |
+| Boa Vista | 3664980 | 2.81972 | -60.67333 | 419652 | 549 | 1109 | 0.48 |
+| Rio Branco | 3662574 | -9.97472 | -67.81 | 419452 | 1214 | 1112 | 0.27 |
+| Petrolina | 3392242 | -9.39861 | -40.50083 | 418444 | 1240 | 1099 | 0.20 |
+| Antofagasta | 3899539 | -23.65094 | -70.39752 | 401096 | 1980 | 1042 | 0.35 |
+| Vitória da Conquista | 3444914 | -14.86611 | -40.83944 | 396613 | 1527 | 1091 | 0.43 |
+| Iquitos | 3696183 | -3.74814 | -73.2529 | 377609 | 920 | 1025 | 0.44 |
+| Santarém | 3389353 | -2.44306 | -54.70833 | 360871 | 795 | 1106 | 0.51 |
+| Pelotas | 3454244 | -31.76997 | -52.34101 | 336150 | 2380 | 1076 | 0.37 |
+| Pucallpa | 3693345 | -8.37915 | -74.55387 | 326040 | 1160 | 1026 | 0.21 |
+| Vitória | 3444924 | -20.31944 | -40.33778 | 312656 | 1815 | 1088 | 0.53 |
+| Palmas | 3474574 | -10.16745 | -48.32766 | 306296 | 1281 | 1123 | 0.46 |
+| Posadas | 3429886 | -27.39184 | -55.92379 | 305874 | 2185 | 1070 | 0.49 |
+| Juazeiro do Norte | 3397147 | -7.21306 | -39.31528 | 305531 | 1145 | 1098 | 0.35 |
+| Ciudad del Este | 3439101 | -25.5036 | -54.65067 | 301815 | 2043 | 1073 | 0.44 |
+| Mérida | 3632308 | 8.57899 | -71.16922 | 300000 | 250 | 1009 | 0.35 |
+| Bahía Blanca | 3865086 | -38.7176 | -62.26545 | 299101 | 2756 | 1058 | 0.11 |
+| Resistencia | 3429577 | -27.46363 | -58.98665 | 290793 | 2135 | 1069 | 0.45 |
+| Chapecó | 3466296 | -27.09639 | -52.61833 | 282648 | 2140 | 1079 | 0.42 |
+| Ica | 3938527 | -14.07538 | -75.73422 | 282407 | 1447 | 1029 | 0.46 |
+| Imperatriz | 3398269 | -5.52639 | -47.49167 | 273110 | 994 | 1102 | 0.27 |
+| Santa Maria | 3450083 | -29.68417 | -53.80694 | 271735 | 2283 | 1078 | 0.22 |
+| Puerto Montt | 3874960 | -41.4693 | -72.94237 | 245902 | 2940 | 1048 | 0.24 |
+| Arica | 3899361 | -18.47552 | -70.30058 | 241653 | 1692 | 1040 | 0.05 |
+| Temuco | 3870011 | -38.73628 | -72.59738 | 238129 | 2797 | 1047 | 0.42 |
+| Georgetown | 3378644 | 6.80448 | -58.15527 | 235017 | 311 | 1003 | 0.63 |
+| Neuquén | 3843123 | -38.95078 | -68.0592 | 231198 | 2800 | 1057 | 0.28 |
+| Sucre | 3903987 | -19.03332 | -65.26274 | 224838 | 1697 | 1037 | 0.45 |
+| Sinop | 6318696 | -11.86417 | -55.5025 | 223780 | 1322 | 1115 | 0.39 |
+| Paramaribo | 3383330 | 5.86638 | -55.16682 | 223757 | 362 | 1002 | 0.28 |
+| Concepción | 3893894 | -36.82699 | -73.04977 | 223574 | 2700 | 1046 | 0.21 |
+| Iquique | 3887127 | -20.21326 | -70.15027 | 199587 | 1788 | 1041 | 0.25 |
+| Huánuco | 3696417 | -9.92882 | -76.23989 | 196627 | 1254 | 1027 | 0.30 |
+| La Rioja | 3848950 | -29.41328 | -66.85637 | 178872 | 2272 | 1066 | 0.23 |
+| Barreiras | 3470583 | -12.15278 | -44.99 | 171634 | 1380 | 1090 | 0.12 |
+| San Luis | 3837056 | -33.2914 | -66.32467 | 169947 | 2464 | 1064 | 0.52 |
+| Florencia | 3682426 | 1.61549 | -75.60412 | 168346 | 630 | 1018 | 0.29 |
+| Tarija | 3903320 | -21.53549 | -64.72956 | 159269 | 1842 | 1036 | 0.30 |
+| La Serena | 3884373 | -29.90591 | -71.25014 | 154521 | 2317 | 1044 | 0.40 |
+| Três Lagoas | 3446098 | -20.78765 | -51.70338 | 143523 | 1805 | 1119 | 0.17 |
+| Comodoro Rivadavia | 3860443 | -45.86256 | -67.494 | 140850 | 3137 | 1054 | 0.46 |
+| Altamira | 3407882 | -3.20333 | -52.20639 | 138749 | 845 | 1105 | 0.44 |
+| Itaituba | 3397967 | -4.27611 | -55.98361 | 135369 | 937 | 1107 | 0.40 |
+| Copiapó | 3893656 | -27.36737 | -70.33219 | 129280 | 2173 | 1043 | 0.35 |
+| Puerto Ayacucho | 3629710 | 5.66049 | -67.58343 | 125840 | 398 | 1005 | 0.31 |
+| Punta Arenas | 3874787 | -53.16282 | -70.90922 | 117430 | 3568 | 1050 | 0.24 |
+| Mendoza | 3844421 | -32.88946 | -68.84582 | 114893 | 2462 | 1065 | 0.39 |
+| Vilhena | 3924679 | -12.74056 | -60.14583 | 109651 | 1366 | 1114 | 0.29 |
+| Santa Rosa | 3835994 | -36.61617 | -64.28991 | 102860 | 2658 | 1059 | 0.33 |
+| Riberalta | 3906466 | -11.01026 | -66.05257 | 99070 | 1264 | 1033 | 0.29 |
+| Corumbá | 3465342 | -19.00917 | -57.65333 | 98751 | 1704 | 1117 | 0.44 |
+| Trelew | 3833883 | -43.24895 | -65.30505 | 97915 | 2994 | 1055 | 0.55 |
+| Río Gallegos | 3838859 | -51.6253 | -69.25229 | 95796 | 3473 | 1052 | 0.32 |
+| Cruzeiro do Sul | 3664464 | -7.62759 | -72.67756 | 89072 | 1113 | 1111 | 0.07 |
+| Puerto Maldonado | 3931470 | -12.58946 | -69.19948 | 85024 | 1357 | 1032 | 0.28 |
+| Trinidad | 3902377 | -14.83223 | -64.90335 | 84259 | 1505 | 1034 | 0.45 |
+| Paysandú | 3441243 | -32.3171 | -58.08072 | 81550 | 2424 | 1074 | 0.32 |
+| Tefé | 3661944 | -3.36841 | -64.72054 | 79278 | 881 | 1110 | 0.29 |
+| Cayenne | 3382160 | 4.9381 | -52.33455 | 61550 | 413 | 1001 | 0.53 |
+| Barra do Garças | 3470709 | -15.89 | -52.25667 | 61135 | 1565 | 1120 | 0.29 |
+| Ushuaia | 3833367 | -54.81084 | -68.31591 | 56825 | 3617 | 1051 | 0.37 |
+| San José del Guaviare | 3828545 | 2.56799 | -72.63972 | 52815 | 585 | 1016 | 0.50 |
+| Viedma | 3832899 | -40.81519 | -63.0004 | 48940 | 2900 | 1056 | 0.44 |
+| Leticia | 3676623 | -4.21079 | -69.93944 | 48144 | 876 | 1017 | 0.80 |
+| Coyhaique | 3894426 | -45.57524 | -72.06619 | 45787 | 3182 | 1049 | 0.51 |
+| Filadelfia | 3867291 | -22.33936 | -60.03157 | 19927 | 1893 | 1071 | 0.47 |
+| Puerto San Julián | 3840082 | -49.30696 | -67.7298 | 6143 | 3329 | 1053 | 0.22 |
+| Tarapoto | 3691474 | -6.50139 | -76.36556 | 0 | 1062 | 1024 | 0.08 |
+
 ## South America
 
 41x67 hexes. Generated map, not an official sheet. 134 km from hex to hex.
