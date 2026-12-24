@@ -2,7 +2,7 @@
 (root => {
 const { PLACES, MAPS } = root.ATLAS, OUT = root.OUTLINE, $ = q => dlg.querySelector(q);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KIND = { official: 'official', fan: 'fan-made', made: 'generated' };
+const KIND = { official: 'official', fan: 'fan-made', made: 'generated', wip: 'work in progress' };
 const MX = lon => lon, MY = lat => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; // Mercator, so shapes hold at every zoom
 const P = {}; // id -> { id, name, up: [ids], iso: [codes], box, kids: [ids], maps: [choices] }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -131,7 +131,7 @@ function use() { const v = pick; dlg.close(); done?.(v); }
 // choices: [{ value, name, kind, credit, map }]; onPick gets the value of the one chosen
 root.Picker = { open(choices, current, onPick) {
   if (!dlg) build(); all = choices; done = onPick; pick = current; for (const p of Object.values(P)) p.maps = [];
-  for (const c of all) if (KIND[c.kind] && P[MAPS[c.name]]) P[MAPS[c.name]].maps.push(c);
+  for (const c of all) { const at = P[c.place || MAPS[c.name]]; if (KIND[c.kind] && at) at.maps.push(c); }
   const c = all.find(c => c.value === pick), at = c && placeOf(c) || 'earth'; trail = []; here = ''; dlg.showModal(); go(at, false, true); $('#crumbs button:last-child').focus();
 } };
 })(window);

@@ -6,7 +6,7 @@
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 // The maps, in the order index.html loads them: a browser asks for a map by its place in the list. Maps kept on one machine only are neither loaded nor served.
 const PRIVATE = 'local-maps.js';
-for (const f of ['engine', 'maps', 'fan-maps', 'real-maps']) require('./' + f + '.js');
+for (const f of ['engine', 'maps', 'fan-maps', 'real-maps', 'wip-maps']) require('./' + f + '.js');
 const R = globalThis.Rail;
 
 const LIMIT = { rooms: 200, body: 500000, watchers: 24, idle: 24 * 3600e3 };

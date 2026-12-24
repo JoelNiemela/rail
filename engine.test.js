@@ -3,6 +3,7 @@
 // node engine.test.js 2|3|4    only bot games with that many players, to run side by side
 
 require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); if (require('fs').existsSync(__dirname + '/local-maps.js')) require('./local-maps.js'); require('./real-maps.js');
+if (process.argv[2] === 'rules') require('./wip-maps.js'); // maps in progress must be sound, but play no test games
 const assert = require('assert'), R = globalThis.Rail, P = R.PRESETS[0], arg = process.argv[2];
 function rules() {
   // the map: every number from 11 to 66 once, the published starting cities
@@ -14,7 +15,7 @@ function rules() {
     require('./atlas.js'); require('./outline.js'); const { PLACES, MAPS } = globalThis.ATLAS;
     for (const id in PLACES) { const [name, up, o] = PLACES[id]; assert(name && (o.box?.length === 4 || o.iso), id); for (const k of (o.iso || '').split(' ').filter(Boolean)) assert(globalThis.OUTLINE[k], id + ': no outline ' + k); let p = id, n = 0; while (p !== 'earth') { p = PLACES[p][1].split(' ')[0]; assert(PLACES[p] && ++n < 12, id + ' is not under Earth'); } for (const u of up.split(' ')) assert(!u || PLACES[u], id); }
     for (const n in MAPS) assert(PLACES[MAPS[n]], n + ': no place ' + MAPS[n]);
-    assert.deepEqual(R.PRESETS.map(p => p.name).filter(n => !MAPS[n]), ['Middle Earth'], 'maps with no place in atlas.js');
+    assert.deepEqual(R.PRESETS.filter(p => !p.place).map(p => p.name).filter(n => !MAPS[n]), ['Middle Earth'], 'maps with no place in atlas.js');
   }
   for (const { name, map: m } of R.PRESETS) {
     const a = m.towns.flatMap(t => t.nos), kinds = new Set(a.map(n => n > 1000 ? 's' : n > 100 ? 'c' : 'd')); assert.equal(kinds.size, 1, name);

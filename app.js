@@ -227,12 +227,12 @@ const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') &
 let newMap = null; // null until chosen, then follows the map in play
 const layout = m => JSON.stringify({ ...R.checkMap(m), name: '' });
 const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
-const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game']]; // a preset with no kind is official
+const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress']]; // a preset with no kind is official
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
   return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
     + `<optgroup label="Other">${opts([['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], v)}</optgroup>`; };
 const openAtlas = () => { const now = inPlay(), lib = MAPS();
-  Picker.open([...R.PRESETS.map((p, i) => ({ value: 'p:' + i, name: p.name, kind: p.kind || 'official', credit: p.credit, map: p.map })), { value: 'r', name: 'Random map' },
+  Picker.open([...R.PRESETS.map((p, i) => ({ value: 'p:' + i, name: p.name, kind: p.kind || 'official', place: p.place, credit: p.credit, map: p.map })), { value: 'r', name: 'Random map' },
     ...(now ? [] : [{ value: '', name: 'Current map: ' + S.map.name, map: S.map }]), ...Object.keys(lib).map(n => ({ value: 's:' + n, name: 'Saved: ' + n, map: R.checkMap(lib[n]) }))],
   newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
