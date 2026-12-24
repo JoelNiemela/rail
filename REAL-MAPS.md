@@ -2153,6 +2153,61 @@ Settings: `'middle-east': C(ferrynotes=['Bandar Abbas-Dubai: stands for Bandar A
 | Salalah | 286621 | 17.01505 | 54.09237 | 163140 | 1451 | 66 | 0.26 |
 | Kuwait City | 285787 | 29.367 | 47.97429 | 60064 | 756 | 43 | 0.35 |
 
+## North America
+
+38x41 hexes. Generated map, not an official sheet. 165 km from hex to hex. Ferries: Miami-Havana, former steamer route, 1935-1950; New York-Santiago de Cuba, former steamer route, in timetables of 1916, 1922, 1933-1936 and 1939.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'north-america': C(name='North America', box=[-121, 7, -65, 56.6], km=165, n=44, lone=0, home='namerica', rk=2, rivers=22.5, river=['Mississippi', 'Missouri', 'Ohio', 'Columbia', 'Rio Grande', 'Colorado'], dry=['Nelson', 'Arkansas', 'Tennessee'], must=['New York City', 'Los Angeles', 'Seattle', 'Miami', 'Guadalajara', 'San Francisco', 'Atlanta', 'Detroit', 'Minneapolis', 'Boston', 'Montréal', 'Calgary', 'Edmonton', 'Regina', 'Salt Lake City', 'San José', 'Havana', 'Santiago de Cuba'], skip=['Santo Domingo', "St. John's", 'Willemstad', 'Oranjestad', 'San Juan', 'Kingston'], sea=[('Miami', 'Havana'), ('New York City', 'Santiago de Cuba')], rise=[(8.4, -81.0), (8.5, -82.5), (9.0, -79.9)], sink=[(28.2, -112.2), (26.5, -110.8), (30.9, -114.0), (31.45, -114.55)], two=99, ferrynotes=['Miami-Havana, former steamer route, 1935-1950', 'New York-Santiago de Cuba, former steamer route, in timetables of 1916, 1922, 1933-1936 and 1939'], starts=['Mexico City', 'New York City', 'Chicago', 'Houston', 'Toronto', 'Atlanta', 'Phoenix'], runs=[('Pacific Coast', ['Seattle', 'San Francisco', 'Los Angeles']), ('Central America', ['Guatemala City', 'San José', 'Panama City']), ('Atlantic Coast', ['Halifax', 'Boston', 'New York City']), ('Canadian Prairies', ['Calgary', 'Edmonton', 'Regina', 'Winnipeg']), ('Gulf Coast', ['Houston', 'New Orleans', 'Mérida']), ('Cuba', ['Havana', 'Santiago de Cuba'])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 1155 | 44, 45, 46, 51 | 0.47 |
+| New York City | 5128581 | 40.71427 | -74.00597 | 8804190 | 522 | 14, 15, 16 | 0.07 |
+| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 650 | 33 | 0.38 |
+| Toronto | 6167865 | 43.65333 | -79.38389 | 2794356 | 443 | 13 | 0.21 |
+| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 515 | 23 | 0.09 |
+| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 891 | 65 | 0.41 |
+| Havana | 3553478 | 23.13302 | -82.38304 | 2163824 | 1089 | 61 | 0.63 |
+| Montréal | 6077243 | 45.50884 | -73.58781 | 1762949 | 369 | 12 | 0.48 |
+| Phoenix | 5308655 | 33.44838 | -112.07404 | 1650070 | 692 | 35 | 0.52 |
+| Ciudad Juárez | 4013708 | 31.72024 | -106.46084 | 1512450 | 771 | 36 | 0.43 |
+| Guadalajara | 4005539 | 20.67738 | -103.34749 | 1385629 | 1114 | 43 | 0.41 |
+| Dallas | 4684888 | 32.78306 | -96.80667 | 1326087 | 777 | 66 | 0.43 |
+| Calgary | 5913490 | 51.05011 | -114.08529 | 1306784 | 199 | 26 | 0.30 |
+| Mérida | 3523349 | 20.967 | -89.62318 | 1201000 | 1161 | 52 | 0.55 |
+| Monterrey | 3995465 | 25.68435 | -100.31721 | 1135512 | 1002 | 42 | 0.47 |
+| Edmonton | 5946768 | 53.55014 | -113.46871 | 1010899 | 124 | 26 | 0.07 |
+| Jacksonville | 4160021 | 30.33218 | -81.65565 | 1009833 | 861 | 62 | 0.41 |
+| Guatemala City | 3598132 | 14.64072 | -90.51327 | 994938 | 1312 | 53 | 0.48 |
+| Chihuahua | 4014338 | 28.63528 | -106.08889 | 925762 | 885 | 41 | 0.48 |
+| Charlotte | 4460243 | 35.22709 | -80.84313 | 911311 | 709 | 63 | 0.45 |
+| Tegucigalpa | 3600949 | 14.0818 | -87.20681 | 850848 | 1352 | 54 | 0.30 |
+| San Francisco | 5391959 | 37.77493 | -122.41942 | 827526 | 535 | 32 | 0.37 |
+| Hermosillo | 4004898 | 29.08874 | -110.96677 | 812229 | 844 | 36 | 0.23 |
+| Culiacán | 4012176 | 24.80209 | -107.39421 | 808416 | 998 | 41 | 0.18 |
+| Seattle | 5809844 | 47.60621 | -122.33207 | 780995 | 234 | 31 | 0.55 |
+| Winnipeg | 6183235 | 49.8844 | -97.14704 | 749607 | 282 | 25 | 0.44 |
+| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 582 | 34 | 0.54 |
+| Washington | 4140963 | 38.89511 | -77.03637 | 689545 | 597 | 21 | 0.47 |
+| Boston | 4930956 | 42.35843 | -71.05977 | 653833 | 447 | 11 | 0.34 |
+| Detroit | 4990729 | 42.33143 | -83.04575 | 645705 | 517 | 22 | 0.49 |
+| Memphis | 4641239 | 35.14953 | -90.04898 | 633104 | 704 | 64 | 0.48 |
+| Louisville | 4299276 | 38.25424 | -85.75941 | 624444 | 631 | 22 | 0.45 |
+| Tuxtla Gutiérrez | 3515001 | 16.75357 | -93.11578 | 604147 | 1272 | 53 | 0.32 |
+| Santiago de Cuba | 3536729 | 20.02287 | -75.82171 | 555865 | 1131 | 56 | 0.28 |
+| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 745 | 63 | 0.22 |
+| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 976 | 62 | 0.15 |
+| Halifax | 6324729 | 44.64269 | -63.57688 | 471559 | 337 | 11 | 0.50 |
+| Minneapolis | 5037649 | 44.97997 | -93.26384 | 410939 | 436 | 24 | 0.27 |
+| Panama City | 3703443 | 8.9936 | -79.51973 | 408168 | 1472 | 55 | 0.19 |
+| Wichita | 4281730 | 37.69224 | -97.33754 | 396119 | 624 | 66 | 0.53 |
+| New Orleans | 4335045 | 29.95465 | -90.07507 | 362701 | 894 | 64 | 0.53 |
+| San José | 3621849 | 9.93388 | -84.08489 | 335007 | 1469 | 55 | 0.27 |
+| Regina | 6119109 | 50.45008 | -104.6178 | 226404 | 242 | 25 | 0.32 |
+| Salt Lake City | 5780993 | 40.76078 | -111.89105 | 215548 | 503 | 34 | 0.37 |
+
 ## South America
 
 41x67 hexes. Generated map, not an official sheet. 134 km from hex to hex.
