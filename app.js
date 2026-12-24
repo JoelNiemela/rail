@@ -118,11 +118,15 @@ const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made',
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
   return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
     + `<optgroup label="Other">${opts([['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], v)}</optgroup>`; };
+const openAtlas = () => { const now = inPlay(), lib = MAPS();
+  Picker.open([...R.PRESETS.map((p, i) => ({ value: 'p:' + i, name: p.name, kind: p.kind || 'official', credit: p.credit, map: p.map })), { value: 'r', name: 'Random map' },
+    ...(now ? [] : [{ value: '', name: 'Current map: ' + S.map.name, map: S.map }]), ...Object.keys(lib).map(n => ({ value: 's:' + n, name: 'Saved: ' + n, map: R.checkMap(lib[n]) }))],
+  newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
   ${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
   <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>
-  <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${mapCredit()}
+  <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
   <div class="row">${btn('newGame', 'Start new game', 'class="go"')}</div></details></section>`;
 
 function testPanel() {
@@ -308,7 +312,7 @@ const DO = {
   },
   raceRoll: () => act(() => R.runRoll(S), true), route: v => { choice = +v; }, viaOff: () => { via = -1; choice = 0; },
   enter: () => { const o = R.routes(S, S.turn, via)[choice]; via = -1; choice = 0; act(() => o ? R.enter(S, o.path) : 'Pick a route first.', true); }, sitOut: () => { via = -1; choice = 0; act(() => R.enter(S, null), true); },
-  release: () => { opt.holdBots = false; },
+  atlas: openAtlas, release: () => { opt.holdBots = false; },
   botStep: () => { act(() => { R.botStep(S); return ''; }, true); }, 
   botTurn: () => { act(() => { const t = S.turn, r = S.round, ph = S.phase === 'home'; let k = 0; do R.botStep(S); while (k++ < 400 && S.phase !== 'over' && S.turn === t && S.round === r && (S.phase === 'home') === ph); return ''; }, true); },
   botGame: () => { act(() => { const to = S.extra ? S.ran + S.rules.buildEvery : Infinity; let k = 0; while (S.phase !== 'over' && S.ran < to && k++ < 40000) R.botStep(S); return ''; }, true); },

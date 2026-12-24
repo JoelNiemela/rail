@@ -23,7 +23,7 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 
 ## Play
 
-The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has:
+The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. **Choose on the world map** opens the map picker: click a continent, a country and a region to zoom in (or scroll, or use the list beside it), pick a variant where a place has several maps, and press **Use this map**. The plain list has:
 
 - maps read off the published boards and map sheets: Western USA, South Sweden, France and Benelux, Germany (these four are the boards of Alga's Rail), Africa, Austria, Bavaria, Central Scotland, Czech Republic, Eastern USA, European Russia, France (sheet FR), Ireland, Kentucky and Tennessee, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern England (1979, an earlier edition of London and Liverpool), Southern Italy, South Germany, South Scotland, South Sweden (cards), South Wales Coalfield (East), Switzerland, Washington and Yorkshire;
 - fan-made maps, converted from their designers' sheets and shown with the designer's credit: Belarus, Cambodia, Kyushu, Middle Earth, New South Wales, Nile Delta, South Africa (sheets A and B), Sri Lanka and Western Australia;
@@ -64,8 +64,19 @@ It takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for 
 | `local-maps.js` | Optional and not in the repository: further maps of your own, in the same form, loaded if the file exists |
 | `real-maps.js` | Stockholm, Switzerland and Great Britain, computed from real geographical data |
 | `REAL-MAPS.md` | Sources, rules and coordinates for those three |
+| `picker.js` | The map picker: the zooming world map |
+| `atlas.js` | The places in the picker, and which map belongs to which place |
+| `outline.js` | Country outlines for the picker, simplified from Natural Earth (public domain) |
 | `board.js` | Draws the board |
 | `app.js` | Interface, test tools and map editor |
+
+## Adding a map
+
+1. Put it in one of the map files as `Rail.PRESETS.push({ name, kind, credit, map })`. `kind` is `'fan'`, `'made'` (generated) or left out (official). The Map editor can export `map`.
+2. In `atlas.js`, add one line under `MAPS`: `'Name of the map': 'place'`. If that place already has a map, both appear as its variants.
+3. If the place is new, add a line under `PLACES`: its name, the place it lies in, and its country codes or a box in degrees, for example `norway: ['Norway', 'nordic', { iso: 'NOR' }]`.
+
+A map with no line in `atlas.js` still appears, under "Not on the globe". `node engine.test.js rules` checks the list.
 
 ## Credits
 

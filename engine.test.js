@@ -10,6 +10,12 @@ function rules() {
   assert.deepEqual(P.map.starts.map(i => R.townName(P.map, i)), ['Chicago', 'Milwaukee', 'Memphis', 'New Orleans']);
   // every preset: sound, saveable, station numbers as their scheme allows, every city and start within reach by land or ferry
   assert.deepEqual(R.PRESETS.map(p => p.name).slice(0, 4), ['Western USA', 'South Sweden', 'France and Benelux', 'Germany']); assert(R.PRESETS.length >= 17);
+  { // the map picker: every place hangs under Earth and can be drawn, every map is put in a place that exists
+    require('./atlas.js'); require('./outline.js'); const { PLACES, MAPS } = globalThis.ATLAS;
+    for (const id in PLACES) { const [name, up, o] = PLACES[id]; assert(name && (o.box?.length === 4 || o.iso), id); for (const k of (o.iso || '').split(' ').filter(Boolean)) assert(globalThis.OUTLINE[k], id + ': no outline ' + k); let p = id, n = 0; while (p !== 'earth') { p = PLACES[p][1].split(' ')[0]; assert(PLACES[p] && ++n < 12, id + ' is not under Earth'); } for (const u of up.split(' ')) assert(!u || PLACES[u], id); }
+    for (const n in MAPS) assert(PLACES[MAPS[n]], n + ': no place ' + MAPS[n]);
+    assert.deepEqual(R.PRESETS.map(p => p.name).filter(n => !MAPS[n]), ['Middle Earth'], 'maps with no place in atlas.js');
+  }
   for (const { name, map: m } of R.PRESETS) {
     const a = m.towns.flatMap(t => t.nos), kinds = new Set(a.map(n => n > 1000 ? 's' : n > 100 ? 'c' : 'd')); assert.equal(kinds.size, 1, name);
     if (!m.pairs) assert.equal(new Set(a).size, a.length, name); if (kinds.has('d')) assert.equal(new Set(a).size, 36, name); assert(m.towns.every(t => t.nos.length), name);
