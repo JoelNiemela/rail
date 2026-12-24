@@ -456,3 +456,208 @@ All data retrieved 2026-12-23; nothing new was downloaded for this map. Built by
 | 1195 | Farsta strand | osm:node/4225502319 | 59.23505 | 18.10207 | metro, commuter rail | 8200 | 2946 | 59.23534 | 18.09893 | 0.181 | 0.31 | Farsta strand (commuter, 4600, osm:node/7882040920); Farsta strand (metro, 3600, osm:node/4225502319) |
 | 1196 | Trångsund | osm:node/7882193502 | 59.22781 | 18.13039 | commuter rail | 2100 | 3059 | 59.22630 | 18.12950 | 0.176 | 0.30 |  |
 | 1197 | Skogås | osm:node/12988519946 | 59.21944 | 18.15339 | commuter rail | 4000 | 3117 | 59.22176 | 18.15497 | 0.273 | 0.47 |  |
+
+# Spain and Portugal
+
+Designed for this game in the manner of the official maps, from real geographical data, and accepted by three independent reviews (numbers, geography, play) after one revision.
+
+File `iberia-map.json`, picture `iberia.jpg`. Credit line for the game:
+`Made with Natural Earth; town data © GeoNames (CC BY 4.0); elevation: Mapzen terrain tiles (Copernicus EU-DEM, SRTM/USGS, ETOPO1/NOAA).`
+
+## Area and why
+The whole Iberian peninsula as one network: Spain and Portugal are both home territory, France (with Andorra) and the
+African shore are abroad. 42 x 39 hexes, 874 home land hexes, 33 towns, 36 dice numbers. Madrid sits in the middle with
+radial routes over a plateau ringed by ranges; the five big rivers cut the routes; ports lie all round the coast.
+
+An official Rostherne sheet "Map SP Spain" (D. G. Watts 1973/1983/1985) exists; I saw a photo of it only after this map was
+laid out, and nothing was copied from it. Differences: on the official sheet Portugal is abroad (five marked entry hexes,
+special run 5-6 "Portugal") and France is 3-4; here Portugal is playable with Lisboa, Porto, Coimbra and Faro, which adds the
+Lisboa-Madrid, Porto-Vigo and Algarve lines and Atlantic ports. The official sheet has 33 Spanish towns (Madrid 11-13,
+Barcelona 44-45, all others one number) including Oviedo, Orense, Gerona, Castellon, Cuenca, Toledo, Caceres, Huelva,
+Cartagena and Algeciras as numbered towns; mine has 29 Spanish and 4 Portuguese towns (33, the same count as the official sheet, but over a larger country). The
+official sheet shades roughly 40-45% of Spain as hills in broad masses; mine has 26% in narrower ranges. Its specials are
+"every fourth": any coastal town / France (lowland hex) / Portugal; mine use six different faces, 2 in 7, with ferries to
+Africa and the Balearics. Its start is "all at Madrid, or all at different coastal towns"; mine names Madrid and four ports.
+Similar: scale (about the same number of hexes across the peninsula), Madrid with three numbers and Barcelona with two.
+
+## Scale and grid
+Azimuthal equidistant projection centred 39.86 N, 3.00 W. Pointy-top hexes, 28 km between centres in a row, rows 24.2 km
+apart (679 km2 per hex). A point belongs to the hex whose centre is nearest. Rasters at 36 pixels per hex.
+
+## Data sources
+- Natural Earth 1:10m (land, minor islands, admin-0 countries, rivers_lake_centerlines, rivers_europe). Public domain; "Made with Natural Earth".
+- GeoNames cities5000 (coordinates, population). CC BY 4.0; attribution "GeoNames".
+- Mapzen/Tilezen Terrarium terrain tiles, zoom 7 (30 tiles x 60-65, y 46-50; about 1 km pixels). Open; attribution: Mapzen terrain tiles; Copernicus EU-DEM (European Union), SRTM/GMTED2010 (USGS), ETOPO1 (NOAA).
+
+## Rules and thresholds (src/design.py, src/build.py)
+- Sea: less than half of the hex is land. Exception: the hex under a town or port is land when at least 20% of it is land
+  (applied to: San Sebastián 40%, Barcelona 36%, Tarragona 43%, Almería 43%, Palma 49%). A town whose hex is still sea moves to the nearest land neighbour (A Coruña, Alicante, Cádiz, Faro).
+- Home: at least half of the hex's land lies in the Spain, Portugal or Gibraltar polygons. Other land is abroad.
+- High ground: relief inside the hex (95th minus 5th percentile of land elevation) at least 450 m, and the hex is not a
+  valley (its mean elevation is not more than 40 m below the mean of its neighbours' means); 900 m of relief counts
+  regardless. Mean elevation was not used because the Meseta itself lies at 600-900 m. The same rule shades the abroad land.
+  Raw result 247 hexes; after the steps below 225 (25.7% of home).
+- Smoothing: a hill hex with no hill neighbour is dropped unless its relief reaches 800 m (12 hexes dropped).
+  The hex under a town or port is plain (1 hex, Algeciras).
+- Rail corridors (my judgement which pairs; the hex is chosen by script): between the two named towns the cheapest path is
+  found (1 per hex, plus 3 x (relief/450)^2 for a hill hex) and the hill hexes on it are made plain; for a pair marked
+  as a mountain line only the hill hex of least relief on that path. Result, one hex each:
+  Barcelona-Tarragona: hex [538] (relief [627] m); Tarragona-Valencia: hex [620] (relief [581] m); A Coruña-Vigo: hex [298] (relief [670] m); Vigo-Porto: hex [381] (relief [521] m); Valencia-Albacete: hex [951] (relief [537] m); León-Gijón: hex [134] (relief [569] m).
+  These stand for the Mediterranean coast line Barcelona-Tarragona-Valencia, the Atlantic axis A Coruña-Vigo-Porto and the
+  Almansa line Albacete-Valencia. León-Gijón was marked as a mountain line (one hex): the rule did not open Pajares but
+  found Gijón's cheapest opening on the coast towards Galicia (hex 134, where the Ferrol-Gijón coast railway runs); the
+  two Pajares hexes stay hill. Not cut: Reinosa, Orduña, Guadarrama, the Pyrenees, the Betic lines.
+- Second exit: every town except Granada, Málaga and Almería (really boxed in by the Betic ranges) must have two plain
+  home neighbours; where it has fewer, its hill neighbour of least relief that itself touches another plain home hex is made plain:
+  San Sebastián: hex 192 (relief 732 m); Tarragona: hex 578 (relief 625 m); Alicante: hex 1077 (relief 549 m). Hex 192 lies between San Sebastián and Pamplona and gives both their second exit.
+- Rivers: only the rivers that Natural Earth ranks 9 or better and that reach the sea: Ebro, Duero/Douro, Tajo/Tejo,
+  Guadiana, Guadalquivir, Miño/Minho. Tributaries and all lakes/reservoirs left out.
+  - Length: each river is drawn from its mouth up to the point nearest to the highest town standing within 1.6 hexes
+    (45 km) of it, and no further, as the official France sheet ends the Seine at Paris, the Loire at Orléans and the
+    Garonne at Toulouse. 1.6 was set so that Madrid (43 km from the Tajo at Aranjuez) counts and Burgos and Pamplona
+    (52-54 km from the Ebro) do not. At least two hexes are drawn of every river (this only affects the Miño).
+    Result: Miño to Vigo, 56 of 236 km; Ebro to Zaragoza, 265 of 664 km; Tajo to Madrid, 514 of 758 km; Duero to Valladolid, 421 of 727 km; Guadiana to Ciudad Real, 568 of 662 km; Guadalquivir to Córdoba, 213 of 456 km. (km along Natural Earth's line, which starts at the head of each estuary.)
+  - Sides: the kept lines are cut 3 pixels wide into the land raster; a side between two home hexes is a river side
+    when the main dry parts of the two hexes are not joined inside those two hexes. For a town hex within 0.6 hex of a
+    river the town's own bank is the main part, found from the exact position of the town relative to the line
+    (Valladolid, Zaragoza, Porto, Badajoz, Ciudad Real, Córdoba, Sevilla); this moved Porto to the north bank of the Douro.
+  - No river side is kept between two hill hexes (5 dropped; official France and Germany have none).
+  - Mouths: a chain that touches no sea but ends within 3 sides of the sea (or of a chain that reaches it) is led there
+    along the shortest run of sides, the one with most estuary water under it if several: 926_927 926_968 967_968; 1312_1355 1354_1355 1354_1396; 340_381
+    (Tajo estuary at Lisboa, Guadalquivir below Sevilla, Miño at Vigo).
+  - Chains of fewer than 3 sides that touch no sea are dropped (0).
+- Ferries: shortest chain of sea hexes between the two ports (no source for the drawn route). Standard cost 6 / fee 5.
+- France special: every France/Andorra hex that touches a home hex (16 hexes; the lowland ones are at Irun and at the Mediterranean end).
+
+## Towns (my choice; positions and populations from GeoNames)
+Chosen for size and for covering every coast and the main inland junctions. Numbers: Madrid 3 (3.26 M, the hub),
+Barcelona 2 (1.69 M), all others 1 (as on the official Spain sheet). Huelva is the gap town: the most populous mainland
+place at least 2.8 hexes from every other chosen town (src/gap_town.py; next are Girona and Cáceres). Tens digit = region:
+1 Castile and Madrid, 2 the north-west and Biscay coast, 3 Basque country-Ebro-Catalonia, 4 Levante and La Mancha,
+5 Andalucía, 6 Portugal and the south-west (Badajoz, Huelva). Names are the local ones (Lisboa, Sevilla, A Coruña, Cádiz, San Sebastián for
+GeoNames "Donostia / San Sebastián"); the two African/abroad names are English (Tangier).
+Position error = distance from the real place to its hex centre, in hexes (0.58 is the most a point inside its own hex can have).
+
+| Name | Source | Lat | Lon | Population | Hex | Error (hexes) | Numbers |
+|---|---|---|---|---|---|---|---|
+| Madrid | geonames:3117735 (Madrid) | 40.4165 | -3.7026 | 3255944 | r17 c18 (732) | 0.5 | 11, 12, 13 |
+| Valladolid | geonames:3106672 (Valladolid) | 41.6554 | -4.7235 | 300618 | r11 c15 (477) | 0.29 | 14 |
+| Salamanca | geonames:3111108 (Salamanca) | 40.9688 | -5.6639 | 144825 | r14 c13 (601) | 0.31 | 15 |
+| Burgos | geonames:3127461 (Burgos) | 42.3411 | -3.7018 | 176418 | r8 c19 (355) | 0.46 | 16 |
+| A Coruña | geonames:3119841 (A Coruña) | 43.3713 | -8.3960 | 250438 | r3 c5 (131) | 0.66 | 21 |
+| Vigo | geonames:3105976 (Vigo) | 42.2328 | -8.7226 | 293642 | r8 c4 (340) | 0.45 | 22 |
+| León | geonames:3118532 (León) | 42.6000 | -5.5703 | 124772 | r6 c13 (265) | 0.36 | 23 |
+| Gijón | geonames:3121424 (Gijón) | 43.5357 | -5.6615 | 271780 | r2 c13 (97) | 0.08 | 24 |
+| Santander | geonames:3109718 (Santander) | 43.4659 | -3.8049 | 173635 | r3 c18 (144) | 0.48 | 25 |
+| Bilbao | geonames:3128026 (Bilbao) | 43.2627 | -2.9253 | 347342 | r4 c21 (189) | 0.52 | 26 |
+| San Sebastián | geonames:3110044 (Donostia / San Sebastián) | 43.3128 | -1.9750 | 185357 | r3 c23 (149) | 0.25 | 31 |
+| Pamplona | geonames:3114472 (Pamplona) | 42.8169 | -1.6432 | 208243 | r5 c24 (234) | 0.41 | 32 |
+| Zaragoza | geonames:3104324 (Zaragoza) | 41.6561 | -0.8773 | 686986 | r11 c27 (489) | 0.53 | 33 |
+| Lleida | geonames:3118514 (Lleida) | 41.6167 | 0.6222 | 140797 | r11 c31 (493) | 0.27 | 34 |
+| Barcelona | geonames:3128760 (Barcelona) | 41.3888 | 2.1590 | 1686208 | r12 c36 (540) | 0.47 | 35, 36 |
+| Tarragona | geonames:3108288 (Tarragona) | 41.1191 | 1.2454 | 141542 | r13 c33 (579) | 0.12 | 41 |
+| Valencia | geonames:2509954 (Valencia) | 39.4739 | -0.3797 | 824340 | r21 c28 (910) | 0.42 | 42 |
+| Alicante | geonames:2521978 (Alicante) | 38.3452 | -0.4815 | 348901 | r26 c28 (1120) | 0.61 | 43 |
+| Murcia | geonames:2513416 (Murcia) | 37.9870 | -1.1300 | 471982 | r27 c26 (1160) | 0.46 | 44 |
+| Albacete | geonames:2522258 (Albacete) | 38.9942 | -1.8564 | 173050 | r23 c24 (990) | 0.23 | 45 |
+| Ciudad Real | geonames:2519402 (Ciudad Real) | 38.9863 | -3.9291 | 74743 | r23 c17 (983) | 0.38 | 46 |
+| Almería | geonames:2521886 (Almería) | 36.8381 | -2.4597 | 196851 | r33 c22 (1408) | 0.13 | 51 |
+| Granada | geonames:2517117 (Granada) | 37.1882 | -3.6067 | 233532 | r31 c18 (1320) | 0.39 | 52 |
+| Málaga | geonames:2514256 (Málaga) | 36.7202 | -4.4203 | 592346 | r33 c16 (1402) | 0.41 | 53 |
+| Córdoba | geonames:2519240 (Córdoba) | 37.8916 | -4.7728 | 325708 | r28 c15 (1191) | 0.2 | 54 |
+| Sevilla | geonames:2510911 (Sevilla) | 37.3828 | -5.9732 | 686741 | r30 c11 (1271) | 0.4 | 55 |
+| Cádiz | geonames:2520600 (Cadiz) | 36.5267 | -6.2891 | 116979 | r34 c11 (1439) | 0.75 | 56 |
+| Lisboa | geonames:2267057 (Lisbon) | 38.7251 | -9.1498 | 517802 | r23 c1 (967) | 0.45 | 61 |
+| Porto | geonames:2735943 (Porto) | 41.1485 | -8.6110 | 252687 | r12 c4 (508) | 0.41 | 62 |
+| Coimbra | geonames:2740637 (Coimbra) | 40.2069 | -8.4200 | 140796 | r17 c4 (718) | 0.23 | 63 |
+| Faro | geonames:2268339 (Faro) | 37.0187 | -7.9272 | 70347 | r31 c5 (1307) | 0.6 | 64 |
+| Badajoz | geonames:2521420 (Badajoz) | 38.8779 | -6.9706 | 150530 | r23 c8 (974) | 0.17 | 65 |
+| Huelva | geonames:2516548 (Huelva) | 37.2664 | -6.9400 | 144258 | r31 c8 (1310) | 0.41 | 66 |
+| Algeciras | geonames:2522013 (Algeciras) | 36.1333 | -5.4505 | 121414 | r36 c13 (1525) | 0.12 | port, no number |
+| Tangier | geonames:2530335 (Tangier) | 35.7673 | -5.7998 | 1035141 | r38 c12 (1608) | 0.44 | port, no number |
+| Palma | geonames:2512989 (Palma) | 39.5694 | 2.6502 | 438234 | r20 c38 (878) | 0.26 | port, no number |
+
+Starts: Madrid, Barcelona, Bilbao, Sevilla, Valencia; solo start Madrid.
+Ports without number: Algeciras, Palma (Mallorca, reachable only by ferry, so not a numbered town, like Visby on South
+Sweden or Olbia on Northern Italy), Tangier (abroad, like the English ports on France).
+
+## Special runs (2 in every 7, as on Rostherne France)
+1 France (any hex across the border). 2 England: Santander or Bilbao (real ferries to Plymouth/Portsmouth leave the map).
+3 Africa: Tangier, by the Algeciras-Tangier ferry (the official Africa map has the same ferry from the other side).
+4 Balearic Islands: Palma, by ferry from Barcelona or Valencia. 5 Atlantic port: A Coruña, Vigo, Porto, Lisboa, Cádiz.
+6 Mediterranean port: Barcelona, Tarragona, Valencia, Alicante, Málaga.
+
+## Simplified, and why
+- Ibiza, Menorca and Formentera fall under half a hex and are sea; Mallorca is 5 hexes with only the port.
+- Estuaries and rías are under half a hex and are land; the Tajo estuary is drawn as three river sides at Lisboa.
+- The Duero is broken in the Portuguese gorge (hill hexes on both sides) and restarts as three sides at Porto.
+- Bilbao lies one hex inland (the city is 12 km up its estuary) yet is a port for runs 2.
+- Oviedo is represented by Gijón, Cartagena by Murcia, Jerez by Cádiz, Vitoria/Logroño by Pamplona and Burgos.
+- The Alentejo and Extremadura are empty apart from Badajoz: largest nearest-town gap 6.6 hexes.
+- Algeria and eastern Morocco show as a grey block bottom right with no function.
+
+## Measured feel (kit/stats.js) against the official sheets
+| Figure | This map | Official range |
+|---|---|---|
+| size | 42x39 | 25-46 x 26-52 |
+| homeHexes | 874 | 480-1300 |
+| sea% | 38 | 2-44 |
+| abroad% | 9 | 0-29 |
+| hill% of home | 26 | 20-46 (Poland 5) |
+| lone hills% | 1 | 0-22 |
+| riverSidesPer100 | 15.1 | 6-26 (0-26.1) |
+| towns | 33 | 28-35 without pairs |
+| homeHexPerTown | 26 | 15-39 |
+| stations | 36 | 36 |
+| nearestTown | min 1.7 med 3.5 max 6.6 | median 2.0-3.6 (W USA 4.0), min 1.0-2.0, max 3.6-8.2 |
+| townsOnHill | 0 | 0 |
+| coastTowns% | 48 | 0-65 |
+| starts | 5 | 2-10 |
+| ports | 3 | 0-27 |
+| ferries | 3 | 0-10 |
+| specials | 6 | 6 |
+
+Validator: see final report. Multi-number towns: Madrid 3, Barcelona 2.
+
+## Revision 2 (after the three reviews: numbers REVISE, look and geography REVISE, play ACCEPT)
+Reviewer A's measures re-run with its own scripts (review-a/measure*.js) and with src/links.js, which lists the pairs.
+
+| Measure | Before | Now | Asked |
+|---|---|---|---|
+| River sides per 100 home hexes | 25.4 | 15.1 | at most about 20 |
+| Nearest-town links whose cheapest path crosses a river | 39% | 25% | at most 27% |
+| Median cost per hex of straight distance, town to its 3 nearest | 1.61 | 1.38 | at most about 1.4 |
+| Same, 90th percentile | 2.51 | 2.27 | - |
+| Towns with one plain neighbour | 6 | 3 (Granada, Málaga, Almería) | at most 3 |
+| Home hexes touching a river | 26% | 16% | official 0-24% |
+| Median river chain length | 27 | 15 | official 1-9, Poland 19, W USA 20 |
+| Towns outside the main plain basin | 3 | 1 (Almería) | - |
+
+1. Rivers reach the sea. Done by the new mouth rule, not by typing sides in: it produced exactly the reviewer's three
+   Tajo sides (926_927, 926_968, 967_968) and three Guadalquivir sides (1312_1355, 1354_1355, 1354_1396). Miño: the rule
+   gives 340_381 next to the existing 340_382, i.e. the river along the south side of Vigo's hex to the sea, one row north of the reviewer's 381_382 + 381_424;
+   the Vigo-Porto line crosses it once either way. Porto: the town-bank rule now takes the town's exact position, which
+   removes 466_508 and 508_509 and adds 508_550, as asked. The Duero gorge gap stays (between hill hexes).
+2. Fewer rivers. Rule: each river ends at its highest town (see Rules). This removes the upper Miño and upper Ebro
+   pieces, the Duero above Valladolid, the Tajo above Aranjuez/Madrid, the Guadiana above Ciudad Real, the Guadalquivir
+   above Córdoba, and also the Ebro between Zaragoza and Logroño, which the review did not ask for but the rule implies.
+   222 -> 132 sides.
+3. Almansa pass. Corridor Valencia-Albacete added; the script opened hex 951 (row 22, col 27, relief 537 m), the
+   neighbour of the suggested 993, because it lies on the cheapest path. Valencia-Albacete now costs 5 for 4.4 hexes.
+4. Second exits. New rule (see Rules): Tarragona gets 578, Alicante 1077, and hex 192 serves San Sebastián and Pamplona.
+5. Acceptance figures: table above.
+
+Optional points taken: Lisboa is no longer a start and has one number; the freed number went to Huelva by the gap-town
+rule. A single-hex opening for Gijón (hex 134, coast side; Pajares itself stays hill). The A Coruña/Cádiz slip is fixed.
+Not taken: Ibiza. The sea rule gives it no hex, and a land hex without a port would be an unreachable pocket.
+More hills (relief 400 m): not tried, because it would raise the cost measures that were just brought into range.
+Not re-run: reviewer C's bot series (start win shares, length); only the validator's two games were played on the revision.
+
+## Uncertain
+- Hill share 26% is in range but lower than the official Spain sheet.
+- The 1.6-hex head-town distance is tuned to include Madrid; at 1.5 the Tajo would be only its estuary.
+- With rivers ending at the head town, a line can walk round the river end at Zaragoza, Córdoba, Valladolid, Ciudad Real.
+- Position errors over 0.58 hex (town moved off a sea hex): Cádiz 0.75, A Coruña 0.66, Alicante 0.61, Faro 0.60.
+- Huelva sits in group 6 with Portugal though it is in Andalucía (group 5 is full).
+- Start balance without Lisboa is untested; Portugal has no start.
+- Palma and Tangier can only be run to after a ferry is bought.
