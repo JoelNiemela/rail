@@ -2153,6 +2153,53 @@ Settings: `'middle-east': C(ferrynotes=['Bandar Abbas-Dubai: stands for Bandar A
 | Salalah | 286621 | 17.01505 | 54.09237 | 163140 | 1451 | 66 | 0.26 |
 | Kuwait City | 285787 | 29.367 | 47.97429 | 60064 | 756 | 43 | 0.35 |
 
+## New Zealand
+
+44x70 hexes. Generated map, not an official sheet. 24 km from hex to hex. Ferries: Wellington-Picton, ferry, running; New Plymouth-Nelson, former steamer route (the Hawea, in service 1875-1888).
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'new-zealand': C(name='New Zealand', box=[167.0,-47.2,178.6,-34.3], km=24, n=36, home=['NZL'], rk=9, two=99, hills=.5, must=['Tauranga','Rotorua','Westport','Te Anau','Taumarunui'], skip=['Katikati','Whitianga','Waihi Beach','Tuakau','Pokeno','Paraparaumu'], sea=[('Wellington','Picton'),('New Plymouth','Nelson')], ferrynotes=['Wellington-Picton, ferry, running','New Plymouth-Nelson, former steamer route (the Hawea, in service 1875-1888)'], starts=['Auckland','Wellington','Christchurch','New Plymouth','Nelson'], open=[(-41.84, 174.03), (-42.03, 173.89), (-42.22, 173.75), (-42.40, 173.60), (-42.59, 173.46)], runs=[('Northland',['Whangarei','Kerikeri','Dargaville']),('East Cape and Hawke\'s Bay',['Gisborne','Whakatane','Hastings']),('Taranaki',['New Plymouth','Hawera','Whanganui']),('West Coast',['Greymouth','Westport']),('Southern Lakes',['Queenstown','Wanaka','Te Anau']),('Far South',['Invercargill','Gore'])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Auckland | 2193733 | -36.84853 | 174.76349 | 1547200 | 601 | 13, 14, 15, 16 | 0.56 |
+| Christchurch | 2192362 | -43.53333 | 172.63333 | 419200 | 2177 | 52, 53 | 0.31 |
+| Wellington | 2179537 | -41.28664 | 174.77557 | 381900 | 1656 | 43, 44 | 0.15 |
+| Hamilton | 2190324 | -37.78333 | 175.28333 | 192100 | 823 | 22 | 0.39 |
+| Tauranga | 2208032 | -37.68611 | 176.16667 | 161000 | 826 | 23 | 0.10 |
+| Dunedin | 2191562 | -45.87416 | 170.50361 | 132800 | 2742 | 61 | 0.44 |
+| Palmerston North | 2185018 | -40.35636 | 175.61113 | 90500 | 1440 | 41 | 0.38 |
+| New Plymouth | 2186239 | -39.06667 | 174.08333 | 90100 | 1126 | 34 | 0.20 |
+| Hastings | 2190224 | -39.6381 | 176.84918 | 88300 | 1312 | 31 | 0.48 |
+| Rotorua | 6241325 | -38.13874 | 176.24516 | 65901 | 914 | 24 | 0.49 |
+| Invercargill | 2189529 | -46.4 | 168.35 | 58000 | 2867 | 63 | 0.18 |
+| Nelson | 2186280 | -41.27078 | 173.28404 | 54400 | 1651 | 46 | 0.09 |
+| Whangarei | 6230919 | -35.73167 | 174.32391 | 50900 | 335 | 12 | 0.30 |
+| Whanganui | 2179670 | -39.93333 | 175.05 | 49200 | 1350 | 36 | 0.28 |
+| Gisborne | 2206854 | -38.65333 | 178.00417 | 38100 | 1052 | 26 | 0.49 |
+| Blenheim | 6243926 | -41.51603 | 173.9528 | 29800 | 1698 | 45 | 0.34 |
+| Timaru | 2181133 | -44.39672 | 171.25364 | 29300 | 2348 | 55 | 0.62 |
+| Masterton | 2206890 | -40.95972 | 175.6575 | 28900 | 1571 | 42 | 0.46 |
+| Taupo | 2181742 | -38.68333 | 176.08333 | 27000 | 1045 | 32 | 0.31 |
+| Ashburton | 6217081 | -43.89834 | 171.73011 | 21600 | 2262 | 54 | 0.32 |
+| Whakatane | 2208330 | -37.95855 | 176.98545 | 18602 | 917 | 25 | 0.34 |
+| Waikanae | 2180320 | -40.88333 | 175.06667 | 13600 | 1569 | 42 | 0.19 |
+| Wanaka | 2184707 | -44.7 | 169.15 | 13200 | 2474 | 66 | 0.47 |
+| Gore | 6201424 | -46.10282 | 168.94357 | 13050 | 2781 | 62 | 0.17 |
+| Oamaru | 6215045 | -45.09758 | 170.97087 | 13000 | 2523 | 56 | 0.48 |
+| Hawera | 2206359 | -39.59167 | 174.28333 | 10700 | 1259 | 35 | 0.05 |
+| Queenstown | 6204696 | -45.03023 | 168.66271 | 10442 | 2516 | 65 | 0.47 |
+| Greymouth | 2206895 | -42.46667 | 171.2 | 9419 | 1908 | 51 | 0.39 |
+| Kerikeri | 2188874 | -35.22676 | 173.94739 | 8380 | 246 | 11 | 0.52 |
+| Thames | 2208333 | -37.13832 | 175.54011 | 7136 | 691 | 21 | 0.38 |
+| Warkworth | 2179639 | -36.4 | 174.66667 | 6960 | 512 | 21 | 0.22 |
+| Alexandra | 6207905 | -45.24837 | 169.37008 | 5830 | 2606 | 65 | 0.47 |
+| Dargaville | 2191911 | -35.93333 | 173.88333 | 5170 | 378 | 11 | 0.39 |
+| Taumarunui | 6234582 | -38.87823 | 175.2602 | 4950 | 1087 | 33 | 0.44 |
+| Westport | 2206900 | -41.75262 | 171.6037 | 4600 | 1778 | 51 | 0.56 |
+| Te Anau | 2181625 | -45.41667 | 167.71667 | 2910 | 2645 | 64 | 0.35 |
+
 ## North America
 
 38x41 hexes. Generated map, not an official sheet. 165 km from hex to hex. Ferries: Miami-Havana, former steamer route, 1935-1950; New York-Santiago de Cuba, former steamer route, in timetables of 1916, 1922, 1933-1936 and 1939.
