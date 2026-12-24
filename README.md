@@ -26,7 +26,7 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has:
 
 - maps read off the published boards and map sheets: Western USA, South Sweden, France and Benelux, Germany (these four are the boards of Alga's Rail), Africa, Austria, Bavaria, Central Scotland, Czech Republic, Eastern USA, European Russia, France (sheet FR), Ireland, Kentucky and Tennessee, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern England (1979, an earlier edition of London and Liverpool), Southern Italy, South Germany, South Scotland, South Sweden (cards), South Wales Coalfield (East), Switzerland, Washington and Yorkshire;
-- fan-made maps, converted from their designers' sheets and shown with the designer's credit: Belarus, Cambodia, Kyushu, Middle Earth, New South Wales, Nile Delta, South Africa, Sri Lanka and Western Australia;
+- fan-made maps, converted from their designers' sheets and shown with the designer's credit: Belarus, Cambodia, Kyushu, Middle Earth, New South Wales, Nile Delta, South Africa (sheets A and B), Sri Lanka and Western Australia;
 - maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland, Great Britain, and three maps designed in the manner of the official ones and each accepted by three independent reviews: Benelux (a dense sheet with paired towns), Northern Sweden (the companion to South Sweden; the board is turned so that up is about 25 degrees east of north) and Spain and Portugal;
 - a random map, the size of the western USA map;
 - any maps you saved in the Map editor.
@@ -61,6 +61,7 @@ It takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for 
 | `engine.js` | Rules, random maps and bots |
 | `maps.js` | Maps based on the published boards |
 | `fan-maps.js` | Fan-made maps, each with its designer's credit and licence |
+| `local-maps.js` | Optional and not in the repository: further maps of your own, in the same form, loaded if the file exists |
 | `real-maps.js` | Stockholm, Switzerland and Great Britain, computed from real geographical data |
 | `REAL-MAPS.md` | Sources, rules and coordinates for those three |
 | `board.js` | Draws the board |
