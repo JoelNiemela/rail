@@ -1825,6 +1825,62 @@ Maps made by one generator from data by rule (`reference/real-map-scripts/world/
 - Hills are hexes with high relief for their surroundings, joined into ranges. Rivers run on hex sides along the data line; narrow straits are broad river sides.
 - Ferries stand for real routes, running or former. `rise`, `sink` and `course` in the settings are corrections where a hex is too coarse for the true shore or river.
 
+## Africa (continent)
+
+39x49 hexes. Generated map, not an official sheet. 205 km from hex to hex.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'africa': C(name='Africa (continent)', box=[-20,-35.5,52,38], km=205, n=45, home='africa', rk=4, starts=['Lagos', 'Kinshasa', 'Harare', 'Dar es Salaam', 'Bamako', 'Algiers', 'Khartoum', 'Addis Ababa'], hills=.24, near=.8, lone=0, islet=40, must=['Cairo', 'Alexandria', 'Dakar', 'Kampala', 'Juba', 'Lubumbashi', 'Port Harcourt'], skip=['Nampula', 'Antananarivo', 'Antsiranana'], sink=[(35.95, -6.6), (13.5, 42.9), (15.2, 42.2)], river=['Nile', 'Niger', 'Congo', 'Zambezi', 'Ubangi', 'Orange', 'Limpopo'], dry=['Uele', 'Kasai', 'Vaal'], rivers=22, runs=[('Any Mediterranean seaport', ['Algiers', 'Tunis', 'Tripoli', 'Alexandria'])], course=[('Congo', 2, [(-8.27, 26.44), (-7.92, 26.97), (-7.68, 26.79), (-7.08, 27.08), (-5.61, 26.93)]), ('Congo', 2, [(0.78, 24.29), (2.15, 22.5), (1.96, 20.15), (1.56, 19.12), (0.89, 18.39), (-0.2, 18.08), (-0.4, 17.86), (-0.53, 17.74), (-0.55, 17.73), (-0.61, 17.66), (-0.62, 17.66), (-0.63, 17.65), (-0.64, 17.65), (-0.65, 17.65), (-0.66, 17.64), (-0.67, 17.62), (-0.69, 17.6), (-1.27, 16.83), (-2.16, 16.21), (-3.31, 16.23), (-3.92, 15.91), (-4.83, 14.81), (-5.29, 13.59), (-5.69, 13.57), (-5.86, 13.18), (-6.0, 12.75), (-6.05, 12.55), (-6.0, 12.35)]), ('Orange', 4, [(-30.65, 26.53), (-30.55, 25.97), (-30.61, 25.51), (-30.26, 24.98), (-29.98, 24.73), (-29.49, 23.98), (-29.07, 23.63), (-29.52, 22.85), (-28.88, 22.1), (-28.42, 21.32), (-28.65, 20.44), (-28.56, 19.55), (-28.86, 18.55), (-28.76, 17.63), (-28.03, 17.1), (-28.57, 16.49)])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 1111 | 45, 46, 51 | 0.36 |
+| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 831 | 36, 41, 42 | 0.18 |
+| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 261 | 15, 16 | 0.32 |
+| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 1624 | 64 | 0.39 |
+| Abidjan | 2293538 | 5.35444 | -4.00167 | 6321017 | 827 | 34 | 0.39 |
+| Dar es Salaam | 160263 | -6.82349 | 39.26951 | 5383728 | 1162 | 56 | 0.39 |
+| Alexandria | 361058 | 31.20176 | 29.91582 | 5263542 | 221 | 14 | 0.52 |
+| Kano | 2335204 | 12.00012 | 8.51672 | 4910000 | 678 | 25 | 0.39 |
+| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 1815 | 66 | 0.60 |
+| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 1045 | 54 | 0.53 |
+| Bamako | 2460596 | 12.60915 | -7.97522 | 4227569 | 669 | 31 | 0.24 |
+| Addis Ababa | 344979 | 9.02497 | 38.74689 | 3860000 | 772 | 22 | 0.05 |
+| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 125 | 11 | 0.53 |
+| Durban | 1007311 | -29.8579 | 31.0292 | 3338026 | 1703 | 63 | 0.70 |
+| Luanda | 2240449 | -8.83682 | 13.23432 | 2776168 | 1188 | 44 | 0.44 |
+| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 626 | 32 | 0.92 |
+| Mogadishu | 53654 | 2.03711 | 45.34375 | 2587183 | 932 | 55 | 0.55 |
+| Ouagadougou | 2357048 | 12.36566 | -1.53388 | 2415266 | 672 | 26 | 0.40 |
+| Algiers | 2507480 | 36.73225 | 3.08746 | 2364230 | 91 | 12 | 0.37 |
+| Lubumbashi | 922704 | -11.66089 | 27.47938 | 2221925 | 1273 | 61 | 0.45 |
+| Lusaka | 909137 | -15.40669 | 28.28713 | 2212301 | 1390 | 62 | 0.43 |
+| Port Harcourt | 2324774 | 4.77742 | 7.0134 | 2120000 | 872 | 43 | 0.40 |
+| Mbuji-Mayi | 209228 | -6.13603 | 23.58979 | 2101332 | 1154 | 52 | 0.26 |
+| Khartoum | 379252 | 15.55177 | 32.53241 | 1974647 | 612 | 22 | 0.48 |
+| Accra | 2306104 | 5.55602 | -0.1969 | 1963264 | 829 | 35 | 0.30 |
+| Conakry | 2422465 | 9.53795 | -13.67729 | 1928389 | 744 | 33 | 0.41 |
+| Kampala | 232422 | 0.31628 | 32.58219 | 1680600 | 1003 | 53 | 0.38 |
+| Kisangani | 212730 | 0.51528 | 25.19099 | 1602144 | 999 | 52 | 0.46 |
+| Harare | 890299 | -17.82772 | 31.05337 | 1542813 | 1431 | 62 | 0.22 |
+| Monrovia | 2274895 | 6.30054 | -10.7969 | 1542549 | 785 | 33 | 0.68 |
+| N'Djamena | 2427123 | 12.10672 | 15.0444 | 1359526 | 681 | 24 | 0.36 |
+| Niamey | 2440485 | 13.51366 | 2.1098 | 1323691 | 636 | 26 | 0.32 |
+| Tripoli | 2210247 | 32.88743 | 13.18733 | 1302947 | 212 | 13 | 0.74 |
+| Yaoundé | 2220957 | 3.86667 | 11.51667 | 1299369 | 875 | 43 | 0.44 |
+| Maputo | 1040652 | -25.96553 | 32.58322 | 1254837 | 1626 | 63 | 0.34 |
+| Nouakchott | 2377450 | 18.08581 | -15.9785 | 1184530 | 509 | 32 | 0.10 |
+| Lilongwe | 927967 | -13.96692 | 33.78725 | 1115815 | 1355 | 61 | 0.35 |
+| Gqeberha | 964420 | -33.96109 | 25.61494 | 1050078 | 1818 | 65 | 0.26 |
+| Bangui | 2389853 | 4.36122 | 18.55496 | 812407 | 879 | 23 | 0.39 |
+| Tunis | 2464470 | 36.81897 | 10.16579 | 693210 | 95 | 13 | 0.49 |
+| Djibouti | 223817 | 11.58901 | 43.14503 | 626512 | 696 | 21 | 0.36 |
+| Nyala | 369004 | 12.04888 | 24.88069 | 565734 | 686 | 23 | 0.56 |
+| Asmara | 343300 | 15.33805 | 38.93184 | 563930 | 616 | 21 | 0.14 |
+| Juba | 373303 | 4.85165 | 31.58247 | 450000 | 886 | 53 | 0.37 |
+| Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 1540 | 65 | 0.31 |
+
 ## British Isles
 
 38x49 hexes. Generated map, not an official sheet. 23.5 km from hex to hex. Ferries: Holyhead-Dublin; Pembroke Dock-Rosslare (Wexford); Heysham-Douglas; Stranraer-Belfast (until 2011).
