@@ -216,8 +216,11 @@ const homes = S => { // the starting cities; on some maps all start in one city 
 // ferries: bought once, then open to every train
 const ferryMaps = new WeakMap();
 const ferryEdge = (m, a, b) => { let s = ferryMaps.get(m); if (!s) { s = new Map(); (m.ferries || []).forEach((f, i) => f.path.forEach((h, k) => { if (k) { const e = key(f.path[k - 1], h); s.set(e, [...(s.get(e) || []), i]); } })); ferryMaps.set(m, s); } return s.get(key(a, b)); }; // the ferries that sail between two hexes
-const boat = (S, a, b, pi) => { const o = (ferryEdge(S.map, a, b) || []).filter(i => S.ferries?.[i] !== undefined); return o.find(i => S.ferries[i] === pi) ?? o[0]; }; // one that is running, the player's own if there is one
-const owners = (S, a, b) => { const L = S.lines[key(a, b)]; if (L?.length) return L; const f = boat(S, a, b); return f === undefined ? null : [...new Set(ferryEdge(S.map, a, b).map(i => S.ferries?.[i]).filter(o => o !== undefined))]; }; // whose track or ferry joins two hexes
+// A ferry sails from port to port: nobody changes ship at sea, even where two routes meet. So a route takes each crossing as one hop.
+const portMaps = new WeakMap();
+const crossings = (m, h) => { let s = portMaps.get(m); if (!s) { s = new Map(); (m.ferries || []).forEach((f, i) => { for (const path of [f.path, [...f.path].reverse()]) s.set(path[0], [...(s.get(path[0]) || []), { i, path }]); }); portMaps.set(m, s); } return s.get(h) || []; }; // the ferries from a port, each with its hexes in the order sailed
+const sailing = (S, h) => crossings(S.map, h).filter(c => S.ferries?.[c.i] !== undefined); // those that have an owner
+const track = (S, a, b) => { const L = S.lines[key(a, b)]; return L?.length ? L : null; }; // whose track joins two hexes
 const ferryPrice = (S, i) => S.map.ferries[i].cost ?? S.rules.ferryCost;
 function canBuyFerry(S, i, pi = S.turn) {
   const f = S.map.ferries?.[i], p = S.players[pi];
@@ -344,9 +347,15 @@ const step = (S, a, b) => 1 + (sea(S, a) !== sea(S, b) ? 1 : S.map.t[b] === 'M' 
 const ends = q => q.tos || [q.to], starts = q => q.froms || [q.from];
 const orList = (S, hs) => hs.map(h => townName(S.map, h)).join(' or ');
 const raceName = (S, q = S.race) => orList(S, starts(q)) + ' to ' + (q.name || orList(S, ends(q)));
+const sail = (S, path) => path.reduce((n, h, k) => k ? n + step(S, path[k - 1], h) : 0, 0); // moves along a row of hexes
 function gap(S, a, b) { // hexes along anyone's track or ferry, to b or to the nearest of several
-  const q = [].concat(a), d = Object.fromEntries(q.map(h => [h, 0])), nb = neighbours(S.map), T = new Set([].concat(b));
-  for (const u of q) { if (T.has(u)) return d[u]; for (const v of nb[u]) if (v >= 0 && d[v] === undefined && owners(S, u, v)) { d[v] = d[u] + 1; q.push(v); } }
+  const d = Object.fromEntries([].concat(a).map(h => [h, 0])), nb = neighbours(S.map), T = new Set([].concat(b)), B = [[].concat(a)]; // B[n]: the hexes n away
+  for (let n = 0; n < B.length; n++) for (const u of B[n] || []) {
+    if (d[u] !== n) continue; if (T.has(u)) return n;
+    const go = (v, x) => { if (!(d[v] <= x)) { d[v] = x; (B[x] ||= []).push(v); } };
+    for (const v of nb[u]) if (v >= 0 && track(S, u, v)) go(v, n + 1);
+    for (const c of sailing(S, u)) go(c.path.at(-1), n + c.path.length - 1);
+  }
   return Infinity;
 }
 function drawStation(S, not) { // two dice, read as tens and ones; rolled again if used up
@@ -402,29 +411,33 @@ function finish(S) {
   S.phase = 'over'; S.race = null; S.late = null; S.winner = richest(S)[0];
   say(S, S.winner, 'wins with ' + S.players[S.winner].coins + ' coins');
 }
-function search(S, pi, from, to, w) { // quickest path that uses some of the player's own track, when a unit of fees counts as w moves
+function search(S, pi, from, to, w, any = false) { // quickest path that uses some of the player's own track (or any path), when a unit of fees counts as w moves
   const nb = neighbours(S.map), T = new Set([].concat(to)), F = [].concat(from), D = Object.fromEntries(F.map(h => [h * 2, 0])), P = {}, H = F.map(h => [0, h * 2]), done = new Set(); let end = -1;
   while (H.length) { // a state is a hex, doubled, plus 1 once own track has been used
     let k = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[k][0]) k = i;
     const [d, s] = H[k], u = s >> 1; H[k] = H.at(-1); H.pop();
-    if (done.has(s)) continue; done.add(s); if (s & 1 && T.has(u)) { end = s; break; }
+    if (done.has(s)) continue; done.add(s); if ((any || s & 1) && T.has(u)) { end = s; break; }
+    const go = (v, x, own, by) => { const t = v * 2 + (s & 1 || own); if (!(D[t] <= x)) { D[t] = x; P[t] = [s, by]; H.push([x, t]); } };
     for (const v of nb[u]) {
-      const L = v >= 0 && owners(S, u, v); if (!L) continue;
-      const mine = L.includes(pi), f = ferryEdge(S.map, u, v) !== undefined && !S.lines[key(u, v)]?.length;
-      const x = d + step(S, u, v) + (mine ? 0 : w * (f ? (sea(S, u) ? 0 : S.rules.ferryFee / 2) : S.rules.runFee)), t = v * 2 + (s & 1 || (mine && !f ? 1 : 0));
-      if (!(D[t] <= x)) { D[t] = x; P[t] = s; H.push([x, t]); }
+      const L = v >= 0 && track(S, u, v); if (!L) continue;
+      const mine = L.includes(pi); go(v, d + step(S, u, v) + (mine ? 0 : w * S.rules.runFee), mine ? 1 : 0, [v]);
     }
+    for (const c of sailing(S, u)) go(c.path.at(-1), d + sail(S, c.path) + (S.ferries[c.i] === pi ? 0 : w * S.rules.ferryFee / 2), 0, c.path.slice(1));
   }
   if (end < 0) return null;
-  const p = [end]; while (P[p[0]] !== undefined) p.unshift(P[p[0]]); return p.map(x => x >> 1);
+  let p = []; for (; P[end]; end = P[end][0]) p = [...P[end][1], ...p]; return [end >> 1, ...p];
 }
 function price(S, pi, path) { // what a route costs, or null if the rules forbid it
   const q = S.race, r = S.rules, hexes = {}, boats = {}, fees = {}; let own = 0, moves = 0;
   if (!starts(q).includes(path[0]) || !ends(q).includes(path.at(-1))) return null;
   for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1], b = path[i], L = owners(S, a, b); if (!L) return null;
+    const a = path[i - 1], b = path[i], L = track(S, a, b);
+    if (!L) { // a whole crossing, on the player's own ferry if there is one; a rival ferry costs its fee once
+      const C = sailing(S, a).filter(c => c.path.every((h, k) => path[i - 1 + k] === h)), c = C.find(c => S.ferries[c.i] === pi) || C[0]; if (!c) return null;
+      if (S.ferries[c.i] !== pi) (boats[S.ferries[c.i]] ||= new Set()).add(c.i);
+      moves += sail(S, c.path); i += c.path.length - 2; continue;
+    }
     moves += step(S, a, b);
-    if (!S.lines[key(a, b)]?.length) { const f = boat(S, a, b, pi); if (S.ferries[f] !== pi) (boats[S.ferries[f]] ||= new Set()).add(f); continue; } // a rival ferry costs its fee once
     if (L.includes(pi)) { own++; continue; }
     const c = [...L].sort((x, y) => (hexes[x]?.size || 0) - (hexes[y]?.size || 0))[0]; (hexes[c] ||= new Set()).add(a).add(b); // every hex of rival track counts, a half hex too
   }
@@ -437,6 +450,13 @@ function price(S, pi, path) { // what a route costs, or null if the rules forbid
 function routes(S, pi = S.turn, via = -1) { // legal routes on offer, quickest first
   const out = [], q = S.race; if (!q) return out; const T = ends(q), F = starts(q);
   for (const w of [0, .3, .7, 1.5, 4, 50]) {
+    if (via >= 0 && sea(S, via)) { // by way of a hex at sea: on a ferry that passes it
+      for (const h of new Set((S.map.ferries || []).flatMap(f => f.path.includes(via) ? [f.path[0], f.path.at(-1)] : []))) for (const c of sailing(S, h)) {
+        if (!c.path.includes(via)) continue; const a = search(S, pi, F, h, w, true), b = search(S, pi, c.path.at(-1), T, w, true), path = a && b && [...a, ...c.path.slice(1), ...b.slice(1)];
+        const o = path && new Set(path).size === path.length && !out.some(o => o.path.join() === path.join()) && price(S, pi, path); if (o) out.push(o);
+      }
+      continue;
+    }
     let path = via >= 0 && !F.includes(via) && !T.includes(via) ? search(S, pi, F, via, w) : search(S, pi, F, T, w);
     if (path && !T.includes(path.at(-1))) { const b = search(S, pi, via, T, w); path = b && [...path, ...b.slice(1)]; }
     if (!path || out.some(o => o.path.join() === path.join())) continue;

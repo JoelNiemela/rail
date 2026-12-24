@@ -80,6 +80,16 @@ function rules() {
   S.force = [3, 0]; R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 2)); R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 3)); // embarking takes one, a turn begun at sea one, landing one
   // broad rivers cost more to bridge
   fm = R.checkMap({ ...sea(), rivers: ['4_5', '5_6'], wide: ['5_6', '6_7'] }); assert.deepEqual(fm.wide, ['5_6']); assert.deepEqual([R.trackCost(fm, 4, 5), R.trackCost(fm, 5, 6), R.trackCost(fm, 6, 7)], [3, 5, 1]);
+  // where two ferry routes meet at sea nobody changes ship, and only the owner of the ferry used is paid
+  { // A (0) and B (16) in the west, C (7) in the east; the ferries A-C and B-C share hexes 1 to 6. D (40) has track to B
+    const x = R.checkMap({ name: 'Crossing', w: 8, h: 6, t: '.~~~~~~.' + '~~~~~~~~' + '.~~~~~~~' + '........'.repeat(3), rivers: [], towns: [{ at: 0, name: 'A', nos: [11] }, { at: 7, name: 'C', nos: [12] }, { at: 16, name: 'B', nos: [13] }, { at: 40, name: 'D', nos: [14] }], ferries: [{ name: 'A - C', path: [0, 1, 2, 3, 4, 5, 6, 7] }, { name: 'B - C', path: [16, 8, 1, 2, 3, 4, 5, 6, 7] }] });
+    assert.equal(x.ferries.length, 2); const G = R.newGame(x, { bots: [false, false, false], rules: { leave: 0 } }), race = (from, to) => { G.race = { from, to, order: [0], i: 0, run: [], round: 0, fin: [] }; G.phase = 'enter'; G.turn = 0; };
+    G.ferries = { 0: 1, 1: 2 }; for (const p of G.players) p.coins = 50; for (const [a, b] of [[40, 32], [32, 24], [24, 16]]) G.lines[R.key(a, b)] = [0];
+    race(40, 7); let q = R.routes(G, 0); assert.equal(q.length, 1); assert.deepEqual(q[0].fees, { 2: G.rules.ferryFee }); assert.equal(q[0].moves, 3 + 8 + 2);
+    assert.deepEqual(R.routes(G, 0, 4).map(o => o.path.join()), [q[0].path.join()]); // chosen by way of a hex at sea
+    race(40, 0); q = R.routes(G, 0); assert.equal(q.length, 1); assert.deepEqual(q[0].path, [40, 32, 24, 16, 8, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0]); // not straight from ship to ship at hex 1
+    assert.equal(R.enter(G, [40, 32, 24, 16, 8, 1, 0]), 'That route is not allowed.');
+  }
   // on some maps the owner of a ferry may build on from its far port
   S = R.newGame(sea({ ferryBuildOn: true }), { bots: [false, false], rules: { leave: 0 } }); R.chooseHome(S, 0); R.chooseHome(S, 7); S.force = [6, 0]; R.roll(S); assert.match(R.draw(S, 3, 4), /own network/); R.buyFerry(S, 0); assert.equal(R.draw(S, 3, 4), '');
   // special races end anywhere on a list of hexes, and come on top of the usual number
