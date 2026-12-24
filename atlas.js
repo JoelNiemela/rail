@@ -100,7 +100,7 @@ MAPS: {
   'Asia': 'asia', 'Asia (large)': 'asia', 'The Middle East': 'middleEast', 'Central Asia': 'centralAsia', 'South Asia': 'southAsia', 'Sri Lanka': 'sriLanka', 'China and Taiwan': 'china', 'South-East Asia': 'southEastAsia', 'Cambodia': 'cambodia',
   'Japan and Korea': 'japanKorea', 'Central Japan': 'centralJapan', 'Tokyo and the Kanto Plain': 'kanto', 'Kyushu': 'kyushu',
   'Africa': 'africa', 'Africa (continent)': 'africa', 'West Africa': 'westAfrica', 'Nigeria': 'nigeria', 'East Africa': 'eastAfrica', 'Nile Delta': 'nileDelta', 'Southern Africa': 'southernAfrica', 'South Africa (A)': 'southAfrica', 'South Africa (B)': 'southAfrica',
-  'North America': 'northAmerica', 'Canada': 'canada', 'United States': 'usa', 'Western USA': 'westUsa', 'Eastern USA': 'eastUsa', 'New England': 'newEngland', 'Kentucky and Tennessee': 'kentucky', 'Washington': 'washington', 'Mexico and the Caribbean': 'caribbean',
+  'North America': 'northAmerica', 'North America (large)': 'northAmerica', 'Canada': 'canada', 'United States': 'usa', 'Western USA': 'westUsa', 'Eastern USA': 'eastUsa', 'New England': 'newEngland', 'Kentucky and Tennessee': 'kentucky', 'Washington': 'washington', 'Mexico and the Caribbean': 'caribbean',
   'South America': 'southAmerica', 'Brazil': 'brazil',
   'Oceania': 'oceania', 'Australia': 'australia', 'New South Wales': 'newSouthWales', 'South-East Australia': 'southEastAustralia', 'Western Australia': 'westernAustralia', 'New Zealand': 'newZealand', 'Otago and Southland': 'otago'
 }

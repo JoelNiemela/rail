@@ -3069,6 +3069,138 @@ Settings: `'new-zealand': C(name='New Zealand', box=[167.0,-47.2,178.6,-34.3], k
 | Westport | 2206900 | -41.75262 | 171.6037 | 4600 | 1778 | 51 | 0.56 |
 | Te Anau | 2181625 | -45.41667 | 167.71667 | 2910 | 2645 | 64 | 0.35 |
 
+## North America (large)
+
+61x65 hexes. Generated map, not an official sheet. 130 km from hex to hex. Ferries: Sydney-Channel-Port aux Basques: ferry North Sydney-Port aux Basques, running all year; Miami-Havana: former steamer route, 1934 to about 1960, not in the war years; Havana-Mérida: former steamer route Havana-Progreso, in timetables of 1916, 1921, 1933 and 1939-1940; New York City-Santiago de Cuba: former steamer route, in timetables of 1916, 1922, 1933-1936 and 1939; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santiago de Cuba-Kingston: former steamer route, in a timetable of 1922; Kingston-Panama City: former steamer route Kingston-Colón, in timetables of 1912-1941; Santo Domingo-San Juan: ferry, running; La Paz-Mazatlán: ferry, running; Seattle-Seward: former steamer route by Ketchikan, Juneau and other ports, in timetables of 1915-1954, ended in 1954.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'north-america-l': C(name='North America (large)', box=[-150, 7, -52, 66], km=130, n=118, serial=1, lone=0, home='namerica', rk=2, rivers=23.5, river=['Mississippi', 'Missouri', 'Ohio', 'Columbia', 'Rio Grande', 'Colorado', 'Yukon', 'Mackenzie', 'St. Lawrence', 'Saskatchewan', 'Fraser'], dry=['Nelson', 'Arkansas', 'Tennessee', 'La Grande', 'La Grande Riviére', 'Back'], near=0.9, two=99, starts=['Toronto', 'New York City', 'Montréal', 'Omaha', 'Houston', 'Mexico City', 'Guatemala City', 'Denver', 'Billings', 'Winnipeg'], ferrynotes=[], runs=[('Any city in Canada or Alaska', ['Fairbanks', 'Anchorage', 'Whitehorse', 'Yellowknife', 'Prince Rupert', 'Prince George', 'Fort St. John', 'Vancouver', 'Kelowna', 'Calgary', 'Edmonton', 'Fort McMurray', 'Saskatoon', 'Regina', 'Winnipeg', 'Thompson', 'Thunder Bay', 'Timmins', 'Sudbury', 'Toronto', 'Ottawa', 'Montréal', 'Québec', 'Sept-Îles', 'Labrador City', 'Moncton', 'Halifax', 'Sydney', "St. John's", 'Corner Brook']), ('Any city in the western United States', ['Seattle', 'Portland', 'Spokane', 'Boise', 'Reno', 'San Francisco', 'Fresno', 'Los Angeles', 'Las Vegas', 'Salt Lake City', 'Phoenix', 'Tucson', 'Albuquerque', 'Denver', 'Billings', 'Missoula', 'Medford']), ('Any city in the central United States', ['Bismarck', 'Fargo', 'Rapid City', 'Minneapolis', 'Duluth', 'Omaha', 'Des Moines', 'Kansas City', 'Wichita', 'Oklahoma City', 'Amarillo', 'Midland', 'Dallas', 'San Antonio', 'Houston', 'Little Rock', 'St. Louis', 'Chicago', 'New Orleans', 'Memphis']), ('Any city in the eastern United States', ['Detroit', 'Indianapolis', 'Cincinnati', 'Cleveland', 'Pittsburgh', 'Boston', 'New York City', 'Washington', 'Norfolk', 'Charlotte', 'Nashville', 'Atlanta', 'Birmingham', 'Savannah', 'Jacksonville', 'Tampa', 'Miami']), ('Any city in Mexico', ['Tijuana', 'Hermosillo', 'Ciudad Juárez', 'Chihuahua', 'La Paz', 'Mazatlán', 'Torreón', 'Monterrey', 'Tampico', 'Zacatecas', 'Guadalajara', 'Mexico City', 'Veracruz', 'Acapulco', 'Oaxaca', 'Villahermosa', 'Mérida', 'Cancún']), ('Any city in Central America or the Caribbean', ['Belize City', 'Guatemala City', 'San Salvador', 'San Pedro Sula', 'Tegucigalpa', 'Managua', 'San José', 'David', 'Panama City', 'Havana', 'Camagüey', 'Santiago de Cuba', 'Kingston', 'Cap-Haïtien', 'Santo Domingo', 'San Juan'])], must=['Fairbanks', 'Anchorage', 'Whitehorse', 'Yellowknife', 'Prince Rupert', 'Prince George', 'Fort St. John', 'Vancouver', 'Kelowna', 'Calgary', 'Edmonton', 'Fort McMurray', 'Saskatoon', 'Regina', 'Winnipeg', 'Thompson', 'Thunder Bay', 'Timmins', 'Sudbury', 'Toronto', 'Ottawa', 'Montréal', 'Québec', 'Sept-Îles', 'Labrador City', 'Moncton', 'Halifax', 'Sydney', "St. John's", 'Corner Brook', 'Seattle', 'Portland', 'Spokane', 'Boise', 'Reno', 'San Francisco', 'Fresno', 'Los Angeles', 'Las Vegas', 'Salt Lake City', 'Phoenix', 'Tucson', 'Albuquerque', 'Denver', 'Billings', 'Missoula', 'Medford', 'Bismarck', 'Fargo', 'Rapid City', 'Minneapolis', 'Duluth', 'Omaha', 'Des Moines', 'Kansas City', 'Wichita', 'Oklahoma City', 'Amarillo', 'Midland', 'Dallas', 'San Antonio', 'Houston', 'Little Rock', 'St. Louis', 'Chicago', 'New Orleans', 'Memphis', 'Detroit', 'Indianapolis', 'Cincinnati', 'Cleveland', 'Pittsburgh', 'Boston', 'New York City', 'Washington', 'Norfolk', 'Charlotte', 'Nashville', 'Atlanta', 'Birmingham', 'Savannah', 'Jacksonville', 'Tampa', 'Miami', 'Tijuana', 'Hermosillo', 'Ciudad Juárez', 'Chihuahua', 'La Paz', 'Mazatlán', 'Torreón', 'Monterrey', 'Tampico', 'Zacatecas', 'Guadalajara', 'Mexico City', 'Veracruz', 'Acapulco', 'Oaxaca', 'Villahermosa', 'Mérida', 'Cancún', 'Belize City', 'Guatemala City', 'San Salvador', 'San Pedro Sula', 'Tegucigalpa', 'Managua', 'San José', 'David', 'Panama City', 'Havana', 'Camagüey', 'Santiago de Cuba', 'Kingston', 'Cap-Haïtien', 'Santo Domingo', 'San Juan'], sea=[('North Sydney', 'Channel-Port aux Basques'), ('Miami', 'Havana'), ('Havana', 'Progreso'), ('New York City', 'Santiago de Cuba'), ('Santiago de Cuba', 'Santo Domingo'), ('Santiago de Cuba', 'Kingston'), ('Kingston', 'Colón'), ('Santo Domingo', 'San Juan'), ('La Paz', 'Mazatlán'), ('Seattle', 'Anchorage')], rise=[(28.8, -113.9)], sink=[(28.2, -112.2), (26.5, -110.8), (30.9, -114.0)], course=[('St. Lawrence', 2, [(44.2, -76.45), (44.5, -75.79), (45.0, -74.71), (45.17, -74.4), (45.26, -74.0), (45.42, -73.8), (45.43, -73.6), (45.44, -73.56), (45.52, -73.54), (45.6, -73.5), (45.68, -73.46), (45.77, -73.4), (45.99, -73.2), (46.13, -73.0), (46.22, -72.8), (46.29, -72.6), (46.41, -72.4), (46.54, -72.2), (46.6, -72.0), (46.66, -71.8), (46.73, -71.4), (46.75, -71.3), (46.78, -71.24), (46.79, -71.22), (46.8, -71.2), (46.83, -71.18), (46.845, -71.16), (46.855, -71.14), (46.86, -71.04), (46.87, -70.98), (46.91, -70.9), (46.99, -70.8), (47.24, -70.4), (47.61, -70.0), (48.01, -69.6), (48.36, -69.2), (48.64, -68.8), (48.81, -68.4), (48.99, -68.0)])], rivermax=27, hills=0.27),` Then corrected by hand after the reviews, with the script in `world/north-america-l/`.
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 3203 | 1108 | 0.22 |
+| New York City | 5128581 | 40.71427 | -74.00597 | 8804190 | 1754 | 1077 | 0.51 |
+| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 2213 | 1043 | 0.32 |
+| Toronto | 6167865 | 43.65333 | -79.38389 | 2794356 | 1629 | 1011 | 0.53 |
+| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 1806 | 1060 | 0.28 |
+| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 2595 | 1066 | 0.52 |
+| Santo Domingo | 3492908 | 18.47186 | -69.89232 | 2201941 | 3043 | 1091 | 0.19 |
+| Havana | 3553478 | 23.13302 | -82.38304 | 2163824 | 2910 | 1086 | 0.47 |
+| Tijuana | 3981609 | 32.5027 | -117.00371 | 1922523 | 2336 | 1121 | 0.26 |
+| Montréal | 6077243 | 45.50884 | -73.58781 | 1762949 | 1448 | 1009 | 0.32 |
+| Phoenix | 5308655 | 33.44838 | -112.07404 | 1650070 | 2339 | 1045 | 0.46 |
+| San Antonio | 4726206 | 29.42412 | -98.49363 | 1526656 | 2593 | 1065 | 0.17 |
+| Ciudad Juárez | 4013708 | 31.72024 | -106.46084 | 1512450 | 2465 | 1119 | 0.34 |
+| Guadalajara | 4005539 | 20.67738 | -103.34749 | 1385629 | 3138 | 1111 | 0.24 |
+| Dallas | 4684888 | 32.78306 | -96.80667 | 1326087 | 2411 | 1064 | 0.30 |
+| Calgary | 5913490 | 51.05011 | -114.08529 | 1306784 | 1242 | 1028 | 0.23 |
+| Mérida | 3523349 | 20.967 | -89.62318 | 1201000 | 3088 | 1103 | 0.44 |
+| Monterrey | 3995465 | 25.68435 | -100.31721 | 1135512 | 2836 | 1113 | 0.25 |
+| Ottawa | 6094817 | 45.41117 | -75.69812 | 1017449 | 1508 | 1010 | 0.30 |
+| Edmonton | 5946768 | 53.55014 | -113.46871 | 1010899 | 1121 | 1027 | 0.24 |
+| Jacksonville | 4160021 | 30.33218 | -81.65565 | 1009833 | 2483 | 1083 | 0.55 |
+| Guatemala City | 3598132 | 14.64072 | -90.51327 | 994938 | 3454 | 1100 | 0.29 |
+| Managua | 3617763 | 12.13282 | -86.2504 | 973087 | 3580 | 1096 | 0.30 |
+| Kingston | 3489854 | 17.99702 | -76.79358 | 937700 | 3160 | 1092 | 0.35 |
+| Chihuahua | 4014338 | 28.63528 | -106.08889 | 925762 | 2648 | 1118 | 0.17 |
+| Charlotte | 4460243 | 35.22709 | -80.84313 | 911311 | 2178 | 1080 | 0.35 |
+| Cancún | 3531673 | 21.17429 | -86.84656 | 888797 | 3029 | 1102 | 0.42 |
+| Indianapolis | 4259418 | 39.76838 | -86.15804 | 887642 | 1929 | 1071 | 0.47 |
+| Tegucigalpa | 3600949 | 14.0818 | -87.20681 | 850848 | 3457 | 1097 | 0.45 |
+| San Francisco | 5391959 | 37.77493 | -122.41942 | 827526 | 1967 | 1041 | 0.11 |
+| Hermosillo | 4004898 | 29.08874 | -110.96677 | 812229 | 2584 | 1120 | 0.22 |
+| San Pedro Sula | 3601782 | 15.50585 | -88.02588 | 801259 | 3395 | 1098 | 0.37 |
+| Seattle | 5809844 | 47.60621 | -122.33207 | 780995 | 1359 | 1031 | 0.42 |
+| Winnipeg | 6183235 | 49.8844 | -97.14704 | 749607 | 1373 | 1015 | 0.40 |
+| Torreón | 3981254 | 25.54389 | -103.41898 | 735340 | 2833 | 1114 | 0.37 |
+| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 1979 | 1035 | 0.38 |
+| Washington | 4140963 | 38.89511 | -77.03637 | 689545 | 1875 | 1078 | 0.41 |
+| Nashville | 4644585 | 36.16589 | -86.78444 | 689447 | 2174 | 1069 | 0.55 |
+| Oklahoma City | 4544349 | 35.46756 | -97.51643 | 681054 | 2228 | 1050 | 0.35 |
+| Vancouver | 6173331 | 49.24966 | -123.11934 | 662248 | 1237 | 1030 | 0.66 |
+| Acapulco | 3533462 | 16.84942 | -99.90891 | 658609 | 3385 | 1107 | 0.50 |
+| Boston | 4930956 | 42.35843 | -71.05977 | 653833 | 1634 | 1076 | 0.22 |
+| Portland | 5746545 | 45.52345 | -122.67621 | 652503 | 1541 | 1038 | 0.51 |
+| Detroit | 4990729 | 42.33143 | -83.04575 | 645705 | 1749 | 1072 | 0.47 |
+| Las Vegas | 5506956 | 36.17497 | -115.13722 | 641903 | 2154 | 1044 | 0.29 |
+| Memphis | 4641239 | 35.14953 | -90.04898 | 633104 | 2233 | 1062 | 0.11 |
+| Albuquerque | 5454711 | 35.08449 | -106.65114 | 564559 | 2221 | 1047 | 0.48 |
+| Santiago de Cuba | 3536729 | 20.02287 | -75.82171 | 555865 | 3038 | 1088 | 0.25 |
+| Tucson | 5318313 | 32.22174 | -110.92648 | 542629 | 2401 | 1046 | 0.43 |
+| Fresno | 5350937 | 36.74773 | -119.77237 | 542107 | 2029 | 1042 | 0.41 |
+| Québec | 6325494 | 46.81228 | -71.21454 | 531902 | 1327 | 1008 | 0.52 |
+| San Salvador | 3583361 | 13.68935 | -89.18718 | 525990 | 3516 | 1099 | 0.21 |
+| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 2298 | 1081 | 0.54 |
+| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 2729 | 1085 | 0.28 |
+| Omaha | 5074472 | 41.25626 | -95.94043 | 486051 | 1923 | 1054 | 0.54 |
+| Kansas City | 4393217 | 39.09973 | -94.57857 | 475378 | 2046 | 1052 | 0.48 |
+| Halifax | 6324729 | 44.64269 | -63.57688 | 471559 | 1393 | 1004 | 0.50 |
+| Veracruz | 3514783 | 19.18095 | -96.1429 | 428323 | 3205 | 1105 | 0.28 |
+| San Juan | 4568127 | 18.46633 | -66.10572 | 418140 | 2986 | 1090 | 0.43 |
+| Tampa | 4174757 | 27.94752 | -82.45843 | 414547 | 2605 | 1084 | 0.28 |
+| Minneapolis | 5037649 | 44.97997 | -93.26384 | 410939 | 1620 | 1058 | 0.50 |
+| Panama City | 3703443 | 8.9936 | -79.51973 | 408168 | 3708 | 1093 | 0.38 |
+| Wichita | 4281730 | 37.69224 | -97.33754 | 396119 | 2106 | 1051 | 0.28 |
+| Mazatlán | 3996322 | 23.22163 | -106.41885 | 381583 | 2953 | 1115 | 0.15 |
+| Cleveland | 5150529 | 41.4995 | -81.69541 | 365379 | 1810 | 1073 | 0.22 |
+| New Orleans | 4335045 | 29.95465 | -90.07507 | 362701 | 2538 | 1067 | 0.19 |
+| Villahermosa | 3514670 | 17.98625 | -92.93928 | 353577 | 3268 | 1104 | 0.45 |
+| Camagüey | 3566067 | 21.38083 | -77.91694 | 347562 | 2976 | 1087 | 0.31 |
+| San José | 3621849 | 9.93388 | -84.08489 | 335007 | 3704 | 1095 | 0.20 |
+| Cincinnati | 4508722 | 39.12711 | -84.51439 | 311097 | 1992 | 1070 | 0.47 |
+| Tampico | 3516355 | 22.28519 | -97.87777 | 309003 | 3020 | 1109 | 0.29 |
+| Pittsburgh | 5206379 | 40.44062 | -79.99589 | 304391 | 1873 | 1074 | 0.47 |
+| Anchorage | 5879400 | 61.21806 | -149.90028 | 289600 | 254 | 1022 | 0.38 |
+| St. Louis | 4407066 | 38.62727 | -90.19789 | 279695 | 2049 | 1061 | 0.35 |
+| Saskatoon | 6141256 | 52.13238 | -106.66892 | 266141 | 1246 | 1018 | 0.41 |
+| Reno | 5511077 | 39.52963 | -119.8138 | 264165 | 1907 | 1040 | 0.47 |
+| Oaxaca | 3522507 | 17.06025 | -96.72544 | 255029 | 3327 | 1106 | 0.32 |
+| La Paz | 4000900 | 24.14231 | -110.31316 | 250141 | 2888 | 1117 | 0.43 |
+| Norfolk | 4776222 | 36.84681 | -76.28522 | 238005 | 1998 | 1079 | 0.27 |
+| Boise | 5586437 | 43.6135 | -116.20345 | 235684 | 1666 | 1037 | 0.41 |
+| Spokane | 5811696 | 47.65966 | -117.42908 | 229447 | 1422 | 1032 | 0.31 |
+| Regina | 6119109 | 50.45008 | -104.6178 | 226404 | 1308 | 1017 | 0.39 |
+| Salt Lake City | 5780993 | 40.76078 | -111.89105 | 215548 | 1852 | 1036 | 0.47 |
+| Des Moines | 4853828 | 41.60054 | -93.60911 | 214133 | 1864 | 1053 | 0.07 |
+| Little Rock | 4119403 | 34.74648 | -92.28959 | 202591 | 2292 | 1063 | 0.38 |
+| Amarillo | 5516233 | 35.222 | -101.8313 | 198645 | 2225 | 1049 | 0.50 |
+| Birmingham | 4049979 | 33.52066 | -86.80249 | 196357 | 2296 | 1068 | 0.28 |
+| Sudbury | 5964700 | 46.49 | -80.99001 | 166004 | 1505 | 1012 | 0.20 |
+| Savannah | 4221552 | 32.08354 | -81.09983 | 147780 | 2362 | 1082 | 0.42 |
+| Kelowna | 5990579 | 49.88307 | -119.48568 | 144576 | 1300 | 1029 | 0.52 |
+| Cap-Haïtien | 3728474 | 19.75938 | -72.19815 | 134815 | 2981 | 1089 | 0.48 |
+| Midland | 5526337 | 31.99735 | -102.07791 | 132524 | 2407 | 1048 | 0.54 |
+| Zacatecas | 3979844 | 22.76843 | -102.58141 | 129011 | 3016 | 1112 | 0.54 |
+| Fargo | 5059163 | 46.87719 | -96.7898 | 118523 | 1556 | 1057 | 0.26 |
+| Billings | 5640350 | 45.78329 | -108.50069 | 117116 | 1611 | 1034 | 0.30 |
+| St. John's | 6324733 | 47.56494 | -52.70931 | 110525 | 970 | 1001 | 0.40 |
+| Thunder Bay | 6166142 | 48.38202 | -89.25018 | 108843 | 1438 | 1014 | 0.46 |
+| Sydney | 6354908 | 46.1351 | -60.1831 | 105968 | 1211 | 1003 | 0.23 |
+| Duluth | 5024719 | 46.78327 | -92.10658 | 86110 | 1559 | 1059 | 0.25 |
+| Moncton | 6076211 | 46.09454 | -64.7965 | 86106 | 1331 | 1005 | 0.45 |
+| David | 3711668 | 8.42729 | -82.43085 | 82907 | 3766 | 1094 | 0.42 |
+| Medford | 5740099 | 42.32652 | -122.87559 | 79805 | 1662 | 1039 | 0.45 |
+| Prince George | 6113365 | 53.9166 | -122.75301 | 78943 | 994 | 1025 | 0.38 |
+| Bismarck | 5688025 | 46.80833 | -100.78374 | 75092 | 1554 | 1056 | 0.12 |
+| Rapid City | 5768233 | 44.08054 | -103.23101 | 73569 | 1736 | 1055 | 0.31 |
+| Missoula | 5666639 | 46.87215 | -113.994 | 71022 | 1486 | 1033 | 0.44 |
+| Fort McMurray | 5955895 | 56.72676 | -111.38103 | 66573 | 939 | 1019 | 0.25 |
+| Belize City | 3582677 | 17.49952 | -88.19756 | 65222 | 3272 | 1101 | 0.43 |
+| Timmins | 6166739 | 48.46686 | -81.33312 | 41788 | 1382 | 1013 | 0.39 |
+| Fairbanks | 5861897 | 64.83778 | -147.71639 | 32325 | 73 | 1021 | 0.36 |
+| Sept-Îles | 6144312 | 50.20011 | -66.38208 | 28534 | 1084 | 1006 | 0.38 |
+| Whitehorse | 6180550 | 60.71611 | -135.05375 | 28201 | 503 | 1023 | 0.27 |
+| Fort St. John | 5955960 | 56.24988 | -120.85292 | 21465 | 874 | 1026 | 0.40 |
+| Yellowknife | 6185377 | 62.45411 | -114.37248 | 20340 | 572 | 1020 | 0.31 |
+| Corner Brook | 5927969 | 48.95001 | -57.95202 | 19316 | 1029 | 1002 | 0.48 |
+| Prince Rupert | 6113406 | 54.31507 | -130.32098 | 14708 | 929 | 1024 | 0.41 |
+| Thompson | 6165406 | 55.7435 | -97.85579 | 13678 | 1007 | 1016 | 0.24 |
+| Labrador City | 5994839 | 52.94626 | -66.91137 | 7220 | 961 | 1007 | 0.16 |
+| Buffalo | 5110629 | 42.88645 | -78.87837 | 258071 | 1690 | 1075 | 0.50 |
+| Culiacán | 4012176 | 24.80209 | -107.39421 | 808416 | 2891 | 1116 | 0.46 |
+| León | 3998655 | 21.12183 | -101.68253 | 1579803 | 3079 | 1110 | 0.43 |
+
 ## North America
 
 38x41 hexes. Generated map, not an official sheet. 165 km from hex to hex. Ferries: Miami-Havana, former steamer route, 1935-1950; New York-Santiago de Cuba, former steamer route, in timetables of 1916, 1922, 1933-1936 and 1939.
