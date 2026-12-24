@@ -661,3 +661,162 @@ Not re-run: reviewer C's bot series (start win shares, length); only the validat
 - Huelva sits in group 6 with Portugal though it is in Andalucía (group 5 is full).
 - Start balance without Lisboa is untested; Portugal has no start.
 - Palma and Tangier can only be run to after a ferry is bought.
+
+# Northern Sweden
+
+Designed for this game as the northern companion of the official South Sweden map, from real geographical data, and accepted by three independent reviews (numbers, geography, play) after one revision. The board is turned: up is about 25 degrees east of north.
+
+This describes the map as it stands after revision 2. What changed, point by point, is in "Revision 2" at the end.
+The first version is kept as rev1-norrland-map.json, rev1-norrland.jpg and rev1-DESIGN.md.
+
+## Area and purpose
+The companion to the official South Sweden map, which stops at about Särna–Bollnäs–Söderhamn. This one runs from Gävle and Mora
+(bottom) to Kiruna, Riksgränsen and Pajala (top): the Gulf of Bothnia coast with its string of towns on the right, the fjäll
+towards Norway on the left, the parallel rivers between, and the thinly settled inland-line country.
+Särna, Mora, Bollnäs, Söderhamn and Gävle are on both maps. Norway and Finland are `abroad`.
+
+## Frame and scale
+- **25 x 51** pointy-top hexes, **20 km per hex** (rows 17.3 km apart). South Sweden is about 15.7 km per hex.
+- Azimuthal equidistant projection about 64.505 N, 17.445 E; **the board is turned 25 degrees**: up is 25 degrees east of north,
+  so that Norrland stands upright and fits the official height. The board is a window (columns 2-26, rows 0-50) of a 27 x 52
+  base grid about that centre; hex (r, c) here is hex (r, c+2) of revision 1.
+- Town latitude limit 60.6 N (Dalarna county 60.95 N: Mora and Särna in, Falun and Borlänge out).
+
+## Data sources
+| Data | Source | Licence / attribution |
+|---|---|---|
+| Land, lakes, borders, river centre lines, railways (all 1:10m) | Natural Earth, github.com/nvkelso/natural-earth-vector (geojson) | Public domain. "Made with Natural Earth." |
+| Places and population | GeoNames cities500.zip and SE.zip, retrieved 2026-12-23 | CC BY 4.0. "© GeoNames" |
+| Elevation | Terrain Tiles (Tilezen/Mapzen terrarium), zoom 6, 25 tiles | Open; Mapzen terrain tiles: EU-DEM (Copernicus, funded by the European Union), ETOPO1 (NOAA), GMTED2010 and SRTM (USGS) |
+
+Credit line in the map file: `Northern Sweden: generated map. Made with Natural Earth; places © GeoNames (CC BY 4.0); terrain: Mapzen terrain tiles (EU-DEM/Copernicus, ETOPO1, GMTED2010, SRTM).`
+
+## Rules and thresholds (src/stage1.py measures, src/stage2.py designs, src/finish.py numbers and writes)
+- **Water**: a hex is `~` when at least half of it is sea or a Natural Earth lake. A lake of at least 400 km² with no water hex gets one, the hex holding most of it, if that is at least 0.4 of the hex: Storsjön at (37,7) (share 0.455). Three lake hexes in all (Uddjaure/Hornavan, Storsjön, Siljan).
+- **Home / abroad**: a land hex is home when at least half its land is in Sweden; the hex of Riksgränsen is made home.
+- **Hills** have two kinds.
+  - *Fjäll*: mean elevation of the hex at least 550 m (207 home hexes), **unless a main valley runs through it**: a Natural Earth river of scalerank <= 10 runs along the hex and the hex's 20th-percentile elevation is under 700 m, or its 10th-percentile elevation (the valley floor) is under 500 m. 179 hexes (Norway included) are valleys by this rule.
+  - *Ridge* (outside the fjäll): relief (95th minus 5th percentile) at least 250 m, or mean at least 8 m above the mean of the land within two hexes (221 home hexes before corridors).
+- **Railway corridors**: a fjäll hex crossed by any Natural Earth railway, or a ridge hex crossed by one of scalerank <= 8 (the main lines and the inland line; branches of rank 9-10 not), is plain: 95 hexes.
+- **Tidying**: the hex under a town is plain (none needed); hill hexes with no hill neighbour are removed (11); plain home country of 3 hexes or fewer that is cut off from every town is filled (3 hexes: (0,11), (4,18), (5,18)). One larger cut-off piece is left: the Gäddede valley, 5 hexes.
+- **Rivers**: each Natural Earth river line becomes a chain of hex sides (nearest hex corner to each point along it, corners joined along sides). Kept, for rivers of scalerank <= 10: sides whose two hexes are land and at most 5 hexes from the Gulf of Bothnia; further inland as far as the furthest town standing on the river, up to 8 hexes from the sea (reached: Tornelven 8, Vindel 7, Ljungan 6, Ljusnan 8; i.e. the Torne to Pajala, the Ume to Lycksele, the Ljungan to Ånge, the Ljusnan to Sveg); and every side where the river is the national border (the Torne and Muonio to the top of the board). Pieces of one river one or two sides apart are joined (2 sides). A chain that ends within 2 hexes of the sea without touching it is carried on by the shortest way along land sides to a corner that touches a sea hex (9 sides, at most 4 per river). Chains that still do not reach the gulf are dropped (11 sides: the Klarälven border piece by Särna and upper tributary pieces). Result: 12 chains of 24, 23, 18, 11, 11, 11, 11, 10, 10, 10, 9, 3 sides, every one ending at the sea.
+- **Towns**: GeoNames populated places in Gävleborg, Västernorrland, Jämtland, Västerbotten, Norrbotten and northern Dalarna, not on the outermost ring. Largest first: the first 24 at least 1.6 hexes apart, then the largest remaining at least 2.8 hexes from every town chosen, up to 32. Then stations of the official South Sweden sheet on this board that the rule did not choose are added: Särna. A town whose hex is water or foreign moves to the nearest home neighbour (Härnösand, Haparanda).
+- **Touching towns**: where two towns sit on touching hexes, one moves to a free home hex in or next to its true hex that touches no town, if that keeps it within 0.75 hexes of its true place and on the coast if it was; the smallest error wins. Moves: Älvsbyn to (15,15) (error 0.54); Bollnäs to (45,15) (error 0.65). Left touching, no such hex: Kramfors–Härnösand.
+- **Numbers**: 36 over 33 towns; the three largest (Umeå, Luleå, Gävle) hold two. Bands of six numbers by true latitude from north (1x) to south (6x), west to east inside a band; a two-number town that does not fit sends the band's last single town on to the next band.
+- **Starts** (choice): Luleå, Umeå, Sundsvall, Gävle.
+- **Ports** (no number): Riksgränsen, Storlien (border stations); Narvik, Tornio, Vaasa (abroad).
+- **Ferry**: Umeå–Vaasa, shortest chain of sea hexes, usual cost 6 / fee 5.
+- **Special runs** (2 in 7, die 1-6):
+  1. Norway (Narvik): Riksgränsen or Narvik — finish hexes (2,3), (2,2)
+  2. Norway (Trondheim): Storlien or across the border there — finish hexes (38,2), (37,1), (38,1), (39,1)
+  3. Finland by Tornio: across the border at Haparanda — finish hexes (9,21)
+  4. Finland by sea: Vaasa by ferry — finish hexes (28,24)
+  5. South Sweden: Gävle, Bollnäs, Mora, Söderhamn, Särna — finish hexes (48,20), (45,15), (49,12), (45,17), (47,7)
+  6. Bothnian port: Luleå, Umeå, Sundsvall or Gävle — finish hexes (13,18), (26,19), (38,16), (48,20)
+
+## Towns and ports
+| Nos | Place | Source ID | Lat | Lon | Population | Hex | Row,col | Error (hexes) | Note |
+|---|---|---|---|---|---|---|---|---|---|
+| 11 | Kiruna | geonames:605155 | 67.85572 | 20.22513 | 17037 | 83 | 3,8 | 0.11 |  |
+| 12 | Jokkmokk | geonames:2702997 | 66.60665 | 19.82324 | 2794 | 261 | 10,11 | 0.53 |  |
+| 13 | Gällivare | geonames:606086 | 67.13387 | 20.65278 | 10362 | 186 | 7,11 | 0.38 |  |
+| 14 | Pajala | geonames:603761 | 67.21284 | 23.36607 | 2032 | 91 | 3,16 | 0.33 |  |
+| 15 | Kalix | geonames:605393 | 65.85298 | 23.15645 | 7495 | 294 | 11,19 | 0.27 |  |
+| 16 | Haparanda | geonames:605859 | 65.83549 | 24.13676 | 6679 | 271 | 10,21 | 0.71 | moved |
+| 21 | Arvidsjaur | geonames:2725136 | 65.59033 | 19.16682 | 4655 | 437 | 17,12 | 0.29 |  |
+| 22 | Älvsbyn | geonames:606834 | 65.67624 | 21.00162 | 4976 | 390 | 15,15 | 0.54 | moved |
+| 23 | Boden | geonames:606531 | 65.82518 | 21.68864 | 16830 | 341 | 13,16 | 0.33 |  |
+| 24 | Piteå | geonames:603570 | 65.31717 | 21.47944 | 23067 | 418 | 16,18 | 0.31 |  |
+| 25,26 | Luleå | geonames:604490 | 65.58415 | 22.15465 | 77832 | 343 | 13,18 | 0.48 |  |
+| 31 | Storuman | geonames:2671530 | 65.0959 | 17.11731 | 2188 | 559 | 22,9 | 0.41 |  |
+| 32 | Vilhelmina | geonames:2662935 | 64.62417 | 16.65596 | 3572 | 659 | 26,9 | 0.36 |  |
+| 33 | Lycksele | geonames:2693347 | 64.59537 | 18.67351 | 8545 | 588 | 23,13 | 0.48 |  |
+| 34 | Skellefteå | geonames:602913 | 64.75067 | 20.95279 | 35516 | 518 | 20,18 | 0.23 |  |
+| 35,36 | Umeå | geonames:602150 | 63.82842 | 20.25972 | 130224 | 669 | 26,19 | 0.08 |  |
+| 41 | Åre | geonames:9114206 | 63.39911 | 13.07995 | 3552 | 928 | 37,3 | 0.37 |  |
+| 42 | Östersund | geonames:2685750 | 63.1792 | 14.63566 | 49806 | 908 | 36,8 | 0.43 |  |
+| 43 | Strömsund | geonames:2671221 | 63.85206 | 15.55583 | 3690 | 783 | 31,8 | 0.42 |  |
+| 44 | Sollefteå | geonames:2675416 | 63.16667 | 17.26667 | 7399 | 864 | 34,14 | 0.43 |  |
+| 45 | Kramfors | geonames:2699394 | 62.93161 | 17.77646 | 6582 | 866 | 34,16 | 0.36 |  |
+| 46 | Örnsköldsvik | geonames:2686469 | 63.29091 | 18.71525 | 32493 | 791 | 31,16 | 0.47 |  |
+| 51 | Sveg | geonames:2670061 | 62.03407 | 14.36577 | 2543 | 1110 | 44,10 | 0.46 |  |
+| 52 | Ånge | geonames:2725924 | 62.52495 | 15.65904 | 2889 | 986 | 39,11 | 0.28 |  |
+| 53 | Ljusdal | geonames:2694503 | 61.82883 | 16.09126 | 7259 | 1089 | 43,14 | 0.28 |  |
+| 54 | Sundsvall | geonames:2670781 | 62.39129 | 17.3063 | 57606 | 966 | 38,16 | 0.11 |  |
+| 55 | Härnösand | geonames:2707684 | 62.63228 | 17.93794 | 25012 | 891 | 35,16 | 0.73 | moved |
+| 56 | Hudiksvall | geonames:2704613 | 61.72744 | 17.10558 | 16081 | 1067 | 42,17 | 0.09 |  |
+| 61 | Särna | geonames:2679926 | 61.69284 | 13.14257 | 675 | 1182 | 47,7 | 0.08 |  |
+| 62 | Mora | geonames:2691400 | 61.00704 | 14.54316 | 12602 | 1237 | 49,12 | 0.46 |  |
+| 63 | Bollnäs | geonames:2720679 | 61.34817 | 16.39464 | 13716 | 1140 | 45,15 | 0.65 | moved |
+| 64 | Söderhamn | geonames:2676224 | 61.30373 | 17.05921 | 12259 | 1142 | 45,17 | 0.47 |  |
+| 65,66 | Gävle | geonames:2712414 | 60.67452 | 17.14174 | 74884 | 1220 | 48,20 | 0.53 |  |
+| port | Riksgränsen | geonames:2682575 | 68.42643 | 18.1265 | 44 | 53 | 2,3 | 0.3 |  |
+| port | Storlien | geonames:2671907 | 63.31667 | 12.1 | 116 | 952 | 38,2 | 0.4 |  |
+| port | Narvik | geonames:3144987 | 68.43838 | 17.4272 | 14141 | 52 | 2,2 | 0.55 |  |
+| port | Tornio | geonames:634093 | 65.84811 | 24.14662 | 20932 | 246 | 9,21 | 0.36 |  |
+| port | Vaasa | geonames:632978 | 63.096 | 21.61577 | 69819 | 724 | 28,24 | 0.21 |  |
+
+Error = distance from the real position to the centre of the hex used, in hexes. Populations are GeoNames figures, not all on the same basis; only their order is used. Särna (675) is on the board because it is a station of the official southern sheet, not by size.
+
+## Hand choices (everything else follows from the rules above)
+The frame, scale and turn; all thresholds listed; the town counts (24 + 8 + Särna); which towns are starts; the ports; the one ferry; the special-run table; that numbers run by latitude.
+
+## Simplifications and things left as the data gives them
+- Trondheim and Mo i Rana are not places on the board (Trondheim is four hexes inside Norway; a line ends on the first foreign hex).
+- Dropped by spacing: Sandviken, Timrå, Vännäs (1.3 hexes from Umeå), Malmberget, Orsa; Bräcke (1,559) loses to Ånge and Östersund, but its hex is now plain. Arjeplog (1,822) is not a town: it is next in line after Pajala and would need a 34th town and a number taken from Gävle.
+- The Ume is drawn on the north and east side of the Umeå hex, as the Natural Earth line runs, so it is bridged on the way to Skellefteå and not on the way to Örnsköldsvik; the real city centre is on the north bank with the river beside it.
+- Kramfors and Härnösand stay on touching hexes (real distance 34 km; Härnösand's own hex is sea).
+- The Sarek block at rows 7-10, columns 3-8 stays the widest piece of fjäll (3 hexes deep); it really has no valley floor under the thresholds and no road.
+
+## stats.js against the official ranges
+| | revision 2 | revision 1 | official |
+|---|---|---|---|
+| size | 25 x 51 | 27 x 52 | 25-46 x 26-52 |
+| home hexes | 779 | 797 | 480-1300 |
+| sea / abroad | 20% / 19% | 19% / 24% | 2-44% / 0-29% |
+| hills of home | 31% | 38% | 20-46% |
+| lone hills | 0% | 0% | 0-22% |
+| river sides per 100 | 19.4 | 17.8 | 6-26 |
+| towns / stations | 33 / 36 (Luleå, Umeå, Gävle 2 each) | 32 / 36 | 28-35 with 36 |
+| nearest town | min 1.0, median 2.6, max 6.1 | same | median 2.0-3.6 |
+| towns on hill | 0 | 0 | 0 |
+| coast towns | 39% | 38% | 0-65% |
+| starts / ports / ferries / specials | 4 / 5 / 1 / 6 | 5 / 5 / 1 / 6 | 2-10 / 0-27 / 0-10 / 6 |
+
+Validator: `OK Northern Sweden 25x51 33 towns 36 stations 151 river sides .678 M347 ~250 | laurin: 14 building rounds, 21 races, coins 233/189/161, 1967 ms | schmidt: 22 building rounds, 21 races, coins 277/182/224, 2003 ms`
+
+## Revision 2: answers to the reviews
+
+1. **Mountain wall broken up.** New valley rule for the fjäll (above) replaces "mean >= 550 m or relief >= 280 m". Ridges were made a little more sensitive (35 m to 8 m above surroundings, relief 280 to 250 m) to keep the hill share. Measures, with the reviewers' own scripts (review-a/m.js, review-b/look.py) and mine:
+
+   | measure | revision 1 | revision 2 | target |
+   |---|---|---|---|
+   | hill hexes with all six neighbours hill (A's count / B's count) | 39% / 27% | **7% / 3%** (mine, any-country neighbours: 6.6%) | <= 12% |
+   | deepest hill hex | 6 / 7 | **3** / 3 (mine, to any non-hill hex: 2) | 3-4 |
+   | hill hexes 3 or more deep | 21% | **0%** | 0-1% |
+   | mean hill neighbours per hill hex | 3.96 | **2.71** (A's count) | 1.6-3.7 |
+   | largest range, share of hills | 51% | **14%** | - |
+   | hill share of home | 38% | **31%** | 30-40% |
+   | lone hills | 0 | 0 | few |
+   | plain pockets without a town | 3 single hexes | **1, of 5 hexes (the Gäddede valley)** | joined or filled |
+
+   Valleys now open: the Ume valley by Tärnaby, the Lule valleys towards Kvikkjokk and Stora Sjöfallet, the Härjedalen valley through Funäsdalen and Hede, Idre beside Särna, the Vindel and Pite valleys. The Gäddede valley is five plain hexes ((27,3), (28,3), (28,4), (29,4), (30,5)) reached only over a hill hex; the one-hex pockets of revision 1 there are now part of it. A two-hex piece by the Torne and one hex at the top edge were filled by the pocket rule. Hemavan's hex (20,3) stays fjäll (valley floor about 510 m in the data); Tärnaby's (21,3) is open. Valleys reach foreign hexes in several places; that no longer matters for play, because there is no "any Norwegian hex" run and a line ends on the first foreign hex.
+2. **Main lines opened.** The corridor rule now also covers ridge hexes on Natural Earth railways of scalerank <= 8. The Ljungan line hexes (39,12)-(39,14), Bräcke (38,11), Ragunda–Långsele, Bastuträsk (21,16) and Kåbdalis (13,12) are plain. With reviewer B's chk.py: northern main line 62 for 43 hexes (ratio 1.44, was 1.77); Sundsvall–Storlien 21 for 17 (1.24, was 2.0); coast line 36 for 23 (1.57, now paying for its bridges); ore line 1.18; inland line 1.04.
+3. **Rivers reach the sea.** Every chain now ends at a corner touching a sea hex. With B's chk3.py, cheapest link / cheapest without crossing a river: Gävle–Söderhamn 6/30, Hudiksvall–Sundsvall 6/17, Sundsvall–Härnösand 5/16 (Indal), Kramfors–Örnsköldsvik 6/14 (Ångerman), Umeå–Skellefteå 8/17 (Ume), Skellefteå–Piteå 6/15, Piteå–Luleå 5/12 (Lule), Luleå–Kalix 7/20, Kalix–Haparanda 4/16. Not bridged: Söderhamn–Hudiksvall (no big river there), Härnösand–Kramfors (same bank), and Örnsköldsvik–Umeå 5/5 (see "left as the data gives them"). The orphan piece of the upper Ångerman is gone (chains must reach the gulf).
+4. **Touching pairs.** By the new rule Bollnäs moved to (45,15) and Älvsbyn to (15,15): the same two hexes reviewer A proposed (1232 and 422 in the old numbering). Kramfors–Härnösand is the one pair left. Towns with a neighbour under 1.5 hexes: 2 of 33 (6%).
+5. **Special runs.** Reviewer C's table adopted: Narvik (Riksgränsen or Narvik), Trondheim (Storlien or the three Norwegian hexes beside it), Finland by Tornio, Finland by the Vaasa ferry, South Sweden (now with Särna), Bothnian port. No "any Norwegian hex" run. Not re-tested in bot games by me beyond the validator's two.
+6. **Starts.** Luleå, Umeå, Sundsvall, Gävle. Östersund is no longer a start.
+
+Optional points:
+- Storsjön: done by rule, one lake hex at (37,7) beside Östersund.
+- Särna: added (rule: stations of the official southern sheet on this board). Sundsvall gave up its second number for it; Umeå, Luleå and Gävle keep two. Arjeplog: not added (see above).
+- Trim: two columns off the left (25 wide, the official minimum) and the bottom row (51 high; Mora stays one row inside the edge). Abroad 24% to 19%; foreign hexes 3 or more from home 14% to 8% of the board.
+- Åre's tens digit: numbers now run by true latitude, which puts Åre, Östersund, Strömsund, Sollefteå, Kramfors and Örnsköldsvik in the 4x band, as reviewer A suggested.
+- Torne along the border: done by the border-river rule, to row 0.
+- Rivers further inland where a town stands on them: done (Lycksele, Sveg, Ånge, Pajala), so the chains are 9 to 24 sides and no longer start at one distance.
+- Not done: more hills in the Mora–Gävle overlap beyond what the lower ridge threshold gives; a north arrow (the renderer has none; the turn is in the map file's notes).
+
+## Uncertain
+- Thresholds were tuned against the reviewers' measures; other values near them give similar maps. The 8 m ridge threshold is low: it marks any hex noticeably above its surroundings, which is what gives the ridges between the valleys.
+- Natural Earth railways and rivers are generalised to a few km; at 20 km per hex that decides which side of a hex a river runs (Umeå).
+- Play balance of the four starts and the new special table rests on reviewer C's variant tests of revision 1 (four starts: 0.96-1.03 of the table mean; specials not connected 24%); the hills, rivers and two town hexes have changed since.
