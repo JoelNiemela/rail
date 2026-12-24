@@ -1825,6 +1825,117 @@ Maps made by one generator from data by rule (`reference/real-map-scripts/world/
 - Hills are hexes with high relief for their surroundings, joined into ranges. Rivers run on hex sides along the data line; narrow straits are broad river sides.
 - Ferries stand for real routes, running or former. `rise`, `sink` and `course` in the settings are corrections where a hex is too coarse for the true shore or river.
 
+## British Isles
+
+38x49 hexes. Generated map, not an official sheet. 23.5 km from hex to hex. Ferries: Holyhead-Dublin; Pembroke Dock-Rosslare (Wexford); Heysham-Douglas; Stranraer-Belfast (until 2011).
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'british-isles': C(noseaport=['Carlisle'], name='British Isles', box=[-10.7,49.9,1.9,58.8], km=23.5, n=44, home=['GBR','IRL','IMN'], rk=9, starts=['London', 'Birmingham', 'Dublin', 'Manchester', 'Bristol', 'Belfast', 'Newcastle upon Tyne'], hills=.24, small=1, must=['Bristol', 'Cardiff', 'Manchester', 'Liverpool', 'Nottingham', 'Preston', 'Penzance', 'Holyhead', 'Margate'], skip=['Redruth', 'Blackpool', 'Barrow in Furness', 'Fylde', 'Southend-on-Sea', 'Stornoway'], sea=[('Holyhead', 'Dublin'), ('Stranraer', 'Belfast'), ('Heysham', 'Douglas'), ('Pembroke Dock', 'Wexford')], rise=[(54.902, -5.027), (51.588, -2.998)], sink=[(54.55, -5.63)], rename={'Derry': 'Derry/Londonderry'}, runs=[('Any city in Scotland', ['Glasgow', 'Edinburgh', 'Dundee', 'Aberdeen', 'Inverness'])], ferrynotes=['Holyhead-Dublin', 'Pembroke Dock-Rosslare (Wexford)', 'Heysham-Douglas', 'Stranraer-Belfast (until 2011)'], course=[('Trent', 8, [(53.04, -2.164), (52.979, -2.196), (52.932, -2.166), (52.886, -2.105), (52.851, -2.035), (52.805, -1.982), (52.765, -1.88), (52.765, -1.794), (52.759, -1.713), (52.799, -1.653), (52.865, -1.56), (52.86, -1.408), (52.894, -1.296), (52.916, -1.222), (52.974, -1.101), (52.969, -1.052), (52.994, -1.029), (53.058, -0.912), (53.126, -0.803), (53.279, -0.768), (53.323, -0.745), (53.363, -0.763), (53.37, -0.774), (53.38, -0.78), (53.396, -0.774), (53.42, -0.789), (53.44, -0.802), (53.483, -0.78), (53.543, -0.739), (53.692, -0.706), (53.7, -0.6), (53.71, -0.45), (53.715, -0.3)])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 1513 | 41, 42, 43, 44 | 0.46 |
+| Birmingham | 2655603 | 52.48142 | -1.89983 | 1157603 | 1318 | 31, 32 | 0.41 |
+| Dublin | 2964574 | 53.33306 | -6.24889 | 1024027 | 1154 | 62, 63 | 0.48 |
+| Glasgow | 2648579 | 55.86515 | -4.25763 | 626410 | 627 | 14 | 0.17 |
+| Manchester | 2643123 | 53.48095 | -2.23743 | 568996 | 1126 | 24 | 0.34 |
+| Sheffield | 2638077 | 53.38297 | -1.4659 | 556500 | 1167 | 25 | 0.44 |
+| Leeds | 2644688 | 53.79648 | -1.54785 | 536280 | 1052 | 22 | 0.30 |
+| Edinburgh | 2650225 | 55.95206 | -3.19648 | 514990 | 630 | 13 | 0.33 |
+| Liverpool | 2644210 | 53.41058 | -2.97794 | 496770 | 1124 | 23 | 0.50 |
+| Bristol | 2654675 | 51.45523 | -2.59665 | 479024 | 1544 | 52 | 0.14 |
+| Cardiff | 2653822 | 51.48 | -3.18 | 372089 | 1542 | 52 | 0.35 |
+| Belfast | 2655984 | 54.59682 | -5.92541 | 348005 | 888 | 65 | 0.07 |
+| Nottingham | 2641170 | 52.9536 | -1.15047 | 323632 | 1244 | 26 | 0.18 |
+| Reading | 2639577 | 51.45625 | -0.97113 | 318014 | 1549 | 51 | 0.15 |
+| Hull | 2645425 | 53.7446 | -0.33525 | 314018 | 1056 | 21 | 0.48 |
+| Preston | 2639912 | 53.76282 | -2.70452 | 313332 | 1049 | 23 | 0.48 |
+| Swansea | 2636432 | 51.62079 | -3.94323 | 300352 | 1502 | 53 | 0.49 |
+| Newcastle upon Tyne | 2641673 | 54.97328 | -1.61396 | 300125 | 824 | 16 | 0.24 |
+| Brighton | 2654710 | 50.82838 | -0.13947 | 283870 | 1665 | 45 | 0.18 |
+| Southampton | 2637487 | 50.90395 | -1.40428 | 269781 | 1661 | 46 | 0.19 |
+| Plymouth | 2640194 | 50.37153 | -4.14305 | 260203 | 1768 | 55 | 0.49 |
+| Stoke-on-Trent | 2636841 | 53.00415 | -2.18538 | 258366 | 1241 | 26 | 0.31 |
+| Milton Keynes | 2642465 | 52.04172 | -0.75583 | 256385 | 1435 | 33 | 0.29 |
+| Cork | 2965140 | 51.89797 | -8.47061 | 224004 | 1412 | 56 | 0.51 |
+| Swindon | 2636389 | 51.55797 | -1.78116 | 201669 | 1508 | 51 | 0.43 |
+| Aberdeen | 2657832 | 57.14369 | -2.09814 | 198590 | 366 | 12 | 0.16 |
+| Ipswich | 2646057 | 52.05917 | 1.15545 | 178835 | 1403 | 36 | 0.20 |
+| Peterborough | 2640354 | 52.57364 | -0.24777 | 163379 | 1323 | 34 | 0.40 |
+| Dundee | 2650752 | 56.46913 | -2.97489 | 148210 | 516 | 12 | 0.19 |
+| Cambridge | 2653941 | 52.2 | 0.11667 | 145674 | 1400 | 34 | 0.32 |
+| Norwich | 2641181 | 52.62783 | 1.29834 | 143135 | 1289 | 35 | 0.40 |
+| Middlesbrough | 2642607 | 54.57623 | -1.23483 | 142707 | 901 | 16 | 0.09 |
+| Exeter | 2649808 | 50.7236 | -3.52751 | 130709 | 1693 | 54 | 0.40 |
+| Limerick | 2962943 | 52.66472 | -8.62306 | 102287 | 1260 | 61 | 0.22 |
+| Galway | 2964180 | 53.27245 | -9.05095 | 85910 | 1146 | 61 | 0.44 |
+| Derry/Londonderry | 2643736 | 54.9981 | -7.30934 | 83652 | 808 | 66 | 0.45 |
+| Carlisle | 2653775 | 54.8951 | -2.9382 | 78470 | 820 | 15 | 0.40 |
+| Margate | 2643044 | 51.38132 | 1.38617 | 63322 | 1556 | 36 | 0.23 |
+| Waterford | 2960992 | 52.25833 | -7.11194 | 60079 | 1379 | 56 | 0.31 |
+| Weymouth | 2634202 | 50.61448 | -2.45991 | 53416 | 1697 | 54 | 0.76 |
+| Inverness | 2646088 | 57.47908 | -4.22398 | 47790 | 285 | 11 | 0.40 |
+| Douglas | 3042237 | 54.15 | -4.48333 | 26218 | 968 | 64 | 0.43 |
+| Penzance | 2640377 | 50.11861 | -5.53715 | 19872 | 1801 | 55 | 0.47 |
+| Holyhead | 2646686 | 53.30621 | -4.63211 | 11431 | 1158 | 64 | 0.13 |
+
+## China and Taiwan
+
+49x43 hexes. Generated map, not an official sheet. 112 km from hex to hex. Ferries: Fuzhou-Taipei, stands for Pingtan-Taipei, ferry 2013-2020; Xiamen-Taichung, ferry, 2009-2020.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+
+Settings: `'china': C(name='China and Taiwan', box=[78,18,129,53.5], km=112, n=45, hills=.31, hring=5, hfloor=.28, hloc=1.9, home=['CHN','TWN','HKG','MAC'], rk=4, rivers=20, starts=['Shanghai', 'Wuhan', 'Guangzhou', 'Beijing'], near=1, must=['Shanghai', 'Hong Kong', 'Guangzhou', 'Nanjing', 'Hangzhou', 'Qingdao', 'Xuzhou', 'Dalian', 'Lhasa', 'Golmud', 'Korla', 'Hami', 'Zhangye', 'Qiqihar', 'Hailar'], skip=['Yunfu', 'Bazhong', 'Huocheng', 'Shiyan', 'Yantai', 'Baoshan', 'Fuyang', 'Lianyungang', 'Wenzhou', 'Nyingchi', 'Gujangbagh'], sea=[('Fuzhou', 'Taipei'), ('Xiamen', 'Taichung')], norun=['Taiwan', 'Any capital city'], ferrynotes=['Fuzhou-Taipei, stands for Pingtan-Taipei, ferry 2013-2020', 'Xiamen-Taichung, ferry, 2009-2020'], river=['Yangtze', 'Huang', 'Pearl'], dry=['Mekong', 'Brahmaputra', 'Salween', 'Irtysh', 'Indus', 'Huai', 'Xi', 'Xun', 'Quan', 'Hongshui', 'Nanpan'], course=[('Pearl', 4, [(25.88, 103.92), (25.67, 103.85), (25.30, 103.86), (25.09, 103.78), (24.97, 103.59), (25.01, 103.36), (24.87, 103.16), (24.67, 103.04), (24.45, 103.11), (24.23, 103.10), (24.00, 103.15), (23.80, 103.23), (23.88, 103.43), (24.00, 103.63), (24.20, 103.73), (24.38, 103.89), (24.45, 104.11), (24.56, 104.35), (24.72, 104.51), (24.64, 104.72), (24.77, 104.93), (24.95, 105.10), (24.94, 105.33), (24.81, 105.54), (24.74, 105.76), (24.65, 106.00), (24.78, 106.18), (24.98, 106.31), (25.08, 106.52), (25.18, 106.78), (25.07, 107.02), (24.93, 107.21), (24.75, 107.33), (24.51, 107.46), (24.33, 107.59), (24.11, 107.49), (23.94, 107.62), (23.80, 107.81), (23.80, 108.03), (23.91, 108.23), (24.05, 108.40), (23.98, 108.61), (23.84, 108.80), (23.65, 108.92), (23.73, 109.15), (23.75, 109.40), (23.68, 109.61), (23.47, 109.74), (23.45, 109.98), (23.53, 110.19), (23.53, 110.41), (23.45, 110.62), (23.44, 110.85), (23.45, 111.07), (23.48, 111.30), (23.37, 111.50), (23.18, 111.61), (23.14, 111.88), (23.09, 112.10), (23.16, 112.32), (23.12, 112.54), (23.17, 112.77), (23.04, 112.98), (23.04, 113.21), (22.95, 113.62)])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 1313 | 35, 36 | 0.44 |
+| Chongqing | 1814906 | 29.56026 | 106.55771 | 22000000 | 1447 | 61, 62 | 0.51 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 1397 | 63, 64 | 0.29 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 867 | 23, 24 | 0.49 |
+| Guangzhou | 1809858 | 23.11667 | 113.25 | 18676605 | 1797 | 53, 54 | 0.36 |
+| Wuhan | 1791247 | 30.58333 | 114.26667 | 13739000 | 1405 | 43 | 0.53 |
+| Xi’an | 1790630 | 34.25833 | 108.92861 | 12952907 | 1205 | 15 | 0.31 |
+| Hangzhou | 1808926 | 30.29365 | 120.16142 | 11936010 | 1361 | 41 | 0.19 |
+| Harbin | 2037013 | 45.75 | 126.65 | 10009854 | 432 | 26 | 0.45 |
+| Nanjing | 1799962 | 32.06167 | 118.77778 | 9314685 | 1311 | 42 | 0.51 |
+| Shenyang | 2034937 | 41.79222 | 123.43278 | 9070093 | 725 | 31 | 0.39 |
+| Jinan | 1805753 | 36.66833 | 116.99722 | 8352574 | 1015 | 34 | 0.35 |
+| Taipei | 1668341 | 25.05306 | 121.52639 | 7871900 | 1657 | 51 | 0.01 |
+| Dalian | 1814087 | 38.91222 | 121.60222 | 7450785 | 871 | 32 | 0.37 |
+| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 1847 | 52 | 0.41 |
+| Qingdao | 1797929 | 36.06488 | 120.38042 | 7172451 | 1066 | 33 | 0.41 |
+| Zhengzhou | 1784658 | 34.75778 | 113.64861 | 6650532 | 1159 | 16 | 0.04 |
+| Nanning | 1799869 | 22.81667 | 108.31667 | 5977185 | 1841 | 55 | 0.20 |
+| Kunming | 1804651 | 25.03889 | 102.71833 | 5950578 | 1738 | 65 | 0.36 |
+| Changchun | 2038180 | 43.88 | 125.32278 | 5691024 | 578 | 26 | 0.29 |
+| Taiyuan | 1793511 | 37.86944 | 112.56028 | 5305061 | 962 | 21 | 0.46 |
+| Xiamen | 1790645 | 24.47979 | 118.08187 | 4617251 | 1703 | 46 | 0.50 |
+| Guiyang | 1809461 | 26.58333 | 106.71667 | 4506134 | 1644 | 56 | 0.43 |
+| Lanzhou | 1804430 | 36.05701 | 103.83987 | 4359446 | 1103 | 14 | 0.48 |
+| Fuzhou | 1810821 | 26.06139 | 119.30611 | 4094491 | 1606 | 46 | 0.41 |
+| Ürümqi | 1529102 | 43.80096 | 87.60046 | 4054000 | 601 | 12 | 0.13 |
+| Datong | 2037799 | 40.09361 | 113.29139 | 3105591 | 864 | 22 | 0.20 |
+| Changsha | 1815577 | 28.19874 | 112.97087 | 3093980 | 1551 | 44 | 0.41 |
+| Haikou | 1809078 | 20.03421 | 110.34651 | 3001600 | 1991 | 55 | 0.30 |
+| Yinchuan | 1786657 | 38.46806 | 106.27306 | 2859074 | 957 | 14 | 0.17 |
+| Baotou | 2038432 | 40.6516 | 109.84389 | 2761700 | 813 | 22 | 0.44 |
+| Kaohsiung | 1673820 | 22.61626 | 120.31333 | 2737660 | 1804 | 51 | 0.26 |
+| Nanchang | 1800163 | 28.68396 | 115.85306 | 2357839 | 1505 | 45 | 0.28 |
+| Ganzhou | 1810638 | 25.84664 | 114.9326 | 1977253 | 1651 | 45 | 0.03 |
+| Guilin | 1809498 | 25.28022 | 110.29639 | 1572300 | 1696 | 56 | 0.39 |
+| Yichang | 1786764 | 30.71444 | 111.28472 | 1350150 | 1403 | 44 | 0.21 |
+| Xuzhou | 10630003 | 34.20442 | 117.28386 | 1253991 | 1162 | 34 | 0.16 |
+| Qiqihar | 2035265 | 47.33922 | 123.96154 | 882364 | 380 | 25 | 0.51 |
+| Lhasa | 1280737 | 29.65 | 91.1 | 867900 | 1434 | 66 | 0.38 |
+| Korla | 1529376 | 41.76055 | 86.15231 | 549324 | 697 | 12 | 0.46 |
+| Zhangye | 1785036 | 38.93417 | 100.45167 | 507433 | 952 | 13 | 0.51 |
+| Kashgar | 1280849 | 39.46718 | 75.98675 | 506640 | 738 | 11 | 0.42 |
+| Hami | 1529484 | 42.83393 | 93.50601 | 246373 | 703 | 13 | 0.23 |
+| Hailar | 2037078 | 49.2 | 119.7 | 211066 | 329 | 25 | 0.29 |
+| Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 1046 | 13 | 0.23 |
+
 ## The Middle East
 
 43x41 hexes. Generated map, not an official sheet. 98 km from hex to hex. Ferries: Bandar Abbas-Dubai: stands for Bandar Abbas-Sharjah, present state unclear; Mersin-Nicosia: stands for Mersin-Famagusta, present state unclear.
@@ -1989,6 +2100,57 @@ Settings: `'south-asia': C(ferrynotes=['Thoothukudi-Colombo: ran in 2011', 'Naga
 | Sukkur | 1164408 | 27.70323 | 68.85889 | 563851 | 747 | 24 | 0.29 |
 | Kandahar | 1138336 | 31.61332 | 65.71013 | 523300 | 401 | 13 | 0.39 |
 | Jaffna | 1242833 | 9.66845 | 80.00742 | 169102 | 2132 | 66 | 0.22 |
+
+## South-East Asia
+
+33x40 hexes. Generated map, not an official sheet. 112 km from hex to hex. Ferries: Bandar Lampung–Jakarta stands for Bakauheni–Merak; Cebu–Cagayan de Oro, Balikpapan–Palu, Malacca–Dumai and Surabaya–Banjarmasin are running; Jakarta–Pontianak: passenger ship by Belitung, running; Sandakan–Zamboanga: irregular; George Town–Medan (Belawan): former ferry; Ho Chi Minh City–Manila: former steamer route Saigon–Manila, 1966.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'south-east-asia': C(name='South-East Asia', box=[93.5,-9.8,127,24.5], km=112,  n=40, home=['MMR','THA','LAO','KHM','VNM','MYS','SGP','IDN','BRN','PHL'], lone=0, islet=8, rk=5, hills=.24, starts=['Medan', 'Jakarta', 'Singapore', 'Ho Chi Minh City', 'Surabaya', 'Bangkok', 'Manila'], skip=['Dili', 'Kendari', 'Miri', 'Malang'], must=['Surat Thani', 'Naga', 'Tacloban', 'Ho Chi Minh City', 'Hat Yai', 'Phnom Penh', 'Palu', 'George Town', 'Manila', 'Cebu City', 'Makassar', 'Manado', 'Denpasar', 'Zamboanga', 'Sandakan', 'Chiang Mai', 'Surabaya', 'Bandar Seri Begawan', 'Nakhon Ratchasima'], rise=[(-0.25, 119.85), (1.15, 124.5), (7.4, 122.1), (7.9, 122.6), (0.5, 120.0), (0.7, 120.8), (0.7, 121.6), (0.7, 122.4), (0.6, 123.2), (0.7, 124.0), (12.8, 124.0), (12.2, 125.0), (11.2, 124.6), (-6.3, 106.1), (-8.3, 114.2)], two=99, ferrynotes=['Bandar Lampung–Jakarta stands for Bakauheni–Merak', 'Cebu–Cagayan de Oro, Balikpapan–Palu, Malacca–Dumai and Surabaya–Banjarmasin are running', 'Jakarta–Pontianak: passenger ship by Belitung, running', 'Sandakan–Zamboanga: irregular', 'George Town–Medan (Belawan): former ferry', 'Ho Chi Minh City–Manila: former steamer route Saigon–Manila, 1966'], river=['Mekong','Ayeyarwady','Hong'], dry=['Chao Phraya', 'Irrawaddy Delta','Salween'], rivers=21, sea=[('Ho Chi Minh City', 'Manila'), ('Bandar Lampung', 'Jakarta'), ('Cebu City', 'Cagayan de Oro'), ('Balikpapan', 'Palu'), ('George Town', 'Medan'), ('Malacca', 'Dumai'), ('Jakarta', 'Pontianak'), ('Surabaya', 'Banjarmasin'), ('Sandakan', 'Zamboanga')], sink=[(2.25, 101.25), (1.3, 102.6), (1.6, 101.95), (0.85, 103.2)]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Ho Chi Minh City | 1566083 | 10.82302 | 106.62965 | 14002598 | 541 | 23, 24, 25, 26 | 0.33 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 1167 | 44, 45 | 0.46 |
+| Hanoi | 1581130 | 21.0245 | 105.84117 | 8053663 | 144 | 16, 21 | 0.14 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 868 | 41 | 0.62 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 403 | 13 | 0.31 |
+| Yangon | 1298824 | 16.80528 | 96.15611 | 4477638 | 299 | 12 | 0.45 |
+| Surabaya | 1625822 | -7.24917 | 112.75083 | 3018022 | 1239 | 51 | 0.47 |
+| Medan | 1214520 | 3.58333 | 98.66667 | 2486283 | 797 | 34 | 0.24 |
+| Davao | 1715348 | 7.07306 | 125.61278 | 1848947 | 691 | 62 | 0.42 |
+| Palembang | 1633070 | -2.91673 | 104.7458 | 1801367 | 1067 | 43 | 0.46 |
+| Semarang | 1627896 | -6.99306 | 110.42083 | 1694740 | 1204 | 46 | 0.47 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 389 | 66 | 0.27 |
+| Phnom Penh | 1821306 | 11.56245 | 104.91601 | 1573544 | 506 | 31 | 0.45 |
+| Makassar | 1622786 | -5.14861 | 119.43194 | 1474393 | 1148 | 54 | 0.60 |
+| Kuala Lumpur | 1735161 | 3.1412 | 101.68653 | 1453975 | 832 | 35 | 0.47 |
+| Da Nang | 1583992 | 16.06778 | 108.22083 | 1276000 | 344 | 22 | 0.35 |
+| Mandalay | 1311874 | 21.97473 | 96.08359 | 1208099 | 102 | 11 | 0.53 |
+| Zamboanga | 1679432 | 6.91028 | 122.07389 | 1018849 | 688 | 63 | 0.15 |
+| Cebu City | 1717512 | 10.31672 | 123.89071 | 965332 | 558 | 64 | 0.44 |
+| Padang | 1633419 | -0.94924 | 100.35427 | 942938 | 963 | 36 | 0.23 |
+| Naypyidaw | 6611854 | 19.745 | 96.12972 | 925000 | 167 | 11 | 0.49 |
+| Vientiane | 1651944 | 17.96667 | 102.6 | 840940 | 273 | 15 | 0.42 |
+| Vinh | 1562798 | 18.67337 | 105.69232 | 790000 | 242 | 15 | 0.48 |
+| Balikpapan | 1650527 | -1.26753 | 116.82887 | 695287 | 979 | 55 | 0.63 |
+| Pontianak | 1630789 | -0.03194 | 109.325 | 686019 | 939 | 42 | 0.40 |
+| Denpasar | 1645528 | -8.65 | 115.21667 | 670210 | 1275 | 52 | 0.22 |
+| Banjarmasin | 1650213 | -3.31987 | 114.59075 | 657663 | 1077 | 53 | 0.42 |
+| Nha Trang | 1572151 | 12.24507 | 109.19432 | 579000 | 477 | 22 | 0.28 |
+| Manado | 1636544 | 1.48218 | 124.84892 | 458582 | 889 | 61 | 0.37 |
+| Sandakan | 1734052 | 5.8402 | 118.1179 | 439050 | 750 | 56 | 0.47 |
+| Palu | 1633034 | -0.90833 | 119.87083 | 389959 | 982 | 55 | 0.37 |
+| Banda Aceh | 1215502 | 5.54167 | 95.33333 | 267962 | 728 | 33 | 0.60 |
+| Tacloban | 1684712 | 11.24333 | 125.00472 | 259353 | 525 | 65 | 0.12 |
+| Hat Yai | 1610780 | 7.00836 | 100.47668 | 191696 | 667 | 32 | 0.38 |
+| Naga | 1698829 | 13.61917 | 123.18139 | 174931 | 425 | 65 | 0.39 |
+| George Town | 1735106 | 5.41123 | 100.33543 | 158336 | 732 | 32 | 0.46 |
+| Surat Thani | 1150515 | 9.14011 | 99.33311 | 132040 | 566 | 33 | 0.51 |
+| Chiang Mai | 1153671 | 18.79038 | 98.98468 | 127240 | 236 | 14 | 0.49 |
+| Nakhon Ratchasima | 1608529 | 14.97066 | 102.10196 | 126391 | 371 | 14 | 0.10 |
+| Bandar Seri Begawan | 1820906 | 4.89035 | 114.94006 | 64409 | 779 | 56 | 0.53 |
 
 ## Sweden
 
