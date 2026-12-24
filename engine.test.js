@@ -2,7 +2,7 @@
 // node engine.test.js rules    only the rules
 // node engine.test.js 2|3|4    only bot games with that many players, to run side by side
 
-require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); if (require('fs').existsSync(__dirname + '/local-maps.js')) require('./local-maps.js'); require('./real-maps.js');
+require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); if (require('fs').existsSync(__dirname + '/local-maps.js')) require('./local-maps.js'); require('./real-maps.js'); require('./solo.js');
 if (process.argv[2] === 'rules') require('./wip-maps.js'); // maps in progress must be sound, but play no test games
 const assert = require('assert'), R = globalThis.Rail, P = R.PRESETS[0], arg = process.argv[2];
 function rules() {
@@ -141,6 +141,40 @@ function rules() {
   assert.deepEqual(R.mapProblems(P.map, 4), []); assert.deepEqual(R.checkMap(JSON.parse(JSON.stringify(P.map))), P.map); assert.deepEqual(R.withStations(P.map), P.map);
   const ed = R.cloneMap(P.map); ed.towns.splice(26, 1); ed.towns.push({ at: 300, name: 'New' }, { at: 340, name: 'Newer' }, { at: 380, name: 'Newest' }, { at: 420, name: 'Last' }); full(R.withStations(ed));
   assert.equal(R.checkMap({ w: 6, h: 6, t: '^'.repeat(36) }).t, 'M'.repeat(36)); assert.throws(() => R.checkMap({ w: 9, h: 9, t: '..' }));
+  { // single player: the score of small networks, worked out by hand
+    const Z = globalThis.Solo, m = R.blankMap(8, 6); m.t = '....MM..' + m.t.slice(8); m.rivers = ['1_2']; m.towns = [{ at: 0, name: 'A' }, { at: 3, name: 'B' }, { at: 40, name: 'C' }];
+    const G = Z.newSolo(m), is = (o, x) => { const q = Z.score(G); for (const k in o) assert.deepEqual(typeof o[k] === 'number' ? +q[k].toFixed(4) : q[k], o[k], k); assert.equal(q.score, Math.round(1e4 * q.connectivity * q.thrift)); };
+    assert.equal(R.me(G).bot, false); is({ score: 0, connectivity: 0, thrift: 1, length: 0, joined: 0, cities: 3, par: 9 }); // A to B 4, round the river, and A to C 5
+    for (const [a, b] of [[0, 1], [1, 2]]) assert.equal(Z.draw(G, a, b), ''); assert.match(Z.draw(G, 1, 0), /already/); assert.match(Z.draw(G, 0, 2), /neighbouring/); is({ score: 0, length: 4, joined: 0 }); // track that joins nothing
+    Z.draw(G, 2, 3); is({ connectivity: .2667, thrift: .7826, length: 5, joined: 2, apart: [40] });
+    for (const [a, b] of [[0, 8], [8, 16], [16, 24], [24, 32], [32, 40]]) Z.draw(G, a, b); const d = Z.survey(G.map).best[1 * 3 + 2]; is({ length: 10, thrift: .6429, joined: 3, apart: [], connectivity: +((4 / 5 + 1 + d / 10) / 3).toFixed(4) }); // B to C goes round by A
+    const net = JSON.parse(JSON.stringify(Z.network(G))), full = Z.score(G); assert.equal(Z.erase(G, 1, 0), ''); assert.match(Z.erase(G, 0, 1), /no track/); is({ joined: 2, length: 9 }); Z.lay(G, net); assert.deepEqual(Z.score(G), full);
+    Z.lay(G, { lines: ['0_1', '0_5', 'x', '7_99'], ferries: [0, 3] }); assert.deepEqual(Z.network(G), { lines: ['0_1'], ferries: [] }); // nonsense is left out
+    // ferries go from port to port for their price; track does not cross the sea, and nobody passes through a hex abroad
+    const F = Z.newSolo(sea()); F.map.towns.splice(2); Z.draw(F, 3, 4); Z.draw(F, 4, 5); Z.draw(F, 5, 6); Z.draw(F, 6, 7); assert.equal(Z.score(F).joined, 0); assert.match(Z.draw(F, 0, 1), /sea/);
+    assert.equal(Z.ferry(F, 0), ''); { const q = Z.score(F); assert.deepEqual([q.length, q.joined, Z.ferryLength(F.map, 0)], [10, 2, 6]); } Z.ferry(F, 0); assert.equal(Z.score(F).length, 4); assert(Z.ferry(F, 9));
+    const X = R.blankMap(8, 6); X.towns = [{ at: 0, name: 'A' }, { at: 2, name: 'B' }, { at: 40, name: 'C' }]; X.abroad = [[1, 1]]; const Y = Z.newSolo(X); assert.equal(Z.draw(Y, 0, 1), ''); Z.draw(Y, 1, 2); assert.equal(Z.score(Y).joined, 0); assert(Z.survey(Y.map).best[1] > 2);
+    assert.equal(Z.mapKey(m), Z.mapKey({ ...R.withStations(m), name: 'Other' })); assert.notEqual(Z.mapKey(m), Z.mapKey({ ...m, rivers: [] }));
+    for (let a = 0, n = 0; a !== 47; n++) { assert(n < 12); const b = Z.toward(m, a, 47); assert(R.adjacent(m, a, b)); a = b; }
+    // the score makes a game: joining every city beats joining some, and beats track everywhere; on every map every trip is possible
+    for (const name of ['Cambodia', 'Nordic Countries', 'Earth']) {
+      const E = Z.newSolo(R.PRESETS.find(p => p.name === name).map), M = E.map, T = M.towns.length, all = { lines: [], ferries: (M.ferries || []).map((_, i) => i) };
+      for (let a = 0; a < M.t.length; a++) for (const b of R.neighbours(M)[a]) if (b > a && !Z.allowed(M, a, b)) all.lines.push(a + '_' + b);
+      Z.lay(E, all); const full = Z.score(E); assert.equal(full.joined, T); assert.equal(full.connectivity, 1); assert(full.score > 0 && full.score < 1500, name);
+      const tree = (upTo) => { // grow from the first city, always to the nearest one left
+        Z.lay(E, { lines: [], ferries: [] }); const on = new Set([M.towns[0].at]), left = new Set(M.towns.slice(1).map(t => t.at));
+        while (T - left.size < upTo) {
+          const d = {}, from = {}, B = [[...on]]; for (const i of on) d[i] = 0; let hit = -1;
+          for (let x = 0; hit < 0; x++) for (const u of B[x] || []) { if (d[u] !== x) continue; if (left.has(u)) { hit = u; break; }
+            const go = (v, c, f) => { if (x + c < (d[v] ?? Infinity)) { d[v] = x + c; from[v] = [u, f]; (B[x + c] ||= []).push(v); } };
+            for (const v of R.neighbours(M)[u]) if (v >= 0 && !Z.allowed(M, u, v)) go(v, R.trackCost(M, u, v), -1); (M.ferries || []).forEach((f, i) => { const [p, q] = [f.path[0], f.path.at(-1)]; if (u === p) go(q, Z.ferryLength(M, i), i); if (u === q) go(p, Z.ferryLength(M, i), i); }); }
+          left.delete(hit); on.add(hit); for (let v = hit; from[v]; v = from[v][0]) { on.add(v); if (from[v][1] < 0) Z.draw(E, from[v][0], v); else Z.ferry(E, from[v][1], true); }
+        }
+        return Z.score(E);
+      };
+      const half = tree(T >> 1), whole = tree(T); assert.equal(whole.joined, T, name); assert(whole.length <= whole.par * 1.05, name); assert(whole.score > 1.5 * half.score && whole.score > 2 * full.score && half.score > 0, name);
+    }
+  }
   console.log('rules ok');
 }
 function play(seed, n, map = P.map, rules = {}) {

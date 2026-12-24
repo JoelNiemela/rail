@@ -1,0 +1,106 @@
+// Single player: draw a network on your own and make its score as high as you can. No DOM: runs in the browser and in Node.
+// Everything is measured in one length: the engine's track costs (hills and rivers count extra), and a ferry counts as its price.
+//   connectivity  every trip between two cities scores the shortest length the map allows, divided by its length on your network; 0 if there is no way. The average, 0 to 1.
+//   thrift        2 par / (2 par + your length): 1 with no track, 2/3 at par, a half at twice par. Par is the shortest set of city-to-city lines that joins every city.
+//   score         10000 x connectivity x thrift
+// The game is a usual state S with one player and the phase 'solo', so saving, undo and the board work as they are.
+(root => {
+const R = root.Rail, { key, neighbours, adjacent, isAbroad } = R, COST = R.RULES; // always the usual costs, whatever the rule numbers say, so that scores compare
+const cost = (m, a, b) => R.trackCost(m, a, b, COST), ferryLength = (m, i) => m.ferries[i].cost ?? COST.ferryCost;
+
+// ---------- shortest ways ----------
+// A graph is a list of [a, b, length] between hexes. ways() gives the lengths between all cities as a flat table. Nobody travels on from a hex abroad.
+function ways(m, edges) {
+  const T = m.towns.map(t => t.at), n = T.length, id = new Int32Array(m.t.length).fill(-1), hexes = [], node = h => id[h] < 0 ? (id[h] = hexes.push(h) - 1) : id[h];
+  T.forEach(node); for (const e of edges) { node(e[0]); node(e[1]); }
+  const N = hexes.length, first = new Int32Array(N + 1), to = new Int32Array(edges.length * 2), len = new Float64Array(edges.length * 2);
+  for (const [a, b] of edges) { first[id[a]]++; first[id[b]]++; }
+  for (let i = 0, s = 0; i <= N; i++) { s += first[i]; first[i] = s; } // filled from the back below
+  for (const [a, b, c] of edges) { let k = --first[id[a]]; to[k] = id[b]; len[k] = c; k = --first[id[b]]; to[k] = id[a]; len[k] = c; }
+  const end = Uint8Array.from(hexes, h => isAbroad(m, h)), D = new Float64Array(n * n).fill(Infinity), d = new Float64Array(N);
+  let hv = new Int32Array(N * 6 + 9), hd = new Float64Array(N * 6 + 9);
+  if (to.length + 9 > hv.length) { hv = new Int32Array(to.length + 9); hd = new Float64Array(to.length + 9); }
+  for (let s = 0; s < n; s++) {
+    d.fill(Infinity); d[s] = 0; let size = 1; hv[0] = s; hd[0] = 0;
+    while (size) { // a binary heap
+      const u = hv[0], du = hd[0], lv = hv[--size], ld = hd[size]; let i = 0;
+      for (;;) { let c = 2 * i + 1; if (c >= size) break; if (c + 1 < size && hd[c + 1] < hd[c]) c++; if (hd[c] >= ld) break; hv[i] = hv[c]; hd[i] = hd[c]; i = c; }
+      hv[i] = lv; hd[i] = ld;
+      if (du > d[u] || end[u] && u !== s) continue;
+      for (let k = first[u]; k < first[u + 1]; k++) {
+        const v = to[k], q = du + len[k]; if (q >= d[v]) continue; d[v] = q;
+        let j = size++; while (j) { const p = (j - 1) >> 1; if (hd[p] <= q) break; hv[j] = hv[p]; hd[j] = hd[p]; j = p; } hv[j] = v; hd[j] = q;
+      }
+    }
+    for (let j = 0; j < n; j++) D[s * n + j] = d[j];
+  }
+  return D;
+}
+const surveys = new WeakMap();
+function survey(m) { // what the map allows: the shortest ways between its cities, how many trips there are, and par
+  let q = surveys.get(m); if (q) return q;
+  const nb = neighbours(m), edges = [], n = m.towns.length;
+  for (let a = 0; a < m.t.length; a++) for (const b of nb[a]) if (b > a && allowed(m, a, b) === '') edges.push([a, b, cost(m, a, b)]);
+  (m.ferries || []).forEach((f, i) => edges.push([f.path[0], f.path.at(-1), ferryLength(m, i)]));
+  const best = ways(m, edges); let trips = 0, par = 0;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (best[i * n + j] < Infinity) trips++;
+  const near = Array(n).fill(Infinity), left = new Set(near.keys()); near[0] = 0; // par: the shortest tree with lines from city to city
+  while (left.size) { let u = -1; for (const i of left) if (u < 0 || near[i] < near[u]) u = i; left.delete(u); if (near[u] < Infinity) par += near[u]; for (const i of left) near[i] = Math.min(near[i], best[u * n + i]); }
+  surveys.set(m, q = { best, trips, par }); return q;
+}
+
+// ---------- the game ----------
+function newSolo(map) {
+  const S = R.newGame(map, { bots: [false] });
+  return Object.assign(S, { phase: 'solo', rules: { ...COST } });
+}
+function allowed(m, a, b) {
+  if (!adjacent(m, a, b)) return 'Track joins neighbouring hexes.';
+  if (m.t[a] === '~' || m.t[b] === '~') return 'Track cannot cross the sea.';
+  if (cost(m, a, b) === Infinity) return 'The water is too wide to bridge here.';
+  if (isAbroad(m, a) && isAbroad(m, b)) return 'Abroad, a line ends on the first hex across the border.';
+  return '';
+}
+function draw(S, a, b) {
+  const err = allowed(S.map, a, b); if (err) return err;
+  if (S.lines[key(a, b)]) return 'You already have track there.';
+  S.lines[key(a, b)] = [0]; return '';
+}
+function erase(S, a, b) {
+  if (!S.lines[key(a, b)]) return 'There is no track there.';
+  delete S.lines[key(a, b)]; return '';
+}
+function ferry(S, i, on = S.ferries[i] === undefined) { // take a ferry, or give it up
+  if (!S.map.ferries?.[i]) return 'There is no such ferry.';
+  if (on) S.ferries[i] = 0; else delete S.ferries[i]; return '';
+}
+const network = S => ({ lines: Object.keys(S.lines), ferries: Object.keys(S.ferries).map(Number) });
+function lay(S, net) { // put a kept network on the board, leaving out what the map does not allow
+  S.lines = {}; S.ferries = {};
+  for (const k of net.lines) { const [a, b] = String(k).split('_').map(Number); if (allowed(S.map, a, b) === '') S.lines[key(a, b)] = [0]; }
+  for (const i of net.ferries) if (S.map.ferries?.[i]) S.ferries[i] = 0;
+  return '';
+}
+function score(S) {
+  const m = S.map, n = m.towns.length, { best, trips, par } = survey(m), edges = []; let length = 0, sum = 0, joined = 0, apart = m.towns.map(t => t.at);
+  for (const k in S.lines) { const [a, b] = k.split('_').map(Number), c = cost(m, a, b); length += c; edges.push([a, b, c]); }
+  for (const i in S.ferries) { const f = m.ferries[i], c = ferryLength(m, i); length += c; edges.push([f.path[0], f.path.at(-1), c]); }
+  if (edges.length) {
+    const D = ways(m, edges);
+    for (let i = 0; i < n; i++) { let c = 1; for (let j = 0; j < n; j++) if (j !== i && D[i * n + j] < Infinity) { c++; if (j > i) sum += D[i * n + j] ? best[i * n + j] / D[i * n + j] : 1; } if (c > 1 && c > joined) { joined = c; apart = m.towns.filter((_, j) => j !== i && D[i * n + j] === Infinity).map(t => t.at); } }
+  }
+  const connectivity = trips ? sum / trips : 0, thrift = par ? 2 * par / (2 * par + length) : 1;
+  return { score: Math.round(10000 * connectivity * thrift), connectivity, thrift, length, par, joined, cities: n, apart }; // joined: the cities in the largest network; apart: the hexes of the others
+}
+function toward(m, a, b) { // the neighbour of a that lies nearest to b, to fill the gaps a quick hand leaves
+  const at = i => { const y = Math.floor(i / m.w); return [i % m.w + (y & 1) / 2, y * Math.sqrt(3) / 2]; }, [x, y] = at(b); let best = -1, bd = Infinity;
+  for (const j of neighbours(m)[a]) if (j >= 0) { const [u, v] = at(j), d = Math.hypot(u - x, v - y); if (d < bd) { bd = d; best = j; } }
+  return best;
+}
+function mapKey(m) { // the same for every map that plays the same, whatever it is called
+  const s = JSON.stringify([m.w, m.h, m.t, [...m.rivers].sort(), m.towns.map(t => t.at).sort((a, b) => a - b), (m.ferries || []).map((f, i) => [f.path[0], f.path.at(-1), ferryLength(m, i)]), [...(m.blocked || [])].sort(), [...(m.wide || [])].sort(), m.abroad || []]);
+  let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+root.Solo = { newSolo, allowed, draw, erase, ferry, network, lay, score, survey, toward, mapKey, ferryLength };
+})(globalThis);
