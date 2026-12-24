@@ -1837,6 +1837,145 @@ Maps made by one generator from data by rule (`reference/real-map-scripts/world/
 - Hills are hexes with high relief for their surroundings, joined into ranges. Rivers run on hex sides along the data line; narrow straits are broad river sides.
 - Ferries stand for real routes, running or former. `rise`, `sink` and `course` in the settings are corrections where a hex is too coarse for the true shore or river.
 
+## Africa (large)
+
+53x67 hexes. Generated map, not an official sheet. 150 km from hex to hex. Ferries: Dar es Salaam-Mahajanga: former steamer route, in the timetable of 1930, by the Comoros; Maputo-Antsiranana: former steamer route Lourenço Marques-Diego Suarez by ports of Madagascar, in the timetable of 1914; Casablanca-Dakar: former steamer route, in timetables of 1933 to 1967, by the Canary Islands on many voyages; Abidjan-Pointe-Noire: former steamer route, in the timetable of 1966-1967.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'africa-l': C(name='Africa (large)', box=[-20, -35.5, 52, 38], km=150, n=128, serial=1, home='africa', rk=4, hills=0.24, rivers=22, river=['Nile', 'Niger', 'Congo', 'Zambezi', 'Ubangi', 'Orange', 'Limpopo', 'Blue Nile', 'Benue', 'Sénégal', 'Kasai', 'Volta'], dry=['Uele', 'Vaal'], near=0.6, lone=0, islet=40, two=99, starts=['Casablanca', 'Algiers', 'Cairo', 'Khartoum', 'Abidjan', 'Ouagadougou', 'Lagos', 'Kano', 'Kinshasa', 'Nairobi', 'Lusaka', 'Johannesburg'], must=['Nouakchott', 'Nouadhibou', 'Laayoune', 'Agadir', 'Casablanca', 'Tangier', 'Béchar', 'Oran', 'Algiers', 'Biskra', 'Ouargla', 'Adrar', 'Tindouf', 'Tamanrasset', 'Tunis', 'Tripoli', 'Sirte', 'Sabha', 'Benghazi', 'Al Jawf', 'Néma', 'Atar', 'Tobruk', 'Ghadames', 'In Salah', 'Zouérat', 'Sfax', 'Dakar', 'Bissau', 'Conakry', 'Monrovia', 'Kayes', 'Bamako', 'Timbuktu', 'Gao', 'Ouagadougou', 'Bobo-Dioulasso', 'Abidjan', 'Accra', 'Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Maiduguri', 'Niamey', 'Agadez', 'Tamale', 'Sokoto', 'Tambacounda', 'Nzérékoré', "N'Djamena", 'Abéché', 'Faya-Largeau', 'Garoua', 'Yaoundé', 'Libreville', 'Ouesso', 'Pointe-Noire', 'Bangui', 'Bangassou', 'Kinshasa', 'Mbandaka', 'Kisangani', 'Isiro', 'Mbuji-Mayi', 'Kalemie', 'Lubumbashi', 'Luanda', 'Lobito', 'Lubango', 'Luena', 'Menongue', 'Alexandria', 'Cairo', 'Aswan', 'Wadi Halfa', 'Port Sudan', 'Khartoum', 'El Obeid', 'Nyala', 'Wau', 'Malakal', 'Juba', 'Asmara', 'Gondar', 'Djibouti', 'Addis Ababa', 'Jimma', 'Hargeisa', 'Bosaso', 'Galkayo', 'Mogadishu', 'Kismayo', 'Asyut', 'Kampala', 'Lodwar', 'Wajir', 'Nairobi', 'Mombasa', 'Mwanza', 'Kigali', 'Dar es Salaam', 'Mbeya', 'Mtwara', 'Antsiranana', 'Mahajanga', 'Toamasina', 'Antananarivo', 'Fianarantsoa', 'Lusaka', 'Mongu', 'Lilongwe', 'Nampula', 'Beira', 'Maputo', 'Harare', 'Bulawayo', 'Maun', 'Gaborone', 'Windhoek', 'Walvis Bay', 'Keetmanshoop', 'Upington', 'Cape Town', 'Gqeberha', 'Bloemfontein', 'Durban', 'Johannesburg'], sink=[(35.95, -6.6), (13.5, 42.9), (15.2, 42.2)], rise=[], sea=[('Dar es Salaam', 'Mahajanga'), ('Maputo', 'Antsiranana'), ('Casablanca', 'Dakar'), ('Abidjan', 'Pointe-Noire')], ferrynotes=['Dar es Salaam-Mahajanga: former steamer route, in the timetable of 1930, by the Comoros', 'Maputo-Antsiranana: former steamer route Lourenço Marques-Diego Suarez by ports of Madagascar, in the timetable of 1914', 'Casablanca-Dakar: former steamer route, in timetables of 1933 to 1967, by the Canary Islands on many voyages', 'Abidjan-Pointe-Noire: former steamer route, in the timetable of 1966-1967'], rename={'Tamanghasset': 'Tamanrasset', 'Gonder': 'Gondar', 'Hargeysa': 'Hargeisa', 'Marsá Maţruḩ': 'Marsa Matruh', 'Marsá Matruh': 'Marsa Matruh', 'Fes': 'Fez'}, runs=[('Any city in the Maghreb', ['Nouakchott', 'Nouadhibou', 'Laayoune', 'Agadir', 'Casablanca', 'Tangier', 'Béchar', 'Oran', 'Algiers', 'Biskra', 'Ouargla', 'Adrar', 'Tindouf', 'Tamanrasset', 'Tunis', 'Tripoli', 'Sirte', 'Sabha', 'Benghazi', 'Al Jawf', 'Néma', 'Atar', 'Tobruk', 'Ghadames', 'In Salah', 'Zouérat', 'Sfax']), ('Any city in West Africa', ['Dakar', 'Bissau', 'Conakry', 'Monrovia', 'Kayes', 'Bamako', 'Timbuktu', 'Gao', 'Ouagadougou', 'Bobo-Dioulasso', 'Abidjan', 'Accra', 'Lagos', 'Abuja', 'Port Harcourt', 'Kano', 'Maiduguri', 'Niamey', 'Agadez', 'Tamale', 'Sokoto', 'Tambacounda', 'Nzérékoré']), ('Any city in Central Africa', ["N'Djamena", 'Abéché', 'Faya-Largeau', 'Garoua', 'Yaoundé', 'Libreville', 'Ouesso', 'Pointe-Noire', 'Bangui', 'Bangassou', 'Kinshasa', 'Mbandaka', 'Kisangani', 'Isiro', 'Mbuji-Mayi', 'Kalemie', 'Lubumbashi', 'Luanda', 'Lobito', 'Lubango', 'Luena', 'Menongue']), ('Any city in Northeast Africa', ['Alexandria', 'Cairo', 'Aswan', 'Wadi Halfa', 'Port Sudan', 'Khartoum', 'El Obeid', 'Nyala', 'Wau', 'Malakal', 'Juba', 'Asmara', 'Gondar', 'Djibouti', 'Addis Ababa', 'Jimma', 'Hargeisa', 'Bosaso', 'Galkayo', 'Mogadishu', 'Kismayo', 'Asyut']), ('Any city in East Africa', ['Kampala', 'Lodwar', 'Wajir', 'Nairobi', 'Mombasa', 'Mwanza', 'Kigali', 'Dar es Salaam', 'Mbeya', 'Mtwara', 'Antsiranana', 'Mahajanga', 'Toamasina', 'Antananarivo', 'Fianarantsoa']), ('Any city in Southern Africa', ['Lusaka', 'Mongu', 'Lilongwe', 'Nampula', 'Beira', 'Maputo', 'Harare', 'Bulawayo', 'Maun', 'Gaborone', 'Windhoek', 'Walvis Bay', 'Keetmanshoop', 'Upington', 'Cape Town', 'Gqeberha', 'Bloemfontein', 'Durban', 'Johannesburg'])], course=[('Congo', 2, [(-8.27, 26.44), (-7.92, 26.97), (-7.68, 26.79), (-7.08, 27.08), (-5.61, 26.93)]), ('Congo', 2, [(0.78, 24.29), (2.15, 22.5), (1.96, 20.15), (1.56, 19.12), (0.89, 18.39), (-0.2, 18.08), (-0.4, 17.86), (-0.53, 17.74), (-0.55, 17.73), (-0.61, 17.66), (-0.62, 17.66), (-0.63, 17.65), (-0.64, 17.65), (-0.65, 17.65), (-0.66, 17.64), (-0.67, 17.62), (-0.69, 17.6), (-1.27, 16.83), (-2.16, 16.21), (-3.31, 16.23), (-3.92, 15.91), (-4.83, 14.81), (-5.29, 13.59), (-5.69, 13.57), (-5.86, 13.18), (-6.0, 12.75), (-6.05, 12.55), (-6.0, 12.35)]), ('Orange', 4, [(-30.65, 26.53), (-30.55, 25.97), (-30.61, 25.51), (-30.26, 24.98), (-29.98, 24.73), (-29.49, 23.98), (-29.07, 23.63), (-29.52, 22.85), (-28.88, 22.1), (-28.42, 21.32), (-28.65, 20.44), (-28.56, 19.55), (-28.86, 18.55), (-28.76, 17.63), (-28.03, 17.1), (-28.57, 16.49)])], skip=[]),` Then corrected by hand after the reviews, with the script in `world/africa-l/`.
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 2040 | 1120 | 0.27 |
+| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 1501 | 1008 | 0.55 |
+| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 460 | 1052 | 0.48 |
+| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 3055 | 1097 | 0.19 |
+| Abidjan | 2293538 | 5.35444 | -4.00167 | 6321017 | 1548 | 1011 | 0.44 |
+| Dar es Salaam | 160263 | -6.82349 | 39.26951 | 5383728 | 2163 | 1080 | 0.46 |
+| Alexandria | 361058 | 31.20176 | 29.91582 | 5263542 | 406 | 1051 | 0.22 |
+| Kano | 2335204 | 12.00012 | 8.51672 | 4910000 | 1293 | 1004 | 0.22 |
+| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 3366 | 1102 | 0.41 |
+| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 1896 | 1078 | 0.32 |
+| Bamako | 2460596 | 12.60915 | -7.97522 | 4227569 | 1227 | 1019 | 0.30 |
+| Addis Ababa | 344979 | 9.02497 | 38.74689 | 3860000 | 1421 | 1064 | 0.21 |
+| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 275 | 1032 | 0.50 |
+| Durban | 1007311 | -29.8579 | 31.0292 | 3338026 | 3216 | 1099 | 0.40 |
+| Luanda | 2240449 | -8.83682 | 13.23432 | 2776168 | 2250 | 1110 | 0.28 |
+| Abuja | 2352778 | 9.05785 | 7.49508 | 2690000 | 1398 | 1006 | 0.38 |
+| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 1115 | 1016 | 0.46 |
+| Mogadishu | 53654 | 2.03711 | 45.34375 | 2587183 | 1744 | 1071 | 0.26 |
+| Ouagadougou | 2357048 | 12.36566 | -1.53388 | 2415266 | 1232 | 1021 | 0.38 |
+| Algiers | 2507480 | 36.73225 | 3.08746 | 2364230 | 177 | 1040 | 0.59 |
+| Lubumbashi | 922704 | -11.66089 | 27.47938 | 2221925 | 2367 | 1112 | 0.41 |
+| Lusaka | 909137 | -15.40669 | 28.28713 | 2212301 | 2579 | 1092 | 0.46 |
+| Port Harcourt | 2324774 | 4.77742 | 7.0134 | 2120000 | 1610 | 1007 | 0.40 |
+| Mbuji-Mayi | 209228 | -6.13603 | 23.58979 | 2101332 | 2152 | 1114 | 0.47 |
+| Khartoum | 379252 | 15.55177 | 32.53241 | 1974647 | 1151 | 1057 | 0.42 |
+| Accra | 2306104 | 5.55602 | -0.1969 | 1963264 | 1551 | 1009 | 0.39 |
+| Conakry | 2422465 | 9.53795 | -13.67729 | 1928389 | 1329 | 1014 | 0.51 |
+| Kampala | 232422 | 0.31628 | 32.58219 | 1680600 | 1841 | 1075 | 0.46 |
+| Kisangani | 212730 | 0.51528 | 25.19099 | 1602144 | 1835 | 1115 | 0.21 |
+| Harare | 890299 | -17.82772 | 31.05337 | 1542813 | 2687 | 1090 | 0.33 |
+| Monrovia | 2274895 | 6.30054 | -10.7969 | 1542549 | 1490 | 1013 | 0.68 |
+| N'Djamena | 2427123 | 12.10672 | 15.0444 | 1359526 | 1298 | 1126 | 0.46 |
+| Antananarivo | 1070940 | -18.91368 | 47.53613 | 1349501 | 2751 | 1086 | 0.32 |
+| Niamey | 2440485 | 13.51366 | 2.1098 | 1323691 | 1182 | 1002 | 0.48 |
+| Tripoli | 2210247 | 32.88743 | 13.18733 | 1302947 | 342 | 1044 | 0.41 |
+| Yaoundé | 2220957 | 3.86667 | 11.51667 | 1299369 | 1665 | 1124 | 0.44 |
+| Maputo | 1040652 | -25.96553 | 32.58322 | 1254837 | 3058 | 1098 | 0.33 |
+| Mombasa | 186301 | -4.05466 | 39.66359 | 1208333 | 2004 | 1079 | 0.69 |
+| Nouakchott | 2377450 | 18.08581 | -15.9785 | 1184530 | 958 | 1025 | 0.59 |
+| Kigali | 202061 | -1.94995 | 30.05885 | 1132686 | 1945 | 1076 | 0.34 |
+| Lilongwe | 927967 | -13.96692 | 33.78725 | 1115815 | 2477 | 1091 | 0.35 |
+| Maiduguri | 2331447 | 11.84692 | 13.15712 | 1110000 | 1296 | 1005 | 0.19 |
+| Mwanza | 152224 | -2.51667 | 32.9 | 1104521 | 1947 | 1077 | 0.40 |
+| Gqeberha | 964420 | -33.96109 | 25.61494 | 1050078 | 3371 | 1101 | 0.36 |
+| Sokoto | 2322911 | 13.06269 | 5.24322 | 1040000 | 1237 | 1003 | 0.08 |
+| Tangier | 2530335 | 35.76727 | -5.79975 | 1035141 | 171 | 1033 | 0.17 |
+| Pointe-Noire | 2255414 | -4.77609 | 11.86352 | 1032000 | 2037 | 1121 | 0.33 |
+| Bobo-Dioulasso | 2362344 | 11.18064 | -4.29489 | 904920 | 1336 | 1020 | 0.52 |
+| Libreville | 2399697 | 0.39241 | 9.45356 | 846090 | 1824 | 1122 | 0.61 |
+| Bangui | 2389853 | 4.36122 | 18.55496 | 812407 | 1618 | 1118 | 0.44 |
+| Oran | 2485926 | 35.69906 | -0.63588 | 803329 | 174 | 1034 | 0.25 |
+| Nampula | 1033356 | -15.11646 | 39.2666 | 770379 | 2587 | 1088 | 0.48 |
+| Benghazi | 88319 | 32.11486 | 20.06859 | 757490 | 400 | 1048 | 0.62 |
+| Agadir | 2561668 | 30.42018 | -9.59815 | 698310 | 380 | 1031 | 0.40 |
+| Tunis | 2464470 | 36.81897 | 10.16579 | 693210 | 181 | 1042 | 0.30 |
+| Beira | 1052373 | -19.84361 | 34.83889 | 687764 | 2742 | 1089 | 0.45 |
+| Bulawayo | 894701 | -20.15 | 28.58333 | 665952 | 2791 | 1095 | 0.41 |
+| Djibouti | 223817 | 11.58901 | 43.14503 | 626512 | 1318 | 1067 | 0.15 |
+| Lubango | 3347762 | -14.91717 | 13.4925 | 600751 | 2515 | 1107 | 0.07 |
+| Nyala | 369004 | 12.04888 | 24.88069 | 565734 | 1305 | 1059 | 0.30 |
+| Asmara | 343300 | 15.33805 | 38.93184 | 563930 | 1155 | 1066 | 0.40 |
+| Bloemfontein | 1018725 | -29.12107 | 26.214 | 556637 | 3160 | 1100 | 0.39 |
+| Mbeya | 154380 | -8.9 | 33.45 | 541603 | 2265 | 1081 | 0.12 |
+| Asyut | 359783 | 27.18096 | 31.18368 | 528669 | 619 | 1053 | 0.30 |
+| Port Sudan | 377039 | 19.61745 | 37.21644 | 489725 | 942 | 1056 | 0.19 |
+| Hargeisa | 57289 | 9.56 | 44.065 | 477876 | 1425 | 1068 | 0.37 |
+| Gondar | 336014 | 12.6 | 37.46667 | 466000 | 1260 | 1065 | 0.39 |
+| Tamale | 2294877 | 9.40079 | -0.8393 | 464316 | 1392 | 1010 | 0.11 |
+| Mbandaka | 2312895 | 0.04865 | 18.26034 | 455011 | 1830 | 1119 | 0.17 |
+| Juba | 373303 | 4.85165 | 31.58247 | 450000 | 1628 | 1062 | 0.23 |
+| Bissau | 2374775 | 11.86357 | -15.59767 | 439704 | 1222 | 1015 | 0.47 |
+| El Obeid | 379003 | 13.18421 | 30.21669 | 393311 | 1255 | 1058 | 0.19 |
+| Lobito | 3347939 | -12.3644 | 13.53601 | 393079 | 2409 | 1109 | 0.17 |
+| Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 2889 | 1105 | 0.40 |
+| Aswan | 359792 | 24.09082 | 32.89942 | 379774 | 726 | 1054 | 0.55 |
+| Toamasina | 1053384 | -18.1492 | 49.40234 | 345107 | 2700 | 1085 | 0.50 |
+| Sfax | 2467454 | 34.74056 | 10.76028 | 280566 | 235 | 1043 | 0.41 |
+| Luena | 3347719 | -11.78333 | 19.91667 | 273675 | 2361 | 1111 | 0.30 |
+| Mahajanga | 1062663 | -15.71667 | 46.31667 | 260556 | 2592 | 1083 | 0.26 |
+| Isiro | 215771 | 2.77391 | 27.61603 | 255409 | 1731 | 1116 | 0.22 |
+| Menongue | 3347353 | -14.6585 | 17.69099 | 251178 | 2518 | 1108 | 0.20 |
+| Jimma | 333772 | 7.67344 | 36.83441 | 250900 | 1472 | 1063 | 0.41 |
+| Gaborone | 933773 | -24.65451 | 25.90859 | 246325 | 2948 | 1096 | 0.50 |
+| Kismayo | 55671 | -0.35817 | 42.54536 | 234852 | 1848 | 1072 | 0.41 |
+| Nzérékoré | 2416969 | 7.75624 | -8.8179 | 226426 | 1438 | 1012 | 0.55 |
+| Biskra | 2503826 | 34.85038 | 5.72805 | 204661 | 232 | 1041 | 0.42 |
+| Fianarantsoa | 1064890 | -21.45267 | 47.08569 | 203105 | 2857 | 1087 | 0.43 |
+| Laayoune | 2462881 | 27.1418 | -13.18797 | 196331 | 536 | 1029 | 0.39 |
+| Kayes | 2455518 | 14.44776 | -11.44393 | 194716 | 1119 | 1018 | 0.28 |
+| Ouargla | 2485801 | 31.94932 | 5.32502 | 169928 | 390 | 1039 | 0.38 |
+| Béchar | 2505530 | 31.61667 | -2.21667 | 165241 | 385 | 1035 | 0.38 |
+| Kalemie | 214974 | -5.94749 | 29.19471 | 160961 | 2156 | 1113 | 0.57 |
+| Malakal | 370737 | 9.53342 | 31.66049 | 160765 | 1416 | 1061 | 0.27 |
+| Agadez | 2448085 | 16.97333 | 7.99111 | 149549 | 1027 | 1001 | 0.56 |
+| Sabha | 2212775 | 27.03766 | 14.42832 | 149329 | 608 | 1046 | 0.33 |
+| Tambacounda | 2244991 | 13.77073 | -13.66734 | 149071 | 1171 | 1017 | 0.31 |
+| Nouadhibou | 2377457 | 20.94188 | -17.03842 | 146048 | 798 | 1028 | 0.55 |
+| Tobruk | 81302 | 32.08963 | 23.95385 | 141499 | 402 | 1049 | 0.29 |
+| Mtwara | 877747 | -10.26667 | 40.18333 | 140793 | 2322 | 1082 | 0.54 |
+| Abéché | 245785 | 13.82916 | 20.8324 | 139983 | 1196 | 1127 | 0.40 |
+| Antsiranana | 1069129 | -12.31732 | 49.29188 | 136959 | 2435 | 1084 | 0.23 |
+| Gao | 2457163 | 16.27167 | -0.04472 | 133110 | 1075 | 1022 | 0.31 |
+| Wau | 363885 | 7.70111 | 27.98972 | 127384 | 1519 | 1060 | 0.38 |
+| Mongu | 906054 | -15.24835 | 23.12741 | 111450 | 2522 | 1093 | 0.27 |
+| Sirte | 2210554 | 31.20892 | 16.58866 | 106705 | 451 | 1047 | 0.56 |
+| Wajir | 178443 | 1.7471 | 40.05732 | 90116 | 1793 | 1073 | 0.54 |
+| Maun | 933366 | -19.98333 | 23.41667 | 85350 | 2734 | 1094 | 0.32 |
+| Timbuktu | 2449067 | 16.77348 | -3.00742 | 84208 | 1019 | 1023 | 0.50 |
+| Lodwar | 189280 | 3.11988 | 35.59642 | 82970 | 1683 | 1074 | 0.47 |
+| Tamanrasset | 2478216 | 22.785 | 5.52278 | 81752 | 761 | 1038 | 0.53 |
+| Bosaso | 64013 | 11.28421 | 49.18158 | 74287 | 1322 | 1069 | 0.49 |
+| Walvis Bay | 3359638 | -22.9575 | 14.50528 | 73598 | 2887 | 1106 | 0.23 |
+| Upington | 945945 | -28.44776 | 21.25612 | 71373 | 3156 | 1103 | 0.48 |
+| Adrar | 2508813 | 27.87429 | -0.29388 | 68276 | 545 | 1036 | 0.19 |
+| Galkayo | 59611 | 6.76972 | 47.43083 | 61200 | 1533 | 1070 | 0.42 |
+| Néma | 2377539 | 16.61702 | -7.25649 | 60000 | 1016 | 1024 | 0.48 |
+| Zouérat | 2375558 | 22.73542 | -12.47134 | 55183 | 748 | 1027 | 0.37 |
+| Bangassou | 240498 | 4.74132 | 22.81838 | 54059 | 1621 | 1117 | 0.32 |
+| Tindouf | 2476301 | 27.67111 | -8.14743 | 45610 | 540 | 1030 | 0.22 |
+| Faya-Largeau | 2432678 | 17.9257 | 19.10428 | 44011 | 1035 | 1128 | 0.12 |
+| Al Jawf | 88962 | 24.1989 | 23.29093 | 42079 | 720 | 1050 | 0.43 |
+| Ouesso | 2255564 | 1.61361 | 16.05167 | 40667 | 1775 | 1123 | 0.25 |
+| Garoua | 2231320 | 9.30143 | 13.39771 | 34957 | 1402 | 1125 | 0.41 |
+| In Salah | 6930641 | 27.19678 | 2.47913 | 32518 | 600 | 1037 | 0.53 |
+| Atar | 2381334 | 20.51875 | -13.04637 | 31133 | 854 | 1026 | 0.31 |
+| Keetmanshoop | 3356264 | -26.57654 | 18.13359 | 23049 | 3048 | 1104 | 0.22 |
+| Wadi Halfa | 364132 | 21.79577 | 31.37129 | 15725 | 832 | 1055 | 0.53 |
+| Ghadames | 2217440 | 30.13366 | 9.50072 | 12096 | 446 | 1045 | 0.34 |
+
 ## Africa (continent)
 
 39x49 hexes. Generated map, not an official sheet. 205 km from hex to hex.
