@@ -183,7 +183,7 @@ const CARDS = [1, 2, 3, 4].flatMap(s => Array.from({ length: 12 }, (_, i) => s *
 const stationName = n => n > 1000 ? String(n - 1000) : n > 100 ? '♣♦♥♠'[Math.floor(n / 100) - 1] + (['J', 'Q', 'K'][n % 100 - 11] || n % 100) : String(n);
 function withStations(map) {
   const m = cloneMap(map), T = m.towns, used = new Set(), serial = T.some(t => t.nos?.some(SERIAL)), cards = serial || T.some(t => t.nos?.some(n => CARDS.includes(n))), ALL = serial ? Array.from({ length: 998 }, (_, i) => 1001 + i) : cards ? CARDS : STATIONS;
-  const seen = {}; for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && (m.pairs ? (seen[n] = (seen[n] || 0) + 1) <= 3 && used.add(n) : !used.has(n) && used.add(n)));
+  const seen = {}; for (const t of T) t.nos = (t.nos || []).filter(n => ALL.includes(n) && (m.pairs ? (seen[n] = (seen[n] || 0) + 1) <= 12 && used.add(n) : !used.has(n) && used.add(n)));
   const free = ALL.filter(n => !used.has(n));
   if (!used.size) T.forEach((t, i) => { t.nos = free.splice(0, Math.ceil(free.length / (T.length - i))); });
   for (const t of T) if (!t.nos.length) { const big = T.reduce((a, b) => b.nos.length > a.nos.length ? b : a), n = free.shift() ?? (big.nos.length > 1 ? big.nos.pop() : 0); if (n) t.nos.push(n); }
