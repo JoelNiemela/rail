@@ -2614,6 +2614,137 @@ Settings: `'earth': C(name='Earth', box=[-170, -55.41, 190, 67.94], flat=35, km=
 | Alice Springs | 2077895 | -23.69748 | 133.88362 | 25912 | 3758 | 1121 | 0.02 |
 | Port Hedland | 2063042 | -20.31215 | 118.61059 | 15298 | 3651 | 1119 | 0.33 |
 
+## Europe (large)
+
+51x53 hexes. Generated map, not an official sheet. 90 km from hex to hex. Ferries: Holyhead-Dublin: ferry, running; Cork-Roscoff: ferry, running, March to November; Plymouth-Santander: ferry, running, March to November; Newcastle-Amsterdam: ferry Newcastle-IJmuiden, running; Barcelona-Palma: ferry, running; Barcelona-Rome: ferry Barcelona-Civitavecchia, running; Marseille-Ajaccio: ferry, running; Rome-Cagliari: ferry from Civitavecchia, running; Naples-Palermo: ferry, running; Palermo-Cagliari: ferry, running; Bari-Tirana: ferry Bari-Durrës, running; Split-Ancona: ferry, running; Athens-Heraklion: ferry from Piraeus, running; Stockholm-Helsinki: ferry, running; Stockholm-Riga: ferry, suspended, last sailing in 2020; Helsinki-Tallinn: ferry, running; Copenhagen-Oslo: ferry, running; Gdańsk-Stockholm: ferry Gdańsk-Nynäshamn, running. Broad water stands for a strait; not every one has a bridge or tunnel in reality.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'europe-l': C(name='Europe (large)', box=[-10.5, 35.0, 40.0, 70.5], km=90, n=118, serial=1, home='europe', rk=4, near=0.9, townland=0.2, starts=['London', 'Paris', 'Madrid', 'Rome', 'Stockholm', 'Warsaw', 'Belgrade', 'Moscow', 'Saint Petersburg'], runs=[('Any city in northern Europe', ['Copenhagen', 'Aarhus', 'Gothenburg', 'Oslo', 'Bergen', 'Trondheim', 'Tromsø', 'Narvik', 'Luleå', 'Sundsvall', 'Stockholm', 'Helsinki', 'Kuopio', 'Oulu', 'Tallinn', 'Riga', 'Vilnius']), ('Any city in western Europe', ['Dublin', 'Cork', 'Belfast', 'Glasgow', 'Aberdeen', 'Newcastle', 'Manchester', 'Birmingham', 'Plymouth', 'London', 'Amsterdam', 'Brussels', 'Paris', 'Caen', 'Limoges', 'Nantes', 'Bordeaux', 'Toulouse', 'Lyon', 'Strasbourg', 'Marseille', 'Ajaccio']), ('Any city in southern Europe', ['Lisbon', 'Porto', 'A Coruña', 'Bilbao', 'Madrid', 'Zaragoza', 'Barcelona', 'Valencia', 'Palma', 'Málaga', 'Seville', 'Turin', 'Milan', 'Venice', 'Florence', 'Rome', 'Naples', 'Bari', 'Palermo', 'Catania', 'Cagliari']), ('Any city in central Europe', ['Hamburg', 'Berlin', 'Cologne', 'Frankfurt', 'Munich', 'Leipzig', 'Bern', 'Vienna', 'Prague', 'Budapest', 'Debrecen', 'Warsaw', 'Gdańsk', 'Rostock', 'Poznań', 'Kraków', 'Wrocław', 'Graz']), ('Any city in south-eastern Europe', ['Zagreb', 'Split', 'Sarajevo', 'Belgrade', 'Skopje', 'Tirana', 'Sofia', 'Varna', 'Bucharest', 'Cluj-Napoca', 'Galaţi', 'Thessaloniki', 'Athens', 'Heraklion']), ('Any city in eastern Europe', ['Saint Petersburg', 'Murmansk', 'Arkhangelsk', 'Petrozavodsk', 'Vologda', 'Syktyvkar', 'Moscow', 'Smolensk', 'Nizhny Novgorod', 'Kazan', 'Kirov', 'Izhevsk', 'Saratov', 'Voronezh', 'Volgograd', 'Rostov-on-Don', 'Krasnodar', 'Minsk', 'Gomel', 'Kyiv', 'Lviv', 'Kharkiv', 'Dnipro', 'Odesa', 'Chisinau', 'Sevastopol'])], must=['Copenhagen', 'Aarhus', 'Gothenburg', 'Oslo', 'Bergen', 'Trondheim', 'Tromsø', 'Narvik', 'Luleå', 'Sundsvall', 'Stockholm', 'Helsinki', 'Kuopio', 'Oulu', 'Tallinn', 'Riga', 'Vilnius', 'Dublin', 'Cork', 'Belfast', 'Glasgow', 'Aberdeen', 'Newcastle', 'Manchester', 'Birmingham', 'Plymouth', 'London', 'Amsterdam', 'Brussels', 'Paris', 'Caen', 'Limoges', 'Nantes', 'Bordeaux', 'Toulouse', 'Lyon', 'Strasbourg', 'Marseille', 'Ajaccio', 'Lisbon', 'Porto', 'A Coruña', 'Bilbao', 'Madrid', 'Zaragoza', 'Barcelona', 'Valencia', 'Palma', 'Málaga', 'Seville', 'Turin', 'Milan', 'Venice', 'Florence', 'Rome', 'Naples', 'Bari', 'Palermo', 'Catania', 'Cagliari', 'Hamburg', 'Berlin', 'Cologne', 'Frankfurt', 'Munich', 'Leipzig', 'Bern', 'Vienna', 'Prague', 'Budapest', 'Debrecen', 'Warsaw', 'Gdańsk', 'Rostock', 'Poznań', 'Kraków', 'Wrocław', 'Graz', 'Zagreb', 'Split', 'Sarajevo', 'Belgrade', 'Skopje', 'Tirana', 'Sofia', 'Varna', 'Bucharest', 'Cluj-Napoca', 'Galaţi', 'Thessaloniki', 'Athens', 'Heraklion', 'Saint Petersburg', 'Murmansk', 'Arkhangelsk', 'Petrozavodsk', 'Vologda', 'Syktyvkar', 'Moscow', 'Smolensk', 'Nizhny Novgorod', 'Kazan', 'Kirov', 'Izhevsk', 'Saratov', 'Voronezh', 'Volgograd', 'Rostov-on-Don', 'Krasnodar', 'Minsk', 'Gomel', 'Kyiv', 'Lviv', 'Kharkiv', 'Dnipro', 'Odesa', 'Chisinau', 'Sevastopol'], sea=[('Holyhead', 'Dublin'), ('Cork', 'Roscoff'), ('Plymouth', 'Santander'), ('Newcastle', 'Amsterdam'), ('Barcelona', 'Palma'), ('Barcelona', 'Rome'), ('Marseille', 'Ajaccio'), ('Rome', 'Cagliari'), ('Naples', 'Palermo'), ('Palermo', 'Cagliari'), ('Bari', 'Durrës'), ('Split', 'Ancona'), ('Athens', 'Heraklion'), ('Stockholm', 'Helsinki'), ('Stockholm', 'Riga'), ('Helsinki', 'Tallinn'), ('Copenhagen', 'Oslo'), ('Gdańsk', 'Nynäshamn')], ferrynotes=['Holyhead-Dublin: ferry, running', 'Cork-Roscoff: ferry, running, March to November', 'Plymouth-Santander: ferry, running, March to November', 'Newcastle-Amsterdam: ferry Newcastle-IJmuiden, running', 'Barcelona-Palma: ferry, running', 'Barcelona-Rome: ferry Barcelona-Civitavecchia, running', 'Marseille-Ajaccio: ferry, running', 'Rome-Cagliari: ferry from Civitavecchia, running', 'Naples-Palermo: ferry, running', 'Palermo-Cagliari: ferry, running', 'Bari-Tirana: ferry Bari-Durrës, running', 'Split-Ancona: ferry, running', 'Athens-Heraklion: ferry from Piraeus, running', 'Stockholm-Helsinki: ferry, running', 'Stockholm-Riga: ferry, suspended, last sailing in 2020', 'Helsinki-Tallinn: ferry, running', 'Copenhagen-Oslo: ferry, running', 'Gdańsk-Stockholm: ferry Gdańsk-Nynäshamn, running'], rise=[(51.12, 1.3), (42.2, 9.2)], sink=[(59.87, 25.9), (59.1, 10.74)], rivers=23, rivermax=25, river=['Rhine', 'Vistula', 'Dnipro', 'Loire', 'Po', 'Danube', 'Volga', 'Rhône', 'Don', 'Elbe', 'Oder', 'Tajo', 'Seine', 'Ebro'], dry=['Pechora', 'Kama', 'Vychegda'], two=99, rename={'Newcastle upon Tyne': 'Newcastle', 'Frankfurt am Main': 'Frankfurt'}),` Then corrected by hand after the reviews, with the script in `world/europe-l/`.
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 1061 | 1108 | 0.14 |
+| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 1442 | 1010 | 0.40 |
+| Saint Petersburg | 498817 | 59.93863 | 30.31413 | 5351935 | 851 | 1097 | 0.35 |
+| Berlin | 2950159 | 52.52437 | 13.41053 | 3426354 | 1401 | 1069 | 0.47 |
+| Madrid | 3117735 | 40.4165 | -3.70256 | 3255944 | 2150 | 1029 | 0.27 |
+| Kyiv | 703448 | 50.45466 | 30.5238 | 2952301 | 1516 | 1117 | 0.13 |
+| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 2216 | 1039 | 0.47 |
+| Paris | 2988507 | 48.85341 | 2.3488 | 2138551 | 1647 | 1014 | 0.32 |
+| Hamburg | 2911298 | 53.55073 | 9.99302 | 1973896 | 1348 | 1067 | 0.26 |
+| Bucharest | 683506 | 44.43225 | 26.10626 | 1877155 | 1973 | 1057 | 0.29 |
+| Minsk | 625144 | 53.90019 | 27.56653 | 1742124 | 1309 | 1094 | 0.40 |
+| Budapest | 3054643 | 47.49835 | 19.04045 | 1741041 | 1763 | 1060 | 0.48 |
+| Warsaw | 756135 | 52.22977 | 21.01178 | 1702139 | 1458 | 1074 | 0.30 |
+| Vienna | 2761369 | 48.20849 | 16.37208 | 1691468 | 1709 | 1061 | 0.53 |
+| Barcelona | 3128760 | 41.38879 | 2.15899 | 1686208 | 2156 | 1032 | 0.49 |
+| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 945 | 1082 | 0.43 |
+| Munich | 2867714 | 48.13743 | 11.57549 | 1505005 | 1757 | 1063 | 0.47 |
+| Kharkiv | 706483 | 49.98177 | 36.25475 | 1421125 | 1470 | 1116 | 0.19 |
+| Milan | 3173435 | 45.46427 | 9.18951 | 1371498 | 1907 | 1042 | 0.30 |
+| Belgrade | 792680 | 44.80401 | 20.46513 | 1273651 | 1968 | 1047 | 0.35 |
+| Nizhny Novgorod | 520555 | 56.32867 | 44.00205 | 1259013 | 911 | 1106 | 0.34 |
+| Kazan | 551487 | 55.78874 | 49.12214 | 1243500 | 864 | 1105 | 0.26 |
+| Prague | 3067696 | 50.08804 | 14.42076 | 1165581 | 1605 | 1071 | 0.49 |
+| Birmingham | 2655603 | 52.48142 | -1.89983 | 1157603 | 1339 | 1008 | 0.21 |
+| Copenhagen | 2618425 | 55.67594 | 12.56553 | 1153615 | 1196 | 1077 | 0.23 |
+| Sofia | 727011 | 42.69751 | 23.32415 | 1152556 | 2124 | 1053 | 0.44 |
+| Rostov-on-Don | 501175 | 47.21997 | 39.70769 | 1130305 | 1626 | 1112 | 0.34 |
+| Oslo | 3143244 | 59.91273 | 10.74609 | 1082575 | 889 | 1080 | 0.30 |
+| Voronezh | 472045 | 51.66833 | 39.19204 | 1047549 | 1318 | 1109 | 0.13 |
+| Cologne | 2886242 | 50.93333 | 6.95 | 1024621 | 1498 | 1066 | 0.44 |
+| Dublin | 2964574 | 53.33306 | -6.24889 | 1024027 | 1234 | 1002 | 0.26 |
+| Brussels | 2800866 | 50.85045 | 4.34878 | 1019022 | 1496 | 1012 | 0.37 |
+| Volgograd | 472757 | 48.71378 | 44.4976 | 1013533 | 1425 | 1111 | 0.42 |
+| Lviv | 702550 | 49.83826 | 24.02324 | 986000 | 1613 | 1118 | 0.24 |
+| Dnipro | 709930 | 48.46664 | 35.04066 | 975000 | 1622 | 1115 | 0.39 |
+| Naples | 3172394 | 40.85216 | 14.26811 | 909048 | 2269 | 1038 | 0.23 |
+| Odesa | 698740 | 46.48572 | 30.74383 | 907000 | 1773 | 1120 | 0.40 |
+| Krasnodar | 542420 | 45.04534 | 38.98178 | 899541 | 1780 | 1113 | 0.18 |
+| Marseille | 2995469 | 43.29695 | 5.38107 | 877215 | 2057 | 1020 | 0.19 |
+| Turin | 3165524 | 45.07049 | 7.68682 | 847287 | 1957 | 1041 | 0.22 |
+| Saratov | 498677 | 51.54048 | 45.9901 | 844858 | 1221 | 1110 | 0.07 |
+| Valencia | 2509954 | 39.47391 | -0.37966 | 824340 | 2255 | 1030 | 0.43 |
+| Kraków | 3094802 | 50.06143 | 19.93658 | 816614 | 1610 | 1073 | 0.21 |
+| Riga | 456172 | 56.946 | 24.10589 | 742572 | 1102 | 1092 | 0.28 |
+| Amsterdam | 2759794 | 52.37403 | 4.88969 | 741636 | 1394 | 1011 | 0.35 |
+| Sarajevo | 3191281 | 43.84864 | 18.35644 | 696731 | 2068 | 1046 | 0.52 |
+| Zaragoza | 3104324 | 41.65606 | -0.87734 | 686986 | 2101 | 1031 | 0.39 |
+| Seville | 2510911 | 37.38283 | -5.97317 | 686741 | 2351 | 1027 | 0.15 |
+| Wrocław | 3081368 | 51.10286 | 17.03006 | 672545 | 1557 | 1072 | 0.47 |
+| Athens | 264371 | 37.98376 | 23.72784 | 664046 | 2482 | 1050 | 0.34 |
+| Zagreb | 3186886 | 45.81444 | 15.97798 | 663592 | 1913 | 1044 | 0.19 |
+| Helsinki | 658225 | 60.16952 | 24.93545 | 658864 | 847 | 1090 | 0.50 |
+| Frankfurt | 2925533 | 50.11552 | 8.68417 | 650000 | 1601 | 1065 | 0.29 |
+| Palermo | 2523920 | 38.1166 | 13.3636 | 648260 | 2472 | 1035 | 0.11 |
+| Izhevsk | 554840 | 56.85225 | 53.19862 | 648213 | 712 | 1103 | 0.48 |
+| Chisinau | 618426 | 47.00902 | 28.85938 | 635994 | 1771 | 1119 | 0.09 |
+| Glasgow | 2648579 | 55.86515 | -4.25763 | 626410 | 1083 | 1004 | 0.40 |
+| Gothenburg | 2711537 | 57.70716 | 11.96679 | 608462 | 1043 | 1081 | 0.41 |
+| Málaga | 2514256 | 36.72016 | -4.42034 | 592346 | 2403 | 1028 | 0.38 |
+| Manchester | 2643123 | 53.48095 | -2.23743 | 568996 | 1237 | 1007 | 0.37 |
+| Sevastopol | 694423 | 44.60795 | 33.52134 | 547820 | 1878 | 1114 | 0.47 |
+| Vilnius | 593116 | 54.68916 | 25.2798 | 542366 | 1257 | 1093 | 0.34 |
+| Poznań | 3088171 | 52.40692 | 16.92993 | 536151 | 1455 | 1075 | 0.36 |
+| Lyon | 2996944 | 45.74906 | 4.84789 | 520774 | 1853 | 1018 | 0.50 |
+| Lisbon | 2267057 | 38.72509 | -9.1498 | 517802 | 2195 | 1026 | 0.17 |
+| Toulouse | 2972315 | 43.60426 | 1.44367 | 511684 | 2002 | 1021 | 0.15 |
+| Kirov | 548408 | 58.59809 | 49.65783 | 507155 | 659 | 1102 | 0.41 |
+| Leipzig | 2879139 | 51.33962 | 12.37129 | 504971 | 1502 | 1070 | 0.14 |
+| Gomel | 627907 | 52.4345 | 30.9754 | 501193 | 1363 | 1095 | 0.37 |
+| Gdańsk | 3099434 | 54.35227 | 18.64912 | 487371 | 1303 | 1076 | 0.49 |
+| Skopje | 785842 | 41.99646 | 21.43141 | 474889 | 2173 | 1048 | 0.44 |
+| Palma | 2512989 | 39.56939 | 2.65024 | 438234 | 2308 | 1033 | 0.20 |
+| Tirana | 3183875 | 41.32744 | 19.81866 | 418495 | 2222 | 1049 | 0.53 |
+| Tallinn | 588409 | 59.43696 | 24.75353 | 394024 | 950 | 1091 | 1.00 |
+| Florence | 3176959 | 43.77925 | 11.24626 | 367150 | 2062 | 1040 | 0.17 |
+| Arkhangelsk | 581049 | 64.5461 | 40.55183 | 349742 | 395 | 1100 | 0.36 |
+| Belfast | 2655984 | 54.59682 | -5.92541 | 348005 | 1133 | 1003 | 0.34 |
+| Bilbao | 3128026 | 43.26271 | -2.92528 | 347342 | 1998 | 1023 | 0.43 |
+| Smolensk | 491687 | 54.77826 | 32.05088 | 330025 | 1210 | 1096 | 0.41 |
+| Nantes | 2990969 | 47.21725 | -1.55336 | 325070 | 1694 | 1016 | 0.30 |
+| Varna | 726050 | 43.21912 | 27.91024 | 318737 | 2077 | 1055 | 0.41 |
+| Thessaloniki | 734077 | 40.64072 | 22.93493 | 317778 | 2277 | 1052 | 0.06 |
+| Bari | 3182351 | 41.12066 | 16.86982 | 316491 | 2271 | 1037 | 0.35 |
+| Vologda | 472459 | 59.2239 | 39.88398 | 312420 | 805 | 1107 | 0.45 |
+| Catania | 2525068 | 37.49223 | 15.07041 | 311584 | 2524 | 1036 | 0.10 |
+| Graz | 2778067 | 47.06733 | 15.44197 | 303270 | 1810 | 1062 | 0.40 |
+| Newcastle | 2641673 | 54.97328 | -1.61396 | 300125 | 1136 | 1006 | 0.46 |
+| Murmansk | 524305 | 68.96778 | 33.09922 | 295374 | 186 | 1099 | 0.27 |
+| Bergen | 3161732 | 60.39299 | 5.32415 | 294029 | 835 | 1079 | 0.53 |
+| Cluj-Napoca | 681290 | 46.76667 | 23.6 | 286598 | 1817 | 1058 | 0.27 |
+| Aarhus | 2624652 | 56.15674 | 10.21076 | 285273 | 1144 | 1078 | 0.19 |
+| Petrozavodsk | 509820 | 61.78491 | 34.34691 | 279190 | 649 | 1098 | 0.53 |
+| Strasbourg | 2973783 | 48.58392 | 7.74553 | 274845 | 1702 | 1013 | 0.20 |
+| Bordeaux | 3031582 | 44.84124 | -0.58046 | 265328 | 1898 | 1022 | 0.40 |
+| Plymouth | 2640194 | 50.37153 | -4.14305 | 260203 | 1439 | 1009 | 0.55 |
+| Porto | 2735943 | 41.1485 | -8.61097 | 252687 | 2044 | 1025 | 0.34 |
+| A Coruña | 3119841 | 43.37135 | -8.396 | 250438 | 1891 | 1024 | 0.25 |
+| Syktyvkar | 485239 | 61.66393 | 50.8163 | 245083 | 453 | 1101 | 0.50 |
+| Cork | 2965140 | 51.89797 | -8.47061 | 224004 | 1282 | 1001 | 0.36 |
+| Galaţi | 677697 | 45.43687 | 28.05028 | 217851 | 1873 | 1056 | 0.42 |
+| Trondheim | 3133880 | 63.43049 | 10.39506 | 216518 | 635 | 1084 | 0.23 |
+| Oulu | 643492 | 65.01236 | 25.46816 | 216066 | 489 | 1088 | 0.38 |
+| Debrecen | 721472 | 47.53167 | 21.62444 | 202402 | 1765 | 1059 | 0.24 |
+| Aberdeen | 2657832 | 57.14369 | -2.09814 | 198590 | 983 | 1005 | 0.53 |
+| Rostock | 2844588 | 54.0887 | 12.14049 | 198293 | 1298 | 1068 | 0.22 |
+| Split | 3190261 | 43.50891 | 16.43915 | 149830 | 2067 | 1045 | 0.35 |
+| Cagliari | 2525473 | 39.23054 | 9.11917 | 149257 | 2366 | 1034 | 0.25 |
+| Limoges | 2998286 | 45.83362 | 1.24759 | 141176 | 1850 | 1017 | 0.38 |
+| Heraklion | 261745 | 35.32787 | 25.14341 | 137154 | 2636 | 1051 | 0.39 |
+| Kuopio | 650224 | 62.89238 | 27.67703 | 125462 | 645 | 1089 | 0.49 |
+| Bern | 2661552 | 46.94809 | 7.44744 | 121631 | 1804 | 1064 | 0.41 |
+| Caen | 3029241 | 49.18585 | -0.35912 | 110624 | 1594 | 1015 | 0.42 |
+| Luleå | 604490 | 65.58415 | 22.15465 | 77832 | 437 | 1087 | 0.52 |
+| Sundsvall | 2670781 | 62.39129 | 17.3063 | 57606 | 689 | 1083 | 0.38 |
+| Ajaccio | 3038334 | 41.91886 | 8.73812 | 54364 | 2162 | 1019 | 0.42 |
+| Venice | 3164603 | 45.43713 | 12.33265 | 51298 | 1961 | 1043 | 0.43 |
+| Tromsø | 3133895 | 69.6489 | 18.95508 | 41915 | 180 | 1086 | 0.42 |
+| Narvik | 3144987 | 68.43838 | 17.4272 | 14141 | 281 | 1085 | 0.23 |
+| Samara | 499099 | 53.20767 | 50.13553 | 1163399 | 1019 | 1104 | 0.17 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 2180 | 1054 | 0.48 |
+
 ## Europe
 
 36x38 hexes. Generated map, not an official sheet. 126 km from hex to hex. Ferries: Civitavecchia (Rome)-Cagliari, ferry, running; Civitavecchia (Rome)-Palermo, ferry, running.
