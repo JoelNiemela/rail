@@ -61,7 +61,7 @@ function trackCost(m, a, b, R = RULES) {
 const blocks = new WeakMap(), blockedSet = m => { let s = blocks.get(m); if (!s) { s = new Set(m.blocked); blocks.set(m, s); } return s; };
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked'];
+const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked', 'ferryBuildOn'];
 const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(m[k]))])), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
@@ -84,15 +84,16 @@ function checkMap(x) {
   }
   if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
   if (Array.isArray(x.blocked)) { m.blocked = []; for (const k of x.blocked) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.blocked.push(key(a, b)); } }
-  if (x.pairs) m.pairs = true; // minor towns share a station number, two by two
+  if (x.pairs) m.pairs = true;
+  if (x.ferryBuildOn && m.ferries?.length) m.ferryBuildOn = true; // a ferry's owner may build on from its far port // minor towns share a station number, two by two
   if (Array.isArray(x.notes)) m.notes = x.notes.slice(0, 20).map(n => text(n, 400));
   if (Array.isArray(x.starts)) m.starts = x.starts.filter(i => townAt(m, i) || m.ports?.some(p => p.at === i));
   if (Array.isArray(x.abroad)) m.abroad = x.abroad.filter(r => Array.isArray(r) && r.every(i => Number.isInteger(i) && i >= 0 && i < w * h)).map(r => [r[0], r[1]]);
   return m;
 }
 function landmass(m, from) {
-  const seen = new Set([from]), q = [from], nb = neighbours(m);
-  for (const u of q) for (const v of nb[u]) if (v >= 0 && m.t[v] !== '~' && !seen.has(v)) { seen.add(v); q.push(v); }
+  const seen = new Set([from]), q = [from], nb = neighbours(m), hop = {}; for (const f of m.ferries || []) { (hop[f.path[0]] ||= []).push(f.path.at(-1)); (hop[f.path.at(-1)] ||= []).push(f.path[0]); }
+  for (const u of q) for (const v of [...nb[u], ...(hop[u] || [])]) if (v >= 0 && m.t[v] !== '~' && !seen.has(v)) { seen.add(v); q.push(v); } // land, and across by ferry
   return seen;
 }
 function mapProblems(m, seats = 2) {
@@ -233,7 +234,8 @@ function buyFerry(S, i) { // paid from the account, not from the die
 }
 const ferriesOnOffer = (S, pi = S.turn) => (S.map.ferries || []).map((_, i) => i).filter(i => !canBuyFerry(S, i, pi));
 const at = (S, i, pi) => neighbours(S.map)[i].some(j => j >= 0 && S.lines[key(i, j)]?.includes(pi));
-const touches = (S, pi, i) => S.players[pi].home === i || at(S, i, pi);
+const landing = (S, pi, i) => !!S.map.ferryBuildOn && S.map.ferries.some((f, k) => S.ferries?.[k] === pi && (f.path[0] === i || f.path.at(-1) === i)); // a port of the player's own ferry, on maps that let them build on
+const touches = (S, pi, i) => S.players[pi].home === i || at(S, i, pi) || landing(S, pi, i);
 const unlinked = S => S.map.towns.filter(t => S.linked[t.at] === undefined);
 const richest = (S, up) => S.players.map((_, i) => i).sort((a, b) => (S.players[b].coins - S.players[a].coins) * (up ? -1 : 1) || a - b);
 
@@ -501,7 +503,7 @@ function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere o
   const net = S.players.map(() => new Set()); for (const e in S.lines) for (const i of e.split('_')) for (const q of S.lines[e]) net[q].add(+i);
   const on = (i, q) => net[q].has(i);
   const put = (i, d) => { (B[Math.round(d * 2)] ||= []).push(i); };
-  for (let i = 0; i < n; i++) if (p.home === i || on(i, pi)) { D[i] = 0; put(i, 0); }
+  for (let i = 0; i < n; i++) if (p.home === i || on(i, pi) || landing(S, pi, i)) { D[i] = 0; put(i, 0); }
   for (let k = 0; k < B.length; k++) for (const u of B[k] || []) { // costs are whole or half numbers
     if (Math.round(D[u] * 2) !== k || isAbroad(m, u)) continue; // a line ends on the first hex abroad
     for (const v of nb[u]) {

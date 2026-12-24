@@ -25,12 +25,12 @@ The game saves itself in your browser. The page loads its fonts from Google Font
 
 The game opens on the western USA map. To change players or map, open **New game** in the side panel, choose who plays each colour, pick a **Map**, and press **Start new game**. The list has:
 
-- maps read off the published boards and map sheets: Western USA, South Sweden, France, Germany, Africa, Central Scotland, Czech Republic, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern Italy, South Germany, South Scotland, South Wales Coalfield (East), Washington and Yorkshire;
+- maps read off the published boards and map sheets: Western USA, South Sweden (Alga's own board), France, Germany, Africa, Central Scotland, Czech Republic, Eastern USA, Lake District, London and Liverpool, New England, Northern Italy, Poland, Sardinia, Scotland, Southern Italy, South Germany, South Scotland, South Sweden (cards), South Wales Coalfield (East), Washington and Yorkshire;
 - maps computed from real geographical data: Stockholm, Large Stockholm (nearly every metro, commuter and local railway station; zoom in to read it), Switzerland and Great Britain;
 - a random map, the size of the western USA map;
 - any maps you saved in the Map editor.
 
-South Sweden and Scotland name their stations by playing cards instead of dice numbers, and Large Stockholm by plain numbers.
+South Sweden (cards), which is the designer's own later sheet, and Scotland name their stations by playing cards instead of dice numbers, and Large Stockholm by plain numbers.
 
 Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, or the Laurin rulebook of 1993. Up to six can play. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
