@@ -1346,3 +1346,413 @@ Validator: `OK Japan 46x52 33 towns 36 stations 99 river sides .320 M332 ~1740 |
 - Zoom-7 heights are coarse; mean height marks high basins (Nagano, Kofu, Matsumoto) as hill, so the real valley railways through the Alps are not shown as passes, except where the two-plain-neighbours rule opened them.
 - Wikidata river lengths had errors (Arie, Miyako); OSM lengths decide. By OSM the longest Kyushu river is the Sendai (131 km) not the Chikugo (128 km); by Wikidata it is the reverse.
 - The Uno-Takamatsu ferry and the overseas lines behind the special runs rest on historical knowledge, not on a downloaded source.
+
+# Nordic Countries
+
+Designed for this game from real geographical data: Denmark, Norway and Sweden up to Trondheim and Sundsvall, and southern Finland. Accepted by three independent reviews (numbers, geography, play) after three revisions. One deliberate exception to official practice: Finland, with a start and seven station numbers, lies behind two ferries whose owner may build on from the far port; in bot games whoever enters Finland first usually buys both. A table that wants Finland open can agree on one Finland crossing per player. The geography review noted that Skåne has four hill hexes, (33,16), (34,17), (35,17) and (35,16), where the notes below say three.
+
+A generated map (not an official Railway Rivals sheet). File: `nordic-map.json`, picture: `nordic.jpg`.
+
+## Area and why
+
+Denmark, Norway south of about 64°N, Sweden south of about 64°N and southern Finland on one board, with the north German and
+Polish coast, the Baltic states and the Russian border east of Kotka as `abroad`. The board runs from Bergen/Stavanger in
+the west to the Finnish–Russian border in the east, and from Lübeck–Rostock in the south to Trondheim–Östersund–Vaasa in the north.
+
+What it offers that the official maps do not: four countries joined mainly by water. Sweden and Norway are one land body, cut by
+the Scandinavian mountains; Denmark hangs on through the straits (river sides) and four ferries; Finland can only be reached by
+sea. The official South Sweden sheet covers a third of this area at a larger scale.
+
+The frame is as tight as the special runs and ferry ports allow: the east edge keeps the Russian border hexes and Tallinn,
+the south edge keeps Rostock, Sassnitz and the Holstein coast. The map carries `"ferryBuildOn": true` (the official Washington
+and Dampfross 2 rule), so a ferry's owner builds on from its far port; that is how Finland is opened to every player.
+
+## Scale and frame
+
+- Azimuthal equidistant projection about 58.85°N 16.3°E; pointy-top hexes, 30 km between centres in a row; 45 × 44 hexes.
+- A point belongs to the hex whose centre is nearest. Rasters are 28 pixels per hex (about 1.07 km per pixel).
+
+## Data sources
+
+| Source | Used for | Licence | Attribution |
+|---|---|---|---|
+| Natural Earth 1:10m (land, minor islands, lakes, lakes_europe, rivers_lake_centerlines, rivers_europe, admin_0_countries), copy already in `geo/dl` | coast, lakes, rivers, borders | public domain | "Made with Natural Earth" (optional) |
+| GeoNames `cities500.zip`, downloaded 2026-12-23 from download.geonames.org | towns, ports, populations | CC BY 4.0 | GeoNames, geonames.org |
+| Terrain Tiles (Tilezen/Mapzen, Terrarium PNG, zoom 7), about 90 tiles | elevation | open, per-source attribution | Mapzen terrain tiles; EU-DEM (Copernicus), ETOPO1 (NOAA), GMTED2010 and SRTM (USGS) |
+
+Credit line for the game: `Map data: Natural Earth (public domain); GeoNames (CC BY 4.0); Mapzen terrain tiles (EU-DEM/Copernicus, ETOPO1, GMTED2010/SRTM).`
+
+OpenStreetMap was not used: two Overpass queries for ferry routes were answered "server at capacity", so the ferries were not
+checked against OSM (see "Uncertain").
+
+## Rules and thresholds (all in `src/build.py`, `CFG`)
+
+- `land_share` = 0.5
+- `home_share` = 0.5
+- `hill_floor` = 620
+- `mtn_relief` = 300
+- `low_band` = 100
+- `low_share` = 0.1
+- `valley_river` = 900
+- `valley_px` = 14
+- `tpi_m` = 18
+- `roll_relief` = 50
+- `lake_erode` = 3
+- `fjords_north` = 60.8
+- `north_lat` = 60.5
+- `town_plain_pop` = 15000
+- `river_km` = 380
+- `stub` = 2
+- `river_rank` = 5
+- `strait_share` = 0.15
+- `strait_body` = 3
+- `lake_km2` = 1000
+- `lone` = True
+- `size_spacing` = 1.3
+- `cover_spacing` = 2.7
+- `abroad_spacing` = 0.8
+- `two_numbers_pop` = 600000
+
+Terrain
+- Sea `~`: less than `land_share` of the hex is land (Natural Earth land minus lakes).
+- Abroad: less than `home_share` of the hex's land lies in Denmark, Sweden, Norway, Finland or Åland.
+- Hills `M` (revision 3; three figures per hex from the elevation tiles: floor = the 5th percentile of land elevation, relief =
+  90th minus 10th percentile, low = share of the hex's land within `low_band` metres above the floor):
+  - any hex whose floor is at least `hill_floor` metres is hill (a pass or plateau);
+  - mountain country (relief at least `mtn_relief`): hill when less than `low_share` of the land is valley floor, unless a
+    mapped river of any rank runs through the hex for at least `valley_px` pixels with a median bed under `valley_river` metres;
+  - rolling country (relief under `mtn_relief`): hill when the hex's median height stands at least `tpi_m` metres above the
+    median of the land hexes within two steps and its own relief is at least `roll_relief`.
+  - rolling country only: a hill hex that holds a place of at least `town_plain_pop` people is plain, since junction towns
+    stand in the gaps between the ranges (revision 4; place, hex): [('Borås', 1186), ('Kurikka', 257), ('Eslöv', 1546), ('Nässjö', 1189), ('Falköping', 1097)].
+  - A lone hill hex is dropped. A town hex is plain (made plain: []). A town keeps two plain neighbours: where it had
+    fewer, its lowest hill neighbours were made plain (town, hex): [('Jönköping', 1142), ('Borås', 1140)].
+- Strait hexes: a sea hex with at least `strait_share` land that touches two separate bodies of home land, each of at least
+  `strait_body` hexes, is a candidate to become land. The rule found these (hex, land share, body sizes): [(1585, 0.23, [44, 607]), (1631, 0.17, [44, 607])].
+  Hand choice: only the hex under the midpoint of the Great Belt fixed link (Nyborg–Korsør, GeoNames 2616015 and 2618361),
+  the one real railway link, was made land: [(1631, 0.17, [44, 607])]. Its water shows as river sides.
+
+Rivers
+- River sides lie between two neighbouring land hexes whose main dry parts are not joined by dry land inside the two hexes. Water
+  for this test is sea, lakes of at least `lake_km2` km² shrunk by `lake_erode` pixels from every shore (so narrow arms do not
+  count), and rivers drawn 3 pixels wide: those of Natural Earth scalerank up to `river_rank`, and named rivers with at least
+  `river_km` km mapped on the board (Kymijoki, Vuoksi, Vorma/Glomma, Klarälven, Dalälven, Indalsälven, Ljusnan).
+  Hand choice: "Arbogaan" is left out; its mapped line is a lake centreline looping through Hjälmaren and Mälaren.
+- A lone side touching neither another river side nor a sea hex is dropped (1). A chain of at most `stub` sides is dropped
+  unless one of its sides parts two different bodies of land (21 sides dropped). Sides wholly abroad are not kept.
+- `blocked` (25 sides): a river side made by the sea alone, between two mostly Norwegian hexes, north of `fjords_north`°N
+  (Sognefjord, Storfjord, the Nordmøre fjords, Trondheimsfjord) cannot be built across. Hand choice: Hardangerfjord and
+  Boknafjord are left as ordinary river sides (see Revision 3, point 2).
+
+Towns
+- Candidates: GeoNames populated places (class P, not PPLX) in DK, SE, NO, FI, AX, not on the outermost ring of hexes.
+  Hand choice: Ålesund, Molde and Kristiansund are left out because they have never had a railway.
+- Six regions of six station numbers each; the tens digit is the region:
+  1 Denmark; 2 Norway south of 60.5°N; 3 Sweden south of 58.9°N; 4 Sweden 58.9–60.5°N; 5 the North (Norway and Sweden from
+  `north_lat` = 60.5°N, Finland from 63°N); 6 Finland south of 63°N.
+- Cities of at least `two_numbers_pop` people hold two numbers (Stockholm, København, Oslo, Helsinki, Göteborg): 31 towns,
+  36 numbers.
+- In each region: all towns but two are taken largest first, at least `size_spacing` hexes from any chosen town of the same
+  country (`abroad_spacing` from one of another country, which lets Malmö stand beside København); then the largest town at
+  least `cover_spacing` hexes from every chosen town; then the largest town whose hex touches no sea or lake hex and that is
+  `size_spacing` from every chosen town (an inland town).
+- A town whose hex is sea or foreign moves to the nearest neighbouring home land hex.
+- Numbers run along a short route through the region's towns from its west end.
+- Names are GeoNames names, with København, Göteborg and Aarhus in place of Copenhagen, Gothenburg and Århus. Finnish towns
+  carry their Finnish names.
+- Starts: the four capitals.
+
+## Towns
+
+| Nos | Town | GeoNames name | Source ID | Lat | Lon | Population | Hex (row,col) | Error (hexes) | Picked by | Region |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 11 | Aalborg | Aalborg | geonames:2624886 | 57.0480 | 9.9187 | 142937 | 1314 (29,9) | 0.44 | coverage | 1 |
+| 12 | Aarhus | Århus | geonames:2624652 | 56.1567 | 10.2108 | 285273 | 1450 (32,10) | 0.45 | size | 1 |
+| 13 | Kolding | Kolding | geonames:2618528 | 55.4904 | 9.4722 | 61638 | 1582 (35,7) | 0.43 | coverage | 1 |
+| 14 | Odense | Odense | geonames:2615876 | 55.3959 | 10.3883 | 180863 | 1630 (36,10) | 0.35 | size | 1 |
+| 15,16 | København | Copenhagen | geonames:2618425 | 55.6759 | 12.5655 | 1153615 | 1544 (34,14) | 0.85 (moved off a sea/foreign hex) | size | 1 |
+| 21 | Bergen | Bergen | geonames:3161732 | 60.3930 | 5.3242 | 294029 | 587 (13,2) | 0.26 | size | 2 |
+| 22 | Stavanger | Stavanger | geonames:3137115 | 58.9701 | 5.7333 | 151669 | 857 (19,2) | 0.38 | size | 2 |
+| 23 | Kristiansand | Kristiansand | geonames:3149318 | 58.1467 | 7.9956 | 117237 | 1041 (23,6) | 0.55 | coverage | 2 |
+| 24 | Skien | Skien | geonames:3139075 | 59.2096 | 9.6090 | 50595 | 864 (19,9) | 0.21 | coverage | 2 |
+| 25,26 | Oslo | Oslo | geonames:3143244 | 59.9127 | 10.7461 | 1082575 | 732 (16,12) | 0.4 | size | 2 |
+| 31 | Malmö | Malmö | geonames:2692969 | 55.6059 | 13.0007 | 362133 | 1590 (35,15) | 0.23 | size | 3 |
+| 32,33 | Göteborg | Gothenburg | geonames:2711537 | 57.7072 | 11.9668 | 608462 | 1184 (26,14) | 0.33 | size | 3 |
+| 34 | Borås | Borås | geonames:2720501 | 57.7210 | 12.9401 | 71700 | 1186 (26,16) | 0.42 | coverage | 3 |
+| 35 | Jönköping | Jönköping | geonames:2702979 | 57.7814 | 14.1562 | 112766 | 1188 (26,18) | 0.01 | coverage | 3 |
+| 36 | Linköping | Linköping | geonames:2694762 | 58.4109 | 15.6216 | 166673 | 1055 (23,20) | 0.54 | size | 3 |
+| 41 | Karlstad | Karlstad | geonames:2701680 | 59.3793 | 13.5036 | 61492 | 871 (19,16) | 0.48 | coverage | 4 |
+| 42 | Örebro | Örebro | geonames:2686657 | 59.2741 | 15.2066 | 155989 | 920 (20,20) | 0.34 | size | 4 |
+| 43 | Borlänge | Borlänge | geonames:2720383 | 60.4858 | 15.4371 | 41955 | 695 (15,20) | 0.48 | coverage | 4 |
+| 44 | Uppsala | Uppsala | geonames:2666199 | 59.8588 | 17.6389 | 177074 | 789 (17,24) | 0.28 | size | 4 |
+| 45,46 | Stockholm | Stockholm | geonames:2673730 | 59.3294 | 18.0687 | 1515017 | 880 (19,25) | 0.36 | size | 4 |
+| 51 | Hamar | Hamar | geonames:3154084 | 60.7945 | 11.0680 | 29479 | 597 (13,12) | 0.37 | coverage | 5 |
+| 52 | Trondheim | Trondheim | geonames:3133880 | 63.4305 | 10.3951 | 216518 | 102 (2,12) | 0.7 (moved off a sea/foreign hex) | size | 5 |
+| 53 | Östersund | Östersund | geonames:2685750 | 63.1792 | 14.6357 | 49806 | 154 (3,19) | 0.07 | coverage | 5 |
+| 54 | Sundsvall | Sundsvall | geonames:2670781 | 62.3913 | 17.3063 | 57606 | 294 (6,24) | 0.29 | size | 5 |
+| 55 | Gävle | Gävle | geonames:2712414 | 60.6745 | 17.1417 | 74884 | 654 (14,24) | 0.35 | size | 5 |
+| 56 | Vaasa | Vaasa | geonames:632978 | 63.0960 | 21.6158 | 69819 | 166 (3,31) | 0.34 | size | 5 |
+| 61 | Turku | Turku | geonames:633679 | 60.4515 | 22.2687 | 206655 | 663 (14,33) | 0.16 | size | 6 |
+| 62,63 | Helsinki | Helsinki | geonames:658225 | 60.1695 | 24.9354 | 658864 | 668 (14,38) | 0.59 (moved off a sea/foreign hex) | size | 6 |
+| 64 | Lahti | Lahti | geonames:649360 | 60.9827 | 25.6615 | 121622 | 534 (11,39) | 0.47 | coverage | 6 |
+| 65 | Tampere | Tampere | geonames:634963 | 61.4991 | 23.7871 | 260646 | 440 (9,35) | 0.26 | size | 6 |
+| 66 | Jyväskylä | Jyväskylä | geonames:655194 | 62.2415 | 25.7209 | 148744 | 308 (6,38) | 0.56 | coverage | 6 |
+
+Population is the GeoNames figure; it mixes municipal and urban counts and is used only for ranking.
+
+## Ports and junctions (no station number)
+
+| Port | GeoNames name | Source ID | Lat | Lon | Hex | Error (hexes) | On the map |
+|---|---|---|---|---|---|---|---|
+| Kouvola | Kouvola | geonames:650859 | 60.8667 | 26.7000 | 535 | 0.47 | yes |
+| Frederikshavn | Frederikshavn | geonames:2621927 | 57.4407 | 10.5366 | 1225 | 0.27 | yes |
+| Hirtshals | Hirtshals | geonames:2620279 | 57.5881 | 9.9592 | 1224 | 0.7 | yes |
+| Strömstad | Strömstad | geonames:2671224 | 58.9395 | 11.1712 | 957 | 0.28 | yes |
+| Kapellskär | Norrtälje | geonames:2688250 | 59.7580 | 18.7050 | 791 | 0.51 | yes |
+| Nyborg | Nyborg | geonames:2616015 | 55.3127 | 10.7896 | 1631 | 0.38 | no (unused) |
+| Korsør | Korsør | geonames:2618361 | 55.3299 | 11.1386 | 1631 | 0.38 | no (unused) |
+| Kalundborg | Kalundborg | geonames:2619154 | 55.6795 | 11.0886 | 1586 | 0.38 | yes |
+| Rødby | Rødby | geonames:2614626 | 54.6949 | 11.3888 | 1767 | 0.78 | yes |
+| Esbjerg | Esbjerg | geonames:2622447 | 55.4703 | 8.4519 | 1581 | 0.72 | yes |
+| Sandefjord | Sandefjord | geonames:3140390 | 59.1312 | 10.2166 | 865 | 0.63 | yes |
+| Trelleborg | Trelleborg | geonames:2667402 | 55.3751 | 13.1569 | 1636 | 0.41 | yes |
+| Ystad | Ystad | geonames:2662149 | 55.4297 | 13.8204 | 1637 | 0.04 | yes |
+| Karlskrona | Karlskrona | geonames:2701713 | 56.1616 | 15.5866 | 1505 | 0.28 | yes |
+| Nynäshamn | Nynäshamn | geonames:2687636 | 58.9034 | 17.9479 | 970 | 0.22 | yes |
+| Puttgarden | Burg auf Fehmarn | geonames:2941496 | 54.4333 | 11.2000 | 1855 | 1.2 | yes |
+| Sassnitz | Sassnitz | geonames:2841333 | 54.5157 | 13.6445 | 1816 | 0.54 | yes |
+| Tallinn | Tallinn | geonames:588409 | 59.4370 | 24.7535 | 848 | 0.21 | yes |
+
+Puttgarden is placed from "Burg auf Fehmarn"; Fehmarn is a sea hex at this scale, so the port stands on the nearest German
+coast hex, 1.2 hexes off. Kapellskär is placed from Norrtälje, its municipality seat. Kouvola is not a port but the junction where the St Petersburg line leaves the Finnish main line; it is a finish of
+the Russia special. Nyborg and Korsør are listed only as the two ends of the Great Belt link.
+
+## Ferries
+
+The routes are my choice of real services and come from my own knowledge, not from downloaded data: the Overpass API (OpenStreetMap)
+refused both queries. Only the port positions are data (GeoNames). Paths are shortest chains of sea hexes, ties broken towards the
+straight line. `ferryBuildOn` is true: a ferry's owner builds on from its far port.
+
+- Göteborg–Frederikshavn: 4 steps, path [1184, 1183, 1182, 1226, 1225]
+- Kristiansand–Hirtshals: 5 steps, path [1041, 1087, 1132, 1133, 1179, 1224]
+- Sandefjord–Strömstad: 3 steps, path [865, 911, 912, 957]
+- Aarhus–Kalundborg: 3 steps, path [1450, 1495, 1541, 1586]
+- Rødby–Puttgarden: 3 steps, path [1767, 1812, 1811, 1855]
+- Trelleborg–Sassnitz: 4 steps, path [1636, 1680, 1726, 1770, 1816]
+- Kapellskär–Turku: 8 steps, path [791, 792, 748, 749, 704, 705, 706, 707, 663]
+- Sundsvall–Vaasa: 9 steps, path [294, 295, 250, 251, 252, 208, 209, 210, 165, 166]
+- Helsinki–Tallinn: 4 steps, path [668, 713, 758, 802, 848]
+
+- Current services: Göteborg–Frederikshavn, Kristiansand–Hirtshals, Sandefjord–Strömstad, Rødby–Puttgarden, Kapellskär–Turku
+  (the real ship lands at Naantali, in Turku's hex), Helsinki–Tallinn.
+- Historic services: Aarhus–Kalundborg (ended about 2011–2013), Trelleborg–Sassnitz (train ferry, until 2020), Sundsvall–Vaasa
+  (ended in the 1990s, from memory; date not verified).
+- The Stockholm hex touches only Mälaren hexes, not the Baltic, so the Finland ferry leaves from Kapellskär.
+- Not ferries on this board: Helsingborg–Helsingør and København–Malmö (the Øresund is river sides at this scale), Nyborg–Korsør
+  (the Great Belt strait hex), Gedser–Rostock (dropped in revision 3: Gedser falls in Rødby's hex). Oslo has no ferry because
+  its hex does not touch a sea hex. No route via Åland: Åland is a sea hex at this scale (48% land). Umeå–Vaasa and
+  Kapellskär–Paldiski (both real, current) were on the board in revision 3 and are dropped in revision 4.
+
+### Finland: a deliberate exception to official practice
+
+No official sheet puts numbered towns behind ferries. Here Finland (6 towns, 7 numbers, one start) is joined to the rest only
+by two ferries: Kapellskär–Turku and Sundsvall–Vaasa. This is the owner's decision. It works through `ferryBuildOn`: each ferry
+has one owner, who alone builds on from its far port. A ferry can be bought from either end, so a player already in Finland can
+buy the other door from the Finnish side; see Revision 4, point 2, for what that does in bot games.
+
+## Special runs (2 in every 7)
+
+- 1: Germany: by train ferry to Puttgarden or Sassnitz (2 finishing hexes)
+- 2: Russia: Kouvola junction, or any hex on the Russian border (3 finishing hexes)
+- 3: Baltic states: by ferry to Tallinn (1 finishing hexes)
+- 4: Poland: the ferry ports Ystad, Karlskrona or Nynäshamn (3 finishing hexes)
+- 5: The North: any hex on the north edge of the map (30 finishing hexes)
+- 6: Britain and overseas: Bergen, Stavanger, Göteborg or Esbjerg (4 finishing hexes)
+
+Germany and the Baltic states (Tallinn, from Helsinki) follow the official France sheet (a foreign port reached by ferry only). Poland follows the
+official South Sweden sheet (reach the home port, no ferry to buy). Russia finishes at Kouvola junction or on the border.
+
+## What was simplified
+
+- Hills are drawn by valley floor and relief, not by height alone (rules above). The plain chains through the mountains are
+  Gudbrandsdalen–Dovre, Østerdalen–Røros, Hallingdal, the Åre valley and the Dalälven valleys; the pass hexes are hill.
+- Finnish lakes: only lakes of at least 1000 km², shrunk by 3 pixels, and the two long rivers make river sides.
+- The Göta älv and other rivers of scalerank 6 and above that are shorter than 380 km are not drawn (river budget).
+- Gotland, Öland, Bornholm and Åland are scenery (Öland, Bornholm and Åland are sea hexes); they have no towns or ferries.
+- The Great Belt is a land hex with river sides (see above).
+- Bergen is not behind mountains only: the coast to Stavanger is plain hexes with three fjord river sides (see Revision 3).
+
+## Stats against the official maps
+
+| Measure | This map | Official range |
+|---|---|---|
+| name | The Nordic Countries |  |
+| size | 45x44 | 25-46 wide, 26-52 high |
+| homeHexes | 841 | 480-1300 |
+| sea% | 38 | 2-44 |
+| abroad% | 19 | 0-29 |
+| hill% of home | 21 | 20-46 (Poland 5) |
+| lone hills% | 1 | 0-22 |
+| riverSidesPer100 | 24.9 | 6-26 (extremes 0-26.1) |
+| towns | 31 | 28-35 with 36 numbers |
+| homeHexPerTown | 27 | 15-39 |
+| stations | 36 | 36 |
+| multiNoTowns | København 2, Oslo 2, Göteborg 2, Stockholm 2, Helsinki 2 |  |
+| pairs | False |  |
+| nearestTown | min 1.7 med 2.6 max 7.5 | median 2.0-3.6 (official 2.0-4.0), max 3.6-8.2 |
+| townsOnHill | 0 | 0 |
+| coastTowns% | 58 | 0-65 |
+| starts | 4 | 2-10 |
+| ports | 16 | 0-27 |
+| ferries | 9 | 0-10 |
+| specials | 6 | 6 |
+
+## Measures the reviewers used (from `src/evalmap.py`; costs: plain 1, into or out of hills 3, hill to hill 5, river side +2)
+
+```
+hills 178 = 21% of 841 home; groups 23; largest 95 = 53%; surrounded 7%; mean hill neighbours 2.94; home hexes with no hill within 3: 16%
+   Oslo-Trondheim 20 (14 hexes, 1 hill)
+   Oslo-Bergen 24 (12 hexes, 3 hill)
+   Trondheim-Östersund 10 (8 hexes, 0 hill)
+   Kristiansand-Stavanger 7 (7 hexes, 0 hill)
+   Bergen-Stavanger 10 (6 hexes, 0 hill)
+   Oslo-Stockholm 21 (17 hexes, 0 hill)
+   Stockholm-Göteborg 15 (15 hexes, 0 hill)
+   Stockholm-Malmö 20 (20 hexes, 0 hill)
+   København-Odense 7 (5 hexes, 0 hill)
+  dearest cheapest links: [(10, 'Trondheim'), (10, 'Bergen'), (7, 'Vaasa'), (7, 'Stavanger'), (6, 'Östersund'), (6, 'Sundsvall')]
+  hexes with 6 river sides: [] with 5: 0
+  towns with under 2 free plain exits: {'Stavanger': 1, 'Karlstad': 1}
+  Swedish box rows 13-37 cols 13-27: 22% hills of 234
+  Finland (cols 30+): 20.0 river sides per 100 home hexes; whole map 24.9
+```
+
+Bot games (`src/play.js`, 6 seeds × 2 rulebooks × 3 and 4 players = 24 games):
+
+```
+laurin 3p rounds 14,15,17,13,14,15
+laurin 4p rounds 10,10,12,9,8,12
+schmidt 3p rounds 19,20,20,18,18,17
+schmidt 4p rounds 16,16,14,15,16,16
+unlinked at game end (count of games): {}
+specials: {
+  'Russia called': 24,
+  'Baltic state called': 22,
+  'Germany called': 22,
+  'Britain and  called': 24,
+  'Poland called': 23,
+  'The North called': 22,
+  'The North cancelled': 2,
+  'Baltic state cancelled': 2
+}
+```
+
+## Revision 3: answers to the three reviews
+
+(Kept as the record of that round. Where Revision 4 below changes something, Revision 4 holds.)
+
+Finland stays, with `ferryBuildOn`, by the owner's decision; see "Finland: a deliberate exception". Third crossing added:
+Umeå–Vaasa (real, current). An Åland route is not possible: Åland is a sea hex.
+
+1. Mountains. New hill rule (floor, valley-floor share, mapped rivers; relative height in rolling country). Largest hill group
+   53% of hill hexes (was 93%), 23 groups (was 6), surrounded hexes 7% (was 45%), mean hill neighbours 2.93 (was 4.57).
+   Oslo–Trondheim 20 with one pass hex (was 40); Oslo–Bergen over the mountains 24 with three hill hexes; Trondheim–Östersund 10
+   with no hill hex (the Storlien pass floor is 322 m, under `hill_floor`); Kristiansand–Stavanger 7. Dearest cheapest link of
+   any town: 10 (Trondheim, Malmö, Bergen). Ålesund is no longer a town (hand choice: no railway), so Dombås–Åndalsnes was not
+   opened; Romsdalen is hill by the rule.
+2. West coast. Fjords from the Sognefjord north are `blocked` (25 sides), so there is no coastal line north of Bergen. I
+   did not block Hardangerfjord and Boknafjord: with them blocked Bergen's cheapest link was 27 and Bergen was never linked in
+   16 of 16 bot games, which breaks the "no cheapest link above 11" target of point 1. They stay river sides: Bergen–Stavanger
+   costs 10 over 6 plain hexes with three fjord sides. The cheapest Oslo–Bergen line now runs over the mountains (24, 12 hexes),
+   level with the coast detour (24, 20 hexes). This is the one place where two review targets conflict; reviewer B's
+   "Bergen–Stavanger not a flat walk" is not met. The DESIGN.md sentence about Bergen and Ålesund is corrected.
+3. Southern Sweden. The rolling-country rule gives 22% hills in the box rows 13–37, cols 13–27 (was 3%): Småland highland,
+   Bergslagen, Värmland, the Skåne ridges, in groups of 1–8 hexes. Stockholm–Göteborg stays hill-free (15); Stockholm–Malmö
+   meets one hill hex (24).
+4. Finnish lakes. No hex has six or five river sides; Kuopio has no river side; Finland has 20 river sides per 100 home hexes
+   (was 38.9), in two long chains (the Päijänne–Kymijoki line and one west of Kuopio). No town has fewer than one free plain
+   exit; Stavanger and Karlstad have one.
+5. Towns. 33 towns (Göteborg and Helsinki now hold one number). Coast towns 58% (was 71%), nearest-town median 3.0 (was 3.6),
+   four towns with a neighbour within 2 hexes (København, Malmö, Göteborg, Borås). New: Kolding, Skien, Borås, Kauhava, Lahti.
+   Gone: Esbjerg and Sandefjord (now ports), Ålesund.
+6. Specials and ferries. Russia finishes at Kouvola junction (2 hexes from Lahti) or on the border: called in 22 of 23 draws
+   in 24 bot games. Germany finishes by ferry only (Puttgarden, Sassnitz); Gedser–Rostock is dropped. The Baltic special
+   finishes at Tallinn or Paldiski only; Kapellskär–Paldiski (real, current) is the Swedish-side ferry.
+
+Optional points: Indalsälven, Ljusnan and the Klarälven are now drawn (length rule); Ljungan is not (315 km, under 380). The
+stubs B listed are gone (stub rule). Not done: a Limfjord side, Gotland with Visby (a ferry to a port without a number would be
+decoration), three numbers for Stockholm or København, making the Stockholm hex coastal.
+
+## Revision 4: answers to the second round
+
+Figures are from the play reviewer's harness (`review-c/play.js`, summarised by `review-c/sum.js` and `src/fin.js`): 12 seeds ×
+Laurin/Schmidt × 3 and 4 players with rotated starts (48 games, 42 per start), plus 12 three-player games with København, Oslo
+and Stockholm only. Records are in `out/games4/`. "Before" is revision 3 from the reviewer's own records.
+
+What changed in the map:
+- The line between region 2 and the North in Norway is now 60.5°N, the same as in Sweden. The North's inland pick is then Hamar
+  (29,479 people, 3 hexes north of Oslo on the Dovre and Røros lines) instead of Kauhava. Seinäjoki/Kauhava are no longer on the map.
+- Cities of at least 600,000 hold two numbers again: Göteborg and Helsinki get their second number back; Växjö and Kuopio drop
+  out (31 towns).
+- Ferries: Umeå–Vaasa and Kapellskär–Paldiski are dropped; 9 ferries. The Baltic special finishes at Tallinn only.
+- Rolling-country hill hexes holding a place of 15,000 people or more are plain: Eslöv (34,16), Nässjö, Falköping, Kurikka.
+- The Göta älv was tried (6 river sides between Vänern and Göteborg, 25.6 per 100 home hexes) and left out again: with it
+  Oslo won 3 of 42 rotated games, without it 5 (records in `out/games4-gota/`). River sides stay at 24.9 per 100.
+
+1. Oslo.
+
+   | | Before | Now | Target |
+   |---|---|---|---|
+   | Oslo wins in 42 rotated games | 0 | 5 | at least 4 |
+   | Oslo coins against the table mean (rotated) | 0.74 | 0.84 | 0.80 or more |
+   | Oslo last (rotated) | 69% | 57% | |
+   | Oslo without Helsinki, 12 games: wins / coins | 0 / 0.78 | 0 / 0.81 | |
+
+   Both targets are met in the rotated games, but narrowly: one extra river on the Oslo–Göteborg line took Oslo back to 3 wins,
+   so the result is within the noise of 42 games. Oslo is still the weakest seat and wins none of the 12 games without Helsinki.
+2. Finland.
+
+   | | Before | Now | Target |
+   |---|---|---|---|
+   | Without Helsinki: games with two players' track in Finland | 0 of 12 | 6 of 12 | most games |
+   | Without Helsinki: Stockholm wins | 12 of 12 | 6 of 12 | under about 60% |
+   | Without Helsinki: Finnish races contested | 1% | 35% | 20% or more |
+   | Rotated: Finnish races contested | 10% | 25% | 20% or more |
+   | Rotated: one owner of all Finland crossings | 47 of 48 | 42 of 48 | |
+   | Ferries | 11 | 9 | at most 10 |
+
+   Met: Stockholm's share and the contested races. Not met: two players in Finland in "most" games (half of them), and with a
+   Helsinki start the Helsinki player still ends with both crossings in 42 of 48 games, buying Kapellskär–Turku from the Turku
+   end by round 3. Helsinki is now the strong seat (24 of 42 wins, 1.14; Stockholm 5, København 14, Oslo 5).
+   What I tried and dropped, with the same 60 games each:
+   - København–Helsinki as a third door (a historic passenger service, from memory; 38 sea hexes). København buys it in round 1
+     and then Kapellskär–Turku from the Finnish side: København won 11 of 12 games without Helsinki and 21 of 42 rotated, at the
+     normal price, and 12 of 12 at a price of 12. Dropped.
+   - The two doors with Göteborg and Helsinki on one number each: Stockholm won 9 of 12 without Helsinki, Oslo 3 of 42.
+   No real service on the board gives Oslo or København a door at about Stockholm's cost: Aarhus–Helsinki (freight, from memory)
+   cannot be drawn because the Kattegat and the Baltic are not joined by sea hexes once the straits are river sides.
+3. Skåne. Hex (34,16) is plain by the new town rule (Eslöv, 18,592 people). Stockholm–Malmö is 20 with no hill hex; Malmö's
+   cheapest link is no longer among the dearest. The other three ridge hexes stay.
+
+Small points: the Øresund note is corrected (one river side on the København hex). Kauhava is gone, so the Seinäjoki name does
+not arise. The Jutland land border as a Germany finish was considered and left out: in round one all Germany races then ran
+overland and both Germany ferries stood idle. The Esbjerg and Kolding labels still touch in the picture (adjacent hexes; the
+renderer places labels). The Göta älv is not drawn (see above).
+
+Measures reviewers A and B accepted, now: hills 21% of home, 23 groups, largest 53%, surrounded 7%; Swedish box 22%; coast towns
+58%; nearest-town median 2.6; four towns with a neighbour within 2 hexes; Finland 20 river sides per 100 home hexes; corridor
+costs unchanged (see the block above).
+
+## Uncertain, and what a reviewer may object to
+
+- Bergen–Stavanger is still a cheap coastal line (10); see Revision 3, point 2.
+- Hills are 21% of home land, at the low edge of the official 20–46%; Denmark has none and Finland few.
+- Finland behind ferries is outside official practice (owner's decision).
+- Helsinki wins 24 of 42 rotated bot games; Oslo is the weakest seat (5 of 42, none of 12 without Helsinki).
+- Hamar carries a number of the North group (51) although it lies 100 km from Oslo: the group line is 60.5°N.
+- Hand choices: Great Belt hex; Arbogaån left out; Ålesund, Molde, Kristiansund left out; which fjords are blocked; all ferry
+  routes; Kouvola as the Russia finish; the regional latitude lines; every threshold in `CFG`.
+- Ferry routes are from my own knowledge, not checked against a data source; the end dates of Sundsvall–Vaasa and
+  Aarhus–Kalundborg are not verified.
+- Sea is 38% and abroad 19% of the board; the board (1980 hexes) is larger than any official one.
+- GeoNames populations are uneven (Oslo 1.08 million is the urban area, Helsinki 0.66 million the municipality).
