@@ -80,7 +80,7 @@ function checkMap(x) {
   if (Array.isArray(x.ferries)) m.ferries = x.ferries.filter(f => f && Array.isArray(f.path) && f.path.length > 1 && land(f.path[0]) && land(f.path.at(-1)) && f.path.every((h, k) => (!k || adjacent(m, f.path[k - 1], h)) && (k === 0 || k === f.path.length - 1 || m.t[h] === '~')))
     .map(f => ({ name: text(f.name, 40) || 'Ferry', path: f.path.slice(), ...(f.cost >= 0 && { cost: +f.cost }), ...(f.fee >= 0 && { fee: +f.fee }) }));
   if (x.specials && Array.isArray(x.specials.runs)) {
-    const runs = x.specials.runs.map(q => ({ name: text(q?.name, 40), roll: text(q?.roll, 6), to: (Array.isArray(q?.to) ? q.to : []).filter(land) })).filter(q => q.name && q.to.length), per = x.specials.per;
+    const runs = x.specials.runs.map(q => ({ name: text(q?.name, 120), roll: text(q?.roll, 6), to: (Array.isArray(q?.to) ? q.to : []).filter(land) })).filter(q => q.name && q.to.length), per = x.specials.per;
     if (runs.length) m.specials = { ...(Array.isArray(per) && per[0] > 0 && per[1] > per[0] && { per: [+per[0], +per[1]] }), runs };
   }
   if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
