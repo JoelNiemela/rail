@@ -1881,6 +1881,53 @@ Settings: `'africa': C(name='Africa (continent)', box=[-20,-35.5,52,38], km=205,
 | Juba | 373303 | 4.85165 | 31.58247 | 450000 | 886 | 53 | 0.37 |
 | Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 1540 | 65 | 0.31 |
 
+## Australia
+
+45x45 hexes. Generated map, not an official sheet. 100 km from hex to hex. Ferries: Geelong-Devonport, ferry, running.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Settings: `'australia': C(name='Australia', box=[113,-43.8,154,-10.5], km=100, n=36, home=['AUS'], rk=5, starts=['Sydney', 'Melbourne', 'Brisbane', 'Adelaide', 'Mildura'], hills=.2, skip=['Busselton', 'Bunbury', 'Port Lincoln'], must=['Darwin', 'Katherine', 'Ceduna'], sea=[('Geelong', 'Devonport')], ferrynotes=['Geelong-Devonport, ferry, running'], runs=[('Any city in Tasmania', ['Hobart', 'Devonport']), ('Any city in the Northern Territory', ['Darwin', 'Katherine', 'Alice Springs']), ('Any city in Western Australia', ['Perth', 'Geraldton', 'Albany', 'Esperance', 'Kalgoorlie', 'Newman', 'Karratha', 'Broome']), ('Any city in South Australia', ['Adelaide', 'Whyalla', 'Ceduna', 'Mount Gambier']), ('Any city in Queensland', ['Brisbane', 'Bundaberg', 'Roma', 'Emerald', 'Rockhampton', 'Mackay', 'Townsville', 'Cairns', 'Mount Isa']), ('Any city in New South Wales', ['Sydney', 'Coffs Harbour', 'Tamworth', 'Dubbo', 'Griffith', 'Broken Hill'])]),`
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
+|---|---|---|---|---|---|---|---|
+| Sydney | 2147714 | -33.86785 | 151.20732 | 5638830 | 1433 | 44, 45, 46, 51 | 0.13 |
+| Melbourne | 2158177 | -37.814 | 144.96332 | 5435590 | 1607 | 62, 63, 64 | 0.34 |
+| Brisbane | 2174003 | -27.46794 | 153.02809 | 2780063 | 1076 | 36 | 0.20 |
+| Perth | 2063523 | -31.95224 | 115.8614 | 2384371 | 1310 | 14 | 0.33 |
+| Adelaide | 2078025 | -34.92866 | 138.59863 | 1469163 | 1421 | 56 | 0.44 |
+| Canberra | 2172517 | -35.28346 | 149.12807 | 367752 | 1521 | 52 | 0.33 |
+| Hobart | 2163355 | -42.87936 | 147.32941 | 254930 | 1924 | 66 | 0.39 |
+| Townsville | 2146142 | -19.26639 | 146.80569 | 201313 | 576 | 31 | 0.34 |
+| Cairns | 2172797 | -16.92366 | 145.76613 | 153075 | 440 | 26 | 0.39 |
+| Darwin | 2073124 | -12.46113 | 130.84185 | 139902 | 109 | 22 | 0.39 |
+| Mackay | 2159220 | -21.15345 | 149.16554 | 84333 | 713 | 32 | 0.47 |
+| Rockhampton | 2151437 | -23.38032 | 150.50595 | 81021 | 804 | 33 | 0.46 |
+| Coffs Harbour | 2171085 | -30.29626 | 153.11351 | 78759 | 1255 | 41 | 0.52 |
+| Bundaberg | 2173323 | -24.86621 | 152.3479 | 73747 | 941 | 35 | 0.30 |
+| Tamworth | 2147497 | -31.09048 | 150.92905 | 43874 | 1299 | 42 | 0.46 |
+| Dubbo | 2168305 | -32.24295 | 148.60484 | 43516 | 1341 | 43 | 0.31 |
+| Wodonga | 2143285 | -36.12179 | 146.88809 | 38949 | 1519 | 53 | 0.40 |
+| Geraldton | 2070998 | -28.77897 | 114.61459 | 38595 | 1129 | 15 | 0.61 |
+| Albany | 2077963 | -35.02692 | 117.88369 | 35053 | 1448 | 13 | 0.26 |
+| Mildura | 2157698 | -34.18551 | 142.16251 | 34565 | 1380 | 54 | 0.44 |
+| Kalgoorlie | 2068823 | -30.74614 | 121.4742 | 29072 | 1181 | 11 | 0.37 |
+| Devonport | 2168943 | -41.17695 | 146.35152 | 26150 | 1833 | 65 | 0.18 |
+| Alice Springs | 2077895 | -23.69748 | 133.88362 | 25912 | 787 | 24 | 0.35 |
+| Mount Gambier | 2156643 | -37.8318 | 140.77919 | 25591 | 1603 | 61 | 0.18 |
+| Whyalla | 2058430 | -33.03268 | 137.56483 | 20880 | 1331 | 55 | 0.53 |
+| Griffith | 2164422 | -34.28853 | 146.05093 | 20569 | 1428 | 53 | 0.29 |
+| Mount Isa | 2065594 | -20.72523 | 139.49727 | 18317 | 613 | 25 | 0.02 |
+| Broken Hill | 2173911 | -31.9652 | 141.4512 | 17456 | 1290 | 54 | 0.47 |
+| Karratha | 6620339 | -20.73765 | 116.84629 | 17013 | 635 | 16 | 0.09 |
+| Emerald | 2167426 | -23.52296 | 148.15784 | 14906 | 802 | 34 | 0.46 |
+| Broome | 2075720 | -17.95538 | 122.23922 | 14660 | 460 | 21 | 0.34 |
+| Esperance | 2071860 | -33.85919 | 121.89164 | 13883 | 1362 | 12 | 0.54 |
+| Newman | 2064768 | -23.35644 | 119.73553 | 12316 | 773 | 16 | 0.29 |
+| Roma | 2151187 | -26.56741 | 148.78751 | 7105 | 982 | 34 | 0.34 |
+| Katherine | 2068655 | -14.46517 | 132.26347 | 5980 | 245 | 23 | 0.45 |
+| Ceduna | 2074685 | -32.1266 | 133.67271 | 2091 | 1237 | 55 | 0.40 |
+
 ## British Isles
 
 38x49 hexes. Generated map, not an official sheet. 23.5 km from hex to hex. Ferries: Holyhead-Dublin; Pembroke Dock-Rosslare (Wexford); Heysham-Douglas; Stranraer-Belfast (until 2011).
