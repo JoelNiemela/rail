@@ -997,3 +997,352 @@ Optional points: lone hill hexes are made plain by rule (lone hills 0%); the pla
 - OSM `usage=main` is not tagged everywhere (Groningen, Emmen and Hardenberg hexes show none), so the pass and isthmus rules may miss lines in the north; nothing there is hill.
 - Hand choices: five towns placed, four left out, one sea hex, 16 sides added, 14 dropped, all listed above.
 - The validator does not take `blocked` into account; `accept.js` routes around blocked sides and finds every town linked.
+
+# Central Japan
+
+Designed for this game from real geographical data, from Okayama to Sendai, and accepted by three independent reviews (numbers, geography, play) after two revisions; the first cut, of all Japan, was rejected and re-cut. The board is turned: up is about 18 degrees west of north (north leans right). With three players, Tokyo and Yokohama should go to different players. The geography review noted that the level main line rule also made hexes 12,9 and 14,13 plain, which the list below does not name.
+
+Files in this folder: `central-japan-map.json` (the map to review), `central-japan.jpg`, `c_report.json` (machine-readable log), `var/` (start-set trials and bot series). The first submission (`japan-map.json`, `japan-ferries-only-map.json`, `japan.jpg`, `report.json`) is kept beside it; its notes are at the end of this file and in `DESIGN-japan-rev1.md`.
+Scripts: `../src/geo2.py` (frame, rasters, per-hex heights), `../src/slope.py` (flat share), `../src/cbuild.py` (map), `../src/measure.js` (ranges, plains, cheapest network), `../src/play.js` (bot series), `../src/scan3.py` (frame scan).
+
+Credit line (in the file as `credit`): Central Japan: original map for this game. Coast and lakes: Natural Earth. Cities: GeoNames (CC BY 4.0). Rivers, ferries: © OpenStreetMap contributors (ODbL). River lengths: Wikidata. Heights: Mapzen terrain tiles (ETOPO1, SRTM, GMTED2010).
+
+## Revision 3: Alpine crests back, level-line and coast-shelf rules
+
+This section supersedes the hill rule, the stats table, the validator line and the port list given under Revision 2 below. Reviewer A accepted revision 2; B and C each asked for one local change. New data: OpenStreetMap main-line railways (`railway=rail`, `usage=main`, not in tunnel, Shinkansen left out) for the board area, Overpass 2026-12-24, ODbL (`dl/osm_rail.json`; `src/rail.py` gives km of line and median ground height along it per hex). Rev-2 map kept as `var/rev2.json`.
+
+**The hill rule now** (a hex is hill when (a) and (b) hold and none of (c), (d) applies):
+- (a) less than half its land has a slope under 5%; (b) lower-quartile height 150 m or more — unchanged.
+- (c) valley, changed: a river of 100 km or more runs through the hex for 10 km, **and the hex's upper-quartile height is under 950 m, or under 1500 m where at least 8 km of open-air main line runs in the hex** (the railway shows the valley is a real corridor; a higher upper quartile means the hex holds the ridge too). 33 hexes went back to hill (difference with `var/rev2.json`): 0,40 0,41 8,34 9,32 9,33 9,37 10,34 10,35 11,24 12,20 12,24 13,22 13,23 14,0 14,28 15,24 15,28 16,24 16,25 16,30 17,25 17,30 17,31 18,26 19,23 19,25 20,25 21,25 22,1 22,2 22,12 23,10 23,11. 91 hexes remain plain by (c).
+- (d) level main line, new: at least 15 km of open-air main line at a median ground height under 100 m. Makes plain: 12,16 Hapi-line Fukui; 13,8 JR Bantan Line; JR Sanin Main Line; 14,1 JR Hakubi Line; 14,14 JR Kosei Line; JR Obama Line; 15,13 JR Kosei Line; 16,13 JR Kosei Line; 17,10 Hankyū Senri Line; Noseden Myōken Line; ; 22,29 Itō Line; Tokaido Main Line.
+- (e) coast shelf, new, for land not hills: a Honshu coast hex that is at least a third land and carries 30 km of open-air main line counts as land. Adds: 5,30 JR Echigo Line; JR Shin-etsu L; 6,25 Ainokaze Toyama Railway Line; 6,27 ?; JR Oito Line; 日本海ひすいライン; 7,23 Ainokaze Toyama Railway Line; ; 8,18 ?; IR Ishikawa Railway Line; 19,16 JR Kansai Main Line; Kintetsu ; 21,15 ?; JR Kisei Line; Kintetsu Nag; 22,16 ?; Kintetsu Toba Line; Kintets.
+
+**1. Alpine crests (B).** Checked against the height data, not B's memory: upper-quartile heights are 2373 m at 11,24 and 2358 m at 17,25, the two highest valley hexes on the board.
+- a. 11,24 and 12,24 are hill. The only hill-free way from Matsumoto to Takayama is now 54 hexes long, right round by Nagano, Kanto and the Tokaido (it was 5 hexes); Matsumoto-Toyama 58 (was 9).
+- b. 17,25 and 16,25 are hill, with 18,26, 19,25 and 20,25 (the upper Oi) also back to hill. Iida to Kofu without a hill is 21 hexes, by the coast and the Fuji River; Matsumoto-Kofu 41 hexes (was 10).
+- c. 15,24 (upper quartile 1726 m) and 16,24 (1887 m) are hill between the two valleys; 15,23 (1397 m, 32 km of Chuo Main Line) stays plain as the Kiso line. Not reached: Iida (17,23) and the Kiso valley hex 16,23 are still adjacent plain. The two places are 21 km apart, 1.2 hexes; no height rule separates them without closing one of the two valley lines B asked me to keep.
+- d. 23,10 and 23,11 are hill. 24,10 stays plain (upper quartile 715 m); Nara basin to the south coast still needs a hill hex.
+- Kept corridors: Kiso (plain from Nagoya to 14,24), Fuji River to Kofu, Hida River to Takayama and Toyama, Agano. Changed by the same rule and not asked for: the Kiso line now has to cross a hill hex (13,24 or 13,25, Torii pass and Shiojiri, both hill before as well) to reach Matsumoto, because the plain lane round them by 13,23 is closed; the Tenryu line above Iida and at 19,23 is hill (Iida is reached hill-free from the Kiso side and from Hamamatsu by 16,20-16,23); the Tadami valley (8,34, 9,33: no main line in the data) is hill, so Nagoya-Matsumoto costs 21 (was 13) and Koriyama-Niigata 19 (was 17). Five of the 33 are side effects, not crests: 14,0 and 0,40 were plain only as the old exit hexes, and 0,41, 17,31 and 21,25 are no longer lone hill hexes.
+
+**2. Tokaido out of Kanto (C).** Rule (d) makes **22,29** plain: 19.5 km of Tokaido Main Line at a median 67 m (Odawara-Atami-Numazu shelf; the Tanna tunnel itself is not counted). C's hex 21,28 has no main line in the data (the Gotemba line is not tagged main) and stays hill; 22,29 touches the same two neighbours (21,29 and 22,28), so the hill-free line Yokohama-Shizuoka is 9 hexes, cost 9 (was 12). Sekigahara (16,16: 35 km of line but median 150 m) stays the Tokaido's one hill pass hex.
+
+**Optional points.** Done: Hokuriku coast by rule (e): Joetsu-Toyama costs 15 (was 20 in rev 2, 23 after the crest change alone). "to Hiroshima" is now the west-edge hex with most San'yo Main Line, 16,0. "to Matsue" is named Matsue (8,0, 0.56 hex from the city). The north exit at the Ou Main Line hex 0,42 is named "to Akita". A note in the file says Tokyo and Yokohama should go to different players with three players. Not done: Takamatsu ferry kept as it is (it is the train ferry the map was asked to show; C: 2 crossings in 24 games); Sagamihara left at its GeoNames position; no interior station swapped in, because towns come from the size rule with no hand picks.
+
+**Before and after** (`measure.js`; C's own harness `review-c/play.js` on C's seeds: 3 players seeds 1-6, 4 players 11-16, both rulebooks, plus three-player Laurin seeds 21-32; results in `var/r3/`):
+
+| Measure | Rev 2 | Rev 3 | C's trial w2 |
+|---|---|---|---|
+| Home hexes / sea % | 655 / 43 | 663 / 42 | |
+| Hill share | 37% | 40% | |
+| Largest range, share of hill hexes | 19% | 48% (ranges 128, 52, 33, 16) | |
+| Fully surrounded hill hexes | 6% | 11% | |
+| Largest plain, share of home | 46% | 44% | |
+| Cheapest network / per town / links of 10+ / dearest | 179 / 5.4 / 3 / 13 | 181 / 5.5 / 3 / 13 | |
+| Network split at end, standard 24 games | 6 | 2 | 1 |
+| Network split at end, 18 three-player Laurin games | 8 | 4 | 1 |
+| Network split at end, all 36 games | 11 | 5 | 2 of 42 |
+| Races cancelled per game, 3p L / 3p S / 4p L / 4p S | 7.5 / 2.2 / 3.5 / 1.5 | 2.8 / 0.0 / 4.0 / 0.2 | 4.0 / 0.3 / 0.7 / 0.5 |
+| Races cancelled per game, 18 three-player Laurin games | 6.0 | 3.8 | 1.8 |
+| Building rounds, 3p L / 3p S / 4p L / 4p S | 19.5 / 22.0 / 17.0 / 20.2 | 20.3 / 23.7 / 18.2 / 22.7 | 18.8 / 21.3 / 16.7 / 20.7 |
+| Towns unlinked at end | 0 | 0 | 0 |
+| Lowest coins of any player after building | 21 | 8 | 25 |
+| Wins / games by start (24 games): Tokyo, Yokohama, Osaka, Nagoya | 11/24, 6/18, 4/22, 3/20 | 6/24, 3/18, 5/22, 10/20 | |
+
+Official maps on C's figures: building rounds Lake District 19.7 / 23.5 / 19.3 / 21.7, Northern Italy 14.7 / 20.7 / 13.7 / 20.3; split networks France 4, Northern Italy 1, Lake District 0 of 24. The five split games that remain are all Kanto and Tohoku against the rest, as before. Without rule (e) the same 36 games gave 4 splits but building rounds of 21.3 / 25.0 / 19.2 / 24.2, above Lake District, which is why (e) is in.
+
+**Stats now**
+
+| Measure | Central Japan | Official maps |
+|---|---|---|
+| Size | 46x26 | 25-46 x 26-52 |
+| Home land hexes | 663 | 480-1300 |
+| Sea % / abroad % | 42 / 3 | 2-44 / 0-29 |
+| Hill % of home | 40 | 20-46 |
+| Lone hills % | 0 | 0-22 |
+| River sides per 100 home hexes | 23.2 | 6-26 |
+| Towns / stations | 33 / 36 (Osaka 2, Tokyo 3) | 28-35 / 36 |
+| Home hexes per town | 20 | 15-39 |
+| Nearest town | min 1.7 med 3.0 max 5.3 | median 2.0-3.6 |
+| Towns on hill / coast towns % | 0 / 39 | 0 / 0-65 |
+| Starts / ports / ferries / specials | 4 / 8 / 3 / 6 | 2-10 / 0-27 / 0-10 / 6 |
+
+Validator: `OK Central Japan 46x26 33 towns 36 stations 154 river sides .419 M275 ~502 | laurin: 23 building rounds, 21 races, coins 171/192/156, 1068 ms | schmidt: 23 building rounds, 21 races, coins 168/218/163, 941 ms`
+
+Ports now: Tsuruga 13,14, Takamatsu 18,2, Tokushima 21,3, Ryotsu 0,32, to Hiroshima 16,0, Matsue 8,0, to Morioka 0,45, to Akita 0,42. Towns, numbers, starts, ferries, rivers and special runs are as in revision 2.
+
+Open to objection in this revision: the largest range is 48% of hill hexes (19% before; target under 60); the split rate is 5 of 36 against 2 of 42 for C's one-hex trial; 15,23/16,23 against 17,23 remain adjacent plain; rule (e) moves eight coast hexes from sea to land after B had accepted the coast (three of them on the west shore of Ise Bay, which stays open at 20,17); thresholds 950 m, 1500 m, 100 m, 15 km and 30 km were tuned on the hexes the reviewers named.
+
+## Revision 2: re-cut as Central Japan
+
+The owner's decision after three REVISE reviews: a regional sheet instead of all Japan. Answers to each point:
+
+**Frame.** Scan (`scan3.py`): turns -48°..-6°, 16-20 km per hex, rectangles around the required cities with 1-6 hexes of margin on each side, land allowed to run off the board. Hiroshima-Sendai needs 20 km hexes and gives 49% sea at best; Fukuyama-Sendai 43%; **Okayama-Sendai at 17 km gives 41%**, so that is the frame: 46 x 26 hexes, **17 km per hex**, board-up 18° west of north (north leans right). On the real raster: 655 home hexes, sea 43% (official 2-44), abroad 3%, home land 55% of the board (official 45-96). Hiroshima and Matsue are just off the west edge, Morioka and Akita off the north edge; Kyushu and Hokkaido are special runs. Northern Shikoku and Sado are on the board as grey land reached by ferry only.
+
+**1. Hills by a valley statistic.** New rule, all from the zoom-8 height tiles (about 0.5 km): a hex is hill when (a) less than 50% of its land has a slope under 5% (slope over one 0.57 km raster pixel), and (b) its lower-quartile height is 150 m or more, and (c) no river of 100 km or more (OSM main stream) runs through it for 10 km or more. (a) keeps high flat basins (Matsumoto, Saku, Suwa, Kofu) plain where the mean-height rule buried them; (b) keeps coast strips plain; (c) threads the real valley lines through the ranges (Kiso, Tenryu, Chikuma/Shinano, Tone, Agano, Abukuma, Mogami, Hida, Fuji ...), which is what splits the mass into Hida, Kiso and Akaishi ranges. Then: town and port hexes plain (Sagamihara, Nagano, Yamagata, Matsumoto, to Hiroshima, to Sakata); lone hill hexes plain (0,41, 11,38, 16,24, 17,31, 21,25, 25,8); no town needed a valley opened.
+ - B's ten lowland cities: Koriyama, Aizu-Wakamatsu, Yonezawa, Yamagata, Kofu, Tottori, Yonago, Numazu, Odawara, Iwaki are all plain.
+ - Passes that stay hill: Sekigahara (16,16), Usui/Karuizawa (12,29), Sasago/Otsuki on the Chuo line (19,29), Suwa (14,26); Hakone (21,29) is plain. Shirakawa on the Tohoku line came out plain.
+ - Measured (`measure.js`, same definitions as reviewers A and C; official figures are theirs, and mine for Northern Italy / France / Lake District in brackets):
+
+| Measure | Central Japan | Target | Official |
+|---|---|---|---|
+| Hill share of home | 37% | 35-42 | 20-46 (39 / 29 / 43) |
+| Largest range, share of hill hexes | 19% (ranges 47, 45, 30, 21, 18, 13) | under 60 | 11-62 (41 / 29 / 33) |
+| Hill hexes fully surrounded by hill | 6% | under 12 | 0-12 (3 / 0 / 4) |
+| Largest plain area, share of home | 46% (areas 304, 95, 9) | at least 25 | 26-100 (40 / 71 / 57) |
+| Cheapest network joining all towns | 179 = 5.4 per town | about 6 or less | 93-230, 3.3-6.8 (173 / 166 / 160) |
+| Links of 10 or more / dearest | 3 / 13 Utsunomiya-Nagaoka | at most 5 / at most 18 | 0-7 / 18 |
+| Building rounds, 3 bots, 8 seeds, Laurin / Schmidt | 20.6 / 22.5 | official level | same harness: N. Italy 14.6 / 19.5, France 16.5 / 18.6, Lake District 20.3 / 23.9 |
+| Building rounds, 4 bots, 6 seeds | 17.0 / 20.0 | | C's figures: N. Italy 13.7 / 20.3, Scotland 23.0 / 26.8 |
+
+   Every town was linked by the end of all 28 games. Dearest links: 13 Utsunomiya-Nagaoka; 12 Yokohama-Shizuoka; 10 Sendai-Yamagata; 9 Fukushima-Sendai; 9 Matsumoto-Toyama; 8 Tsu-Kyoto.
+
+**2. Lakes.** Lakes (Natural Earth) count as water; with the one-half land rule Lake Biwa is two water hexes (15,14 and 16,14) north-east of Kyoto. No other lake reaches half a hex (Kasumigaura and Inawashiro show as river sides or not at all).
+
+**3. Straits and bays.** Land rule is back to one half (it was one third), so Tokyo Bay, Ise Bay, Osaka Bay and Wakasa Bay are open sea hexes on the real coast. The Inland Sea is sea. Shikoku carries no stations: where a Shikoku hex touched a Honshu hex the Shikoku hex was made sea (none needed), so there are no touching islands, no `blocked` sides, no fixed link and no ferry between touching hexes (the build asserts it). Awaji and all other small islands are sea. Three ferries, each ending at a special-run destination: Okayama (Uno)–Takamatsu (3 hexes), Wakayama–Tokushima (5 hexes), Niigata–Ryotsu (Sado) (4 hexes). Every port is a ferry end or a special-run end. `ferryBuildOn` is not set and not needed.
+
+**4. Towns.** Rule (GeoNames classes PPLC, PPLA, PPLA2, on Honshu, not on the outer ring): largest first; a city is taken if it is at least 1.5 hexes from every town already taken when it has a million people, 2.3 hexes from 230 000, 3 hexes below that; stop at 33. No hand picks. Every city of 250 000 or more that is left out lies within 2.3 hexes of a larger town that is in (list in `c_report.json`, `skipped`): the largest are Kawasaki (0.67 hex from Yokohama), Saitama (1.44 from Tokyo), Sakai (0.75 from Osaka), Hachioji (0.73 from Sagamihara). Checked against the data, not B's memory: Hamamatsu 791 707, Chiba 979 768 and Himeji 530 495 are all in now. Touching pairs: 0 (Tokyo-Yokohama and Osaka-Kobe are two hexes apart at this scale, so Kobe stays a town). Nearest-town distances min 1.7 med 3.0 max 5.3; 20 home hexes per town.
+ Station numbers: one each, three spare numbers by highest averages on the people in and around each town (all candidate places within 1.5 hexes whose nearest town it is), at most 3 per town: Tokyo 18.1 million gets 3, Osaka 9.1 million gets 2 (Yokohama 7.2 million was next). Numbers run along a shortest open route through all towns from the north-east: 1x southern Tohoku and Niigata, 2x Shin'etsu and Hokuriku, 3x the west (Fukui to Wakayama), 4x Kansai and Tokai, 5x Tokaido and outer Kanto, 6x Tokyo and northern Kanto. A town's numbers are kept in one tens digit (Tokyo moved two places along the route for that).
+
+**5. Starts.** Tokyo, Yokohama, Osaka, Nagoya. Ten start sets were tried with the bots (`var/*.txt`, 14-28 games each, 3 and 4 players, both rulebooks). Any start outside the two big plains never won: Niigata 0 of 8, Kanazawa 0 of 22, Shizuoka 1 of 22, Takasaki 0 of 22, Utsunomiya 1 of 16. With one Kanto start, that start won 20 of 30 (Tokyo/Osaka/Nagoya). Two Kanto starts share the plain: with the chosen four, wins per game played are Tokyo 13 of 28, Yokohama 6 of 22, Osaka 5 of 24, Nagoya 4 of 22, mean coins 115-171; no start is dead, but Tokyo is the favourite (C saw 16 of 20 for one start on official Africa). Note the bots play almost the same game from Tokyo and Yokohama, so this measures the plain more than the city.
+
+**Special runs** (two in every seven):
+
+- 1: Kyushu: west edge to Hiroshima or Matsue — hexes 14,0, 8,0
+- 2: Hokkaido: north edge to Morioka or Sakata — hexes 0,45, 0,40
+- 3: Shikoku: ferry to Takamatsu or Tokushima — hexes 18,2, 21,3
+- 4: Russia and Korea: boat from Tsuruga or Niigata — hexes 13,14, 2,34
+- 5: Pacific liner: Yokohama or Kobe — hexes 21,32, 18,8
+- 6: Sado: ferry to Ryotsu — hexes 0,32
+
+Edge hexes are the home hex on that board edge nearest to the projected position of the named city (Hiroshima, Matsue, Morioka, Sakata), from GeoNames. The lines behind run 4 (Tsuruga-Vladivostok, Niigata-Korea/Russia) and run 5 (liners) are historical knowledge, not downloaded data.
+
+## Sources
+Natural Earth 1:10m land, minor islands, lakes (public domain). GeoNames cities5000 (CC BY 4.0). Mapzen/Tilezen Terrarium terrain tiles, zoom 8, 90 tiles (open; ETOPO1, SRTM, GMTED2010). Wikidata river lengths (CC0). OpenStreetMap via Overpass, 2026-12-23: waterway relations of rivers, route=ferry (ODbL, © OpenStreetMap contributors). Nothing new was downloaded for this revision except the zoom-8 tiles.
+
+## Other rules
+- Projection: azimuthal equidistant about 36N 137E, turned 18°; a point belongs to the hex whose centre is nearest.
+- Land: at least half the hex is land and its largest land piece is Honshu (home), Shikoku or Sado (`abroad`).
+- Rivers drawn: OSM main stream of rivers of 200 km or more with at least a fifth of their course on the board: Shinano River 365 km, Tone River 308 km, Tenryū River 222 km, Abukuma River 223 km, Mogami River 222 km, Agano River 217 km, Kiso River 216 km (the Yoshino is on Shikoku, where no sides are drawn). A side is a river side when the main dry-land pieces of the two home hexes are not joined inside them; single sides touching no other river side are dropped (16,13|17,13, 18,9|19,9, 22,28|23,27). This also draws Lake Kasumigaura, Lake Hamana and narrow bays.
+- Ferry paths: shortest chain of sea hexes. Wakayama-Tokushima and Niigata-Ryotsu are in OSM (Nankai Ferry relation 17812376, Sado Kisen way 38620645). Uno-Takamatsu is the historic JNR train ferry (to 1988; last service 2019), not in today's OSM; Uno (GeoNames Tamano) falls in the Okayama hex, so the ferry leaves from Okayama.
+
+## Places
+| Place | Nos | GeoNames ID | Lat | Lon | City population | People around (rule 4) | Hex row,col | Error (hexes) |
+|---|---|---|---|---|---|---|---|---|
+| Iwaki | 11 | geonames:2112539 | 37.0500 | 140.8833 | 357309 | 357309 | 11,41 | 0.48 |
+| Koriyama | 12 | geonames:2112141 | 37.4000 | 140.3833 | 327692 | 468089 | 8,40 | 0.07 |
+| Fukushima | 13 | geonames:2112923 | 37.7500 | 140.4667 | 294237 | 407419 | 6,41 | 0.42 |
+| Sendai | 14 | geonames:2111149 | 38.2667 | 140.8667 | 1096704 | 1334979 | 2,44 | 0.36 |
+| Yamagata | 15 | geonames:2110556 | 38.2333 | 140.3667 | 248772 | 440984 | 2,41 | 0.47 |
+| Niigata | 16 | geonames:1855431 | 37.9226 | 139.0412 | 797591 | 886745 | 2,34 | 0.34 |
+| Nagaoka | 21 | geonames:1856199 | 37.4500 | 138.8500 | 266936 | 551327 | 5,32 | 0.04 |
+| Joetsu | 22 | geonames:6825489 | 37.1483 | 138.2364 | 189430 | 219813 | 6,29 | 0.16 |
+| Nagano | 23 | geonames:1856215 | 36.6500 | 138.1833 | 372760 | 528827 | 9,27 | 0.49 |
+| Matsumoto | 24 | geonames:1857519 | 36.2333 | 137.9667 | 241145 | 505866 | 12,26 | 0.32 |
+| Toyama | 25 | geonames:1849876 | 36.7000 | 137.2167 | 415844 | 757149 | 8,23 | 0.51 |
+| Kanazawa | 26 | geonames:1860243 | 36.6000 | 136.6167 | 466029 | 587139 | 7,19 | 0.19 |
+| Fukui | 31 | geonames:1863985 | 36.0644 | 136.2226 | 262328 | 560530 | 10,17 | 0.4 |
+| Tottori | 32 | geonames:1849892 | 35.5000 | 134.2333 | 188465 | 188465 | 10,5 | 0.45 |
+| Okayama | 33 | geonames:1854383 | 34.6500 | 133.9333 | 724691 | 1424873 | 16,2 | 0.37 |
+| Himeji | 34 | geonames:1862627 | 34.8167 | 134.7000 | 530495 | 846836 | 16,6 | 0.29 |
+| Kobe | 35 | geonames:1859171 | 34.6913 | 135.1830 | 1525152 | 2483712 | 18,8 | 0.49 |
+| Wakayama | 36 | geonames:1926004 | 34.2333 | 135.1667 | 356729 | 658864 | 21,7 | 0.12 |
+| Osaka | 41 42 | geonames:1853909 | 34.6938 | 135.5011 | 2753862 | 9115491 | 18,10 | 0.43 |
+| Kyoto | 43 | geonames:1857910 | 35.0211 | 135.7538 | 1463723 | 2675484 | 17,12 | 0.52 |
+| Tsu | 44 | geonames:1849796 | 34.7333 | 136.5167 | 274537 | 679187 | 20,15 | 0.4 |
+| Nagoya | 45 | geonames:1856057 | 35.1815 | 136.9064 | 2332176 | 5325604 | 18,18 | 0.34 |
+| Hamamatsu | 46 | geonames:1863289 | 34.7000 | 137.7333 | 791707 | 1106544 | 23,21 | 0.19 |
+| Shizuoka | 51 | geonames:1851717 | 34.9833 | 138.3833 | 693389 | 977999 | 22,25 | 0.4 |
+| Kofu | 52 | geonames:1859100 | 35.6667 | 138.5667 | 189591 | 578533 | 17,27 | 0.33 |
+| Sagamihara | 53 | geonames:11611609 | 35.5671 | 139.2417 | 720780 | 3293771 | 19,30 | 0.46 |
+| Yokohama | 54 | geonames:1848354 | 35.4333 | 139.6500 | 3777491 | 7237943 | 21,32 | 0.24 |
+| Chiba | 55 | geonames:2113015 | 35.6000 | 140.1167 | 979768 | 2416834 | 21,35 | 0.4 |
+| Tsukuba | 56 | geonames:2110681 | 36.0833 | 140.1167 | 241656 | 1139337 | 17,36 | 0.2 |
+| Tokyo | 61 62 63 | geonames:1850147 | 35.6895 | 139.6917 | 9733276 | 18125374 | 19,33 | 0.16 |
+| Mito | 64 | geonames:2111901 | 36.3500 | 140.4500 | 270685 | 683622 | 16,38 | 0.56 |
+| Utsunomiya | 65 | geonames:1849053 | 36.5667 | 139.8833 | 518757 | 956422 | 13,36 | 0.51 |
+| Takasaki | 66 | geonames:1851002 | 36.3333 | 139.0167 | 372973 | 1241102 | 13,31 | 0.41 |
+| Tsuruga | port | geonames:1849592 | 35.6530 | 136.0633 | 68482 |  | 13,14 | 0.51 |
+| Takamatsu | port | geonames:1851100 | 34.3333 | 134.0500 | 418994 |  | 18,2 | 0.09 |
+| Tokushima | port | geonames:1850158 | 34.0667 | 134.5667 | 267345 |  | 21,3 | 0.49 |
+| Ryotsu | port | geonames:1853371 | 38.0782 | 138.4394 | 16359 |  | 0,32 | 0.43 |
+| to Hiroshima | port | geonames:1862415 | 34.4000 | 132.4500 | 1200754 |  | 14,0 | 6.02 |
+| to Matsue | port | geonames:1857550 | 35.4833 | 133.0500 | 203616 |  | 8,0 | 0.56 |
+| to Morioka | port | geonames:2111834 | 39.7000 | 141.1500 | 290700 |  | 0,45 | 7.17 |
+| to Sakata | port | geonames:1853140 | 38.9167 | 139.8550 | 100273 |  | 0,40 | 3.43 |
+
+For the four "to ..." edge hexes the error is the distance to a city that is off the board.
+
+## Stats against the official range
+| Measure | Central Japan | Official maps |
+|---|---|---|
+| Size | 46x26 | 25-46 x 26-52 |
+| Home land hexes | 655 | 480-1300 |
+| Sea % / abroad % | 43 / 3 | 2-44 / 0-29 |
+| Hill % of home | 37 | 20-46 |
+| Lone hills % | 0 | 0-22 |
+| River sides per 100 home hexes | 23.4 | 6-26 |
+| Towns / stations | 33 / 36 (Osaka 2, Tokyo 3) | 28-35 / 36 |
+| Home hexes per town | 20 | 15-39 |
+| Nearest town | min 1.7 med 3.0 max 5.3 | median 2.0-3.6 |
+| Towns on hill | 0 | 0 |
+| Coast towns % | 42 | 0-65 |
+| Starts / ports / ferries / specials | 4 / 8 / 3 / 6 | 2-10 / 0-27 / 0-10 / 6 |
+
+Validator: `OK Central Japan 46x26 33 towns 36 stations 153 river sides .434 M252 ~510 | laurin: 19 building rounds, 21 races, coins 94/166/97, 1370 ms | schmidt: 23 building rounds, 21 races, coins 200/215/174, 1675 ms`
+
+## Open to objection
+- Sea is 43%, one point inside the official maximum; the board is at both size limits (46 wide, 26 high).
+- An 18° turn is large; north is clearly not straight up.
+- Hiroshima, Matsue and Morioka did not fit at a scale that keeps the sea share inside the range.
+- The river-valley part of the hill rule makes every long river a plain corridor, gorges included (Kiso, Tenryu, Tadami); the passes that remain are the ones without a long river.
+- The southern Kii coast and Noto come out mostly plain under the lower-quartile test.
+- River density 23.4 per 100 is near the top of the range.
+- Kanto holds 10 of 36 numbers and Tokyo is the bots' favourite start.
+- Sagamihara and Tsukuba are in by the size rule although they read as Tokyo suburbs; no town stands on the San'in coast west of Tottori, in Noto or in southern Kii.
+- Sado gets a special run of its own with a single end hex.
+- Building rounds under the bots are at Lake District level, above Northern Italy and France.
+
+---
+
+# Revision 1 (all-Japan board), kept for reference
+
+
+Files: `japan-map.json` (the map), `japan.jpg` (picture), `japan-ferries-only-map.json` (variant, see "Straits"), `report.json` (machine-readable log). Scripts: `../src/geo1.py` (rasters, per-hex facts), `../src/build.py 300 240` (map), `../src/base.py`, `../src/hexgeo.py` (copied from the kit pipeline), `../src/tiles.py` (tile download).
+
+Credit line (also in the map file as `credit`): Japan: original map for this game. Coast: Natural Earth. Cities: GeoNames (CC BY 4.0). Rivers, ferries: © OpenStreetMap contributors (ODbL). River lengths: Wikidata. Heights: Mapzen terrain tiles (ETOPO1, SRTM, GMTED2010).
+
+## Area and why
+Kyushu, Shikoku, Honshu and south-west Hokkaido up to Sapporo on one board, with the south-east corner of Korea (Busan) as `abroad`. A long mountainous spine, cities on the coastal plains, and three straits: the kind of island-and-ferry board the official Scotland, Northern Italy and Africa sheets are. Northern and eastern Hokkaido do not fit and are a special run off the edge.
+
+## Frame and scale
+- 46 x 52 hexes, **28 km from hex centre to hex centre** (rows 24.2 km apart; one hex = 679 km²). Azimuthal equidistant projection about 37.0N 136.0E on a sphere, then shifted by (-49, +45) km to centre the land.
+- **The frame is turned 9 degrees**: board-up points 9° west of true north, so north leans slightly to the right on the board. A scan of turns -13°..-4° showed -9° is where Ibusuki-Otaru (height) and Busan-Miyako (width) both fit 46x52 with a margin of at least one hex at 28 km; with no turn the arc needs 30 km hexes or more and fewer land hexes. Labels read normally; nothing is mirrored.
+- The arc fills only the diagonal, so 73% of the board is sea (official maps: at most 44%). Japan cannot be made squarer at one scale; the empty Sea of Japan is where a printed sheet would put its title and tables.
+
+## Sources
+| Data | Source | Licence / attribution |
+|---|---|---|
+| Coast, islands, lakes, country outline | Natural Earth 1:10m land, minor_islands, lakes, admin_0_countries (kit copy in geo/dl) | Public domain. "Made with Natural Earth." |
+| Cities and ports (position, population) | GeoNames cities5000 (kit copy) | CC BY 4.0, © GeoNames |
+| Heights | Mapzen/Tilezen Terrarium terrain tiles, zoom 7, 81 tiles (dl/tiles) | Open; attribution: Mapzen terrain tiles; ETOPO1 (NOAA), SRTM and GMTED2010 (USGS) |
+| River lengths, which rivers | Wikidata query: rivers in Japan with length >= 100 km (dl/wd_rivers.json) | CC0 |
+| River courses, ferry routes | OpenStreetMap via Overpass, 2026-12-23 (dl/osm_rivers.json: waterway relations by Wikidata ID; dl/osm_ferry.json: route=ferry, tags and bounding boxes) | ODbL, © OpenStreetMap contributors |
+
+## Rules and thresholds
+- **Land**: a hex is land when at least **one third** of it is land (lakes count as water) and its largest land piece is Honshu, Hokkaido, Kyushu, Shikoku, Sado or the Asian mainland. One third instead of one half fattens the thin islands (464 home hexes at 28 km with one half, 502 with one third) the way hand-drawn sheets do; the cost is that Tokyo Bay, Ise Bay and Osaka Bay close up. Each island is rasterised from its own polygon, so islands stay apart even at the 600 m Kanmon strait.
+- **Small islands** (Awaji, Tsushima, Oki, Goto, Amakusa, Tanegashima, Yakushima ...) are sea: they would be pockets nobody can reach. Sado, the largest (855 km²), is kept and has a ferry.
+- **Abroad**: every land hex whose largest piece is the mainland (Korea). No rivers are drawn there.
+- **Hills**: mean land height of the hex >= **300 m** (zoom-7 tiles, about 1 km pixels). Then: a town or port hex is made plain (Morioka, Nagano, Kochi, Matsuyama, Tsuruga, Beppu); a hill hex with no hill neighbour is made plain (4 hexes); a town with fewer than two plain neighbours has its lowest hill neighbours made plain until it has two (Morioka 870; Morioka 778; Shizuoka 1733; Nagano 1365; Nagano 1456; Toyama 1408; Kanazawa 1407; Kochi 1899; Matsuyama 1806; Matsuyama 1897). Result 45% of home land, in one connected spine per island.
+- **Rivers**: OSM course of every river whose OSM main-stream length is >= **240 km**, plus the longest river of each of the four islands, drawn 3 px wide into the water raster. A side between two land hexes is a river side when the main dry-land pieces of the two hexes are not joined inside them (kit rule; it also marks narrow bays such as Kagoshima Bay, Omura Bay and the Ariake Sea). Lone sides touching nothing are dropped. Rivers used: Ishikari River (251 km), Shinano River (365 km), Tone River (308 km), Yoshino River (208 km), Kitakami River (247 km), Teshio River (242 km), Sendai River (131 km) (Teshio lies off the board). With the 220 km cut (adds Abukuma, Mogami, Tenryu) the count was 134 sides = 26.7 per 100, above the official range, so 240 km was used.
+- **Towns**: positions from GeoNames; the hex containing the point; if that hex is sea or belongs to another island, the nearest neighbouring hex of the town's own island (only Shimonoseki, which shares its real hex with Kitakyushu across the strait: error 0.63 hex). Which towns: my choice, as on an official sheet, from the population list: all cities over 1 million that get a hex of their own (Kawasaki and Saitama fall beside Tokyo and are left out as suburbs), then prefectural capitals and strait ports spread so every region has stations and the tens digit means a region.
+- **Station numbers**: 36 over 33 towns; Tokyo 3, Osaka 2 (my choice; by city population alone Tokyo would take all three spare numbers). Tens digit: 1 Hokkaido and northern Tohoku, 2 southern Tohoku and Kanto, 3 Tokaido and the Sea of Japan side of Chubu, 4 Hokuriku and Kansai, 5 Chugoku and Shikoku, 6 the Kanmon strait and Kyushu.
+- **Starts**: Tokyo, Osaka, Nagoya, Fukuoka, Sendai.
+
+## Straits, ferries, and one thing that departs from the brief
+The brief asked for islands joined only by sea. The current engine cannot play that: `mapProblems` (which the validator asserts) wants every town on one land mass, and a ferry owner cannot build on from the far port, so Kyushu, Shikoku and Hokkaido could never be built. So in `japan-map.json` **each strait has exactly one buildable crossing, placed where the real railway crosses, costed as a river side**, and every other pair of touching hexes of different islands is in `blocked`:
+
+- Kanmon Tunnel (1942): side between hexes 37,6 and 38,6.
+- Seto-Ohashi Bridge (1988): side between hexes 37,16 and 38,16.
+- Seikan Tunnel (1988): side between hexes 9,39 and 10,40.
+- Blocked sides (5): 37,15|38,16, 37,16|38,17, 37,17|38,17, 38,12|39,12, 38,13|39,12.
+- Kanmon and Seto adjacency come straight from the land rule. **The Seikan link needed one hand decision**: hex 10,40 (Cape Tappi, where the tunnel dives; 16% land) is kept as land although it is under one third, otherwise a full sea hex separates Honshu and Hokkaido.
+- `japan-ferries-only-map.json` is the same board with those three sides blocked too: the brief as written. It passes the validator, but in play it needs a rule "the ferry owner may build on from the far port" (as the official Washington sheet has); without it the building phase runs to the 90-round cap.
+
+Ferries (path = shortest chain of sea hexes, breadth first; no route is "drawn"):
+
+| Ferry | Hexes | Support |
+|---|---|---|
+| Aomori–Hakodate (Seikan) | 5 | OSM: Seikan Ferry, Tsugaru Kaikyo Ferry; the JNR Seikan train ferry until 1988 |
+| Shimonoseki–Moji (Kanmon) | 2 | OSM way 225454937 (Kanmon boat); JNR Kanmon ferry until 1964. Runs beside the tunnel side between the same two hexes |
+| Uno–Takamatsu (Uko) | 2 | Not in the OSM extract (service ended 2019); JNR Uko train ferry until 1988, from my own knowledge. Uno (GeoNames Tamano) falls in the Okayama hex, so the ferry leaves from Okayama |
+| Hiroshima–Matsuyama | 4 | OSM: Hiroshima-Kure-Matsuyama ferry and jet (two ways); stands for the JNR Nihori ferry |
+| Wakayama–Tokushima | 4 | OSM: Nankai Ferry relation 17812376 |
+| Yawatahama–Beppu | 4 | OSM relation 6161511 |
+| Niigata–Ryotsu (Sado) | 3 | OSM way 38620645 (Sado Kisen) |
+| Shimonoseki–Busan (Kampu) | 9 | OSM way 345221843 (Kampu Ferry) |
+| Fukuoka–Busan | 9 | OSM ways 345221851/6 (Camellia Line) |
+
+## Special runs (two in every seven, die 1-6)
+
+- 1: Korea: ferry to Busan — hexes 31,1
+- 2: China: boat from Nagasaki or Moji — hexes 42,2, 38,6
+- 3: Russia: boat from Tsuruga or Niigata — hexes 34,24, 25,34
+- 4: Northern Hokkaido: edge to Asahikawa or Kushiro — hexes 0,45, 3,45
+- 5: Okinawa: boat from Kagoshima or Osaka — hexes 48,3, 37,21
+- 6: Pacific liner: Yokohama or Kobe — hexes 36,35, 37,20
+
+Korea is on the board, so run 1 ends at Busan itself, by ferry, like "Europe: ferry to Algeciras or Naples" on the Africa sheet. Runs 2, 3, 5 and 6 are "reach the port" runs in the manner of South Sweden's Germany run; the overseas lines behind them (Nagasaki-Shanghai, Moji-Dalian, Tsuruga-Vladivostok, Kagoshima-Naha, Yokohama and Kobe liners) are from historical knowledge, with OSM showing today's Kagoshima-Naha and Kobe/Osaka-Shanghai routes. Run 4 ends on the home edge hex nearest to the projected position of Asahikawa or Kushiro (both off the board).
+
+## Places
+| Place | Nos | GeoNames ID | Lat | Lon | Population | Hex row,col | Error (hexes) |
+|---|---|---|---|---|---|---|---|
+| Sapporo | 11 | geonames:2128295 | 43.0667 | 141.3500 | 1973832 | 2,44 | 0.34 |
+| Hakodate | 12 | geonames:2130188 | 41.7758 | 140.7367 | 275730 | 8,41 | 0.41 |
+| Aomori | 13 | geonames:2130658 | 40.8167 | 140.7333 | 298394 | 12,41 | 0.2 |
+| Akita | 14 | geonames:2113126 | 39.7167 | 140.1167 | 307672 | 17,38 | 0.15 |
+| Morioka | 15 | geonames:2111834 | 39.7000 | 141.1500 | 290700 | 17,41 | 0.5 |
+| Sendai | 16 | geonames:2111149 | 38.2667 | 140.8667 | 1096704 | 24,40 | 0.34 |
+| Fukushima | 21 | geonames:2112923 | 37.7500 | 140.4667 | 294237 | 26,39 | 0.17 |
+| Utsunomiya | 22 | geonames:1849053 | 36.5667 | 139.8833 | 518757 | 31,36 | 0.23 |
+| Takasaki | 23 | geonames:1851002 | 36.3333 | 139.0167 | 372973 | 32,34 | 0.36 |
+| Tokyo | 24 25 26 | geonames:1850147 | 35.6895 | 139.6917 | 9733276 | 35,35 | 0.16 |
+| Yokohama | 31 | geonames:1848354 | 35.4333 | 139.6500 | 3777491 | 36,35 | 0.36 |
+| Shizuoka | 32 | geonames:1851717 | 34.9833 | 138.3833 | 693389 | 38,31 | 0.2 |
+| Nagoya | 33 | geonames:1856057 | 35.1815 | 136.9064 | 2332176 | 36,26 | 0.29 |
+| Niigata | 34 | geonames:1855431 | 37.9226 | 139.0412 | 797591 | 25,34 | 0.24 |
+| Nagano | 35 | geonames:1856215 | 36.6500 | 138.1833 | 372760 | 30,31 | 0.19 |
+| Toyama | 36 | geonames:1849876 | 36.7000 | 137.2167 | 415844 | 29,28 | 0.49 |
+| Kanazawa | 41 | geonames:1860243 | 36.6000 | 136.6167 | 466029 | 30,26 | 0.46 |
+| Kyoto | 42 | geonames:1857910 | 35.0211 | 135.7538 | 1463723 | 36,22 | 0.5 |
+| Osaka | 43 44 | geonames:1853909 | 34.6938 | 135.5011 | 2753862 | 37,21 | 0.44 |
+| Kobe | 45 | geonames:1859171 | 34.6913 | 135.1830 | 1525152 | 37,20 | 0.28 |
+| Wakayama | 46 | geonames:1926004 | 34.2333 | 135.1667 | 356729 | 39,20 | 0.53 |
+| Okayama | 51 | geonames:1854383 | 34.6500 | 133.9333 | 724691 | 37,16 | 0.29 |
+| Matsue | 52 | geonames:1857550 | 35.4833 | 133.0500 | 203616 | 32,14 | 0.33 |
+| Hiroshima | 53 | geonames:1862415 | 34.4000 | 132.4500 | 1200754 | 37,11 | 0.2 |
+| Takamatsu | 54 | geonames:1851100 | 34.3333 | 134.0500 | 418994 | 38,17 | 0.5 |
+| Kochi | 55 | geonames:1859146 | 33.5500 | 133.5333 | 332059 | 41,14 | 0.39 |
+| Matsuyama | 56 | geonames:1926099 | 33.8392 | 132.7657 | 511192 | 40,12 | 0.4 |
+| Shimonoseki | 61 | geonames:1852225 | 33.9555 | 130.9371 | 265684 | 37,6 | 0.63 |
+| Kitakyushu | 62 | geonames:1859307 | 33.8518 | 130.8503 | 940978 | 38,6 | 0.16 |
+| Fukuoka | 63 | geonames:1863967 | 33.6000 | 130.4167 | 1612392 | 39,4 | 0.31 |
+| Nagasaki | 64 | geonames:1856177 | 32.7500 | 129.8833 | 409118 | 42,2 | 0.28 |
+| Kumamoto | 65 | geonames:1858421 | 32.8059 | 130.6918 | 738907 | 43,4 | 0.35 |
+| Kagoshima | 66 | geonames:1860827 | 31.5667 | 130.5500 | 595049 | 48,3 | 0.05 |
+| Busan | port | geonames:1838524 | 35.1017 | 129.0300 | 3285147 | 31,1 | 0.41 |
+| Tsuruga | port | geonames:1849592 | 35.6530 | 136.0633 | 68482 | 34,24 | 0.46 |
+| Tokushima | port | geonames:1850158 | 34.0667 | 134.5667 | 267345 | 40,18 | 0.22 |
+| Yawatahama | port | geonames:7303003 | 33.4574 | 132.4328 | 31987 | 41,10 | 0.16 |
+| Beppu | port | geonames:1864750 | 33.2794 | 131.4975 | 122643 | 41,7 | 0.1 |
+| Ryotsu | port | geonames:1853371 | 38.0782 | 138.4394 | 16359 | 24,33 | 0.36 |
+| to Asahikawa | port | geonames:2130629 | 43.7706 | 142.3649 | 333530 | 0,45 | 1.97 |
+| to Kushiro | port | geonames:2129376 | 42.9750 | 144.3747 | 167875 | 3,45 | 6.94 |
+
+The two "to ..." entries are edge hexes, so their error is the distance to a city that is off the board. Names are GeoNames English names with macrons dropped (Kochi, Ryotsu).
+
+## Stats against the official range
+| Measure | Japan | Official maps |
+|---|---|---|
+| Size | 46x52 | 25-46 x 26-52 |
+| Home land hexes | 502 | 480-1300 |
+| Sea % / abroad % | 73 / 6 | 2-44 / 0-29 |
+| Hill % of home | 45 | 20-46 (one map 48) |
+| Lone hills % | 0 | 0-22 |
+| River sides per 100 home hexes | 19.7 | 6-26 |
+| Towns / stations | 33 / 36 (Tokyo 3, Osaka 2) | 28-35 towns, 36 numbers |
+| Home hexes per town | 15 | 15-39 |
+| Nearest town | min 1.0 med 2.6 max 6.0 | median 2.0-3.6 |
+| Towns on hill | 0 | 0 |
+| Coast towns % | 64 | 0-65 |
+| Starts / ports / ferries / specials | 5 / 8 / 9 / 6 | 2-10 / 0-27 / 0-10 / 6 |
+
+Validator: `OK Japan 46x52 33 towns 36 stations 99 river sides .320 M332 ~1740 | laurin: 27 building rounds, 21 races, coins 68/137/208, 1621 ms | schmidt: 33 building rounds, 21 races, coins 97/282/176, 1344 ms`
+
+## Uncertain or open to objection
+- 73% sea, far outside the official range; inherent in a diagonal arc at one scale.
+- Fixed links instead of ferries only (see Straits). The Kanmon ferry duplicates the tunnel side.
+- Home land is at the low end (502) and depends on the one-third land rule; bays are closed by it.
+- Town choice and the Tokyo 3 / Osaka 2 split are judgement, not a formula. Kobe-Osaka-Kyoto and Tokyo-Yokohama are adjacent hexes (minimum spacing 1.0, as on some official maps). The Pacific side of Tohoku, the San'in coast and eastern Kyushu have no stations.
+- Zoom-7 heights are coarse; mean height marks high basins (Nagano, Kofu, Matsumoto) as hill, so the real valley railways through the Alps are not shown as passes, except where the two-plain-neighbours rule opened them.
+- Wikidata river lengths had errors (Arie, Miyako); OSM lengths decide. By OSM the longest Kyushu river is the Sendai (131 km) not the Chikugo (128 km); by Wikidata it is the reverse.
+- The Uno-Takamatsu ferry and the overseas lines behind the special runs rest on historical knowledge, not on a downloaded source.
