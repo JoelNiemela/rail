@@ -2255,71 +2255,145 @@ Settings: `'china': C(name='China and Taiwan', box=[78,18,129,53.5], km=112, n=4
 
 ## Earth
 
-68x33 hexes. Generated map, not an official sheet. 480 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Cape Town-Perth: former steamer route Cape Town-Fremantle, in timetables of 1939-1940, 1954 and 1961-1962; Hong Kong-Manila: former steamer route, 1926-1932; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Manila-Sydney: former steamer route by Brisbane, 1927-1974; Port Moresby-Cairns: former steamer route, 1939; Dakar-Rio de Janeiro: former steamer route, 1952; Seoul-Tokyo: stands for the ferry Busan-Osaka, running; Maputo-Antsiranana: former steamer route by Beira and Mozambique, before 1914; Sydney-Auckland: former steamer route, 1933-1962.
+102x49 hexes. Generated map, not an official sheet. 320 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Dakar-Rio de Janeiro: former steamer route, 1952; Cape Town-Rio de Janeiro: former steamer route, 1966; Marseille-Algiers: ferry, running; Stockholm-Helsinki: ferry, running; Mumbai-Mombasa: former steamer route, from 1947; Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955; Hong Kong-Manila: former steamer route, 1926-1932; Ho Chi Minh City-Manila: former steamer route, 1966; Manila-Brisbane: former steamer route, 1965; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Surabaya-Jayapura: passenger ship by Makassar and other ports, running; Surabaya-Banjarmasin: ferry, running; Townsville-Port Moresby: two voyages by passenger ship, February 1973 and February 1974; Seoul-Osaka: stands for the ferry Busan-Osaka, running; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Sydney-Auckland: former steamer route, 1933-1962, not 1941-1946; Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years; Maputo-Antsiranana: former steamer route by Beira and Mozambique, year not given in the source; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957. After review a few hexes, river sides, numbers and ferry notes were corrected by hand (reference/real-map-scripts/world/earthfix.py).
 
-Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others).
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
 
-Settings: `'earth': C(name='Earth', box=[-170,-55.41,190,67.94], flat=35, km=480, n=57, home='all', hills=.24, rivers=22, river=['Amazonas', 'Nile', 'Congo', 'Mississippi', 'Yangtze', 'Huang', 'Volga', 'Danube', 'Ganges'], dry=['Negro', 'Ucayali', 'Columbia', 'Ob'], by='CONTINENT', starts=['London', 'New York City', 'Mexico City', 'São Paulo', 'Kinshasa', 'Johannesburg', 'Istanbul', 'Mumbai', 'Shanghai'], units=36, alone=['New York City', 'Los Angeles', 'Chicago', 'Mexico City', 'São Paulo', 'Buenos Aires', 'Bogotá'], two=99, gap=1.5, runs=[('Any city in Asia', ['Tashkent', 'Istanbul', 'Beijing', 'Tehran', 'Seoul', 'Tokyo', 'Chengdu', 'Shanghai', 'Delhi', 'Riyadh', 'Karachi', 'Kolkata', 'Hong Kong', 'Mumbai', 'Bangkok', 'Manila', 'Singapore', 'Jakarta', 'Yekaterinburg']), ('Any city in Africa', ['Casablanca', 'Cairo', 'Dakar', 'Lagos', 'Nairobi', 'Kinshasa', 'Antananarivo', 'Johannesburg', 'Cape Town']), ('Any city in South America', ['Caracas', 'Bogotá', 'Manaus', 'Fortaleza', 'Lima', 'Brasília', 'São Paulo', 'Santiago', 'Buenos Aires']), ('Any city in North America', ['Vancouver', 'Chicago', 'Denver', 'New York City', 'Los Angeles', 'Atlanta', 'Houston', 'Miami', 'Mexico City']), ('Any city in Europe', ['Stockholm', 'Moscow', 'London', 'Berlin', 'Rome', 'Madrid', 'Istanbul', 'Paris']), ('Any city in Oceania', ['Port Moresby', 'Perth', 'Sydney', 'Auckland'])], near=.75, must=['Paris', 'New York City', 'Chicago', 'Denver', 'Atlanta', 'Los Angeles', 'Vancouver', 'Houston', 'Miami', 'Mexico City', 'Bogotá', 'Lima', 'Santiago', 'Buenos Aires', 'São Paulo', 'Fortaleza', 'Manaus', 'Brasília', 'Caracas', 'London', 'Madrid', 'Berlin', 'Rome', 'Stockholm', 'Moscow', 'Istanbul', 'Cairo', 'Casablanca', 'Dakar', 'Lagos', 'Kinshasa', 'Nairobi', 'Johannesburg', 'Cape Town', 'Antananarivo', 'Tehran', 'Riyadh', 'Karachi', 'Mumbai', 'Delhi', 'Kolkata', 'Bangkok', 'Singapore', 'Jakarta', 'Manila', 'Hong Kong', 'Shanghai', 'Beijing', 'Chengdu', 'Seoul', 'Tokyo', 'Yekaterinburg', 'Tashkent', 'Port Moresby', 'Perth', 'Sydney', 'Auckland'], sea=[('New York City', 'London'), ('Cape Town', 'Perth'), ('Hong Kong', 'Manila'), ('Singapore', 'Jakarta'), ('Manila', 'Sydney'), ('Port Moresby', 'Cairns'), ('Dakar', 'Rio de Janeiro'), ('Seoul', 'Tokyo'), ('Maputo', 'Antsiranana'), ('Sydney', 'Auckland')], ferrynotes=['New York City-London: liner New York-Southampton, running', 'Cape Town-Perth: former steamer route Cape Town-Fremantle, in timetables of 1939-1940, 1954 and 1961-1962', 'Hong Kong-Manila: former steamer route, 1926-1932', 'Singapore-Jakarta: former steamer route Singapore-Batavia, 1925', 'Manila-Sydney: former steamer route by Brisbane, 1927-1974', 'Port Moresby-Cairns: former steamer route, 1939', 'Dakar-Rio de Janeiro: former steamer route, 1952', 'Seoul-Tokyo: stands for the ferry Busan-Osaka, running', 'Maputo-Antsiranana: former steamer route by Beira and Mozambique, before 1914', 'Sydney-Auckland: former steamer route, 1933-1962'], sink=[(35.95, -6.6), (32.0, 128.6)], rise=[(-22.6, -43.2), (10.2, 98.9), (9.0, -79.9), (8.4, -81.0)]),`
+Settings: `'earth': C(name='Earth', box=[-170, -55.41, 190, 67.94], flat=35, km=320, n=131, serial=1, home='all', hills=0.24, rivers=22, river=['Amazonas', 'Nile', 'Congo', 'Mississippi', 'Yangtze', 'Huang', 'Volga', 'Danube', 'Ganges'], dry=['Negro', 'Ucayali', 'Columbia', 'Ob'], by='CONTINENT', starts=['London', 'Casablanca', 'Lagos', 'Kinshasa', 'Johannesburg', 'Chennai', 'Irkutsk', 'Beijing', 'New York City', 'Chicago', 'São Paulo', 'Sydney'], two=99, near=0.5, townland=0.25, runs=[('Any city in Asia', ['Yekaterinburg', 'Novosibirsk', 'Irkutsk', 'Yakutsk', 'Khabarovsk', 'Astana', 'Tashkent', 'Ürümqi', 'Kabul', 'Ulaanbaatar', 'Baghdad', 'Tehran', 'Riyadh', 'Sanaa', 'Dubai', 'Karachi', 'Delhi', 'Mumbai', 'Chennai', 'Colombo', 'Kolkata', 'Lhasa', 'Lanzhou', 'Chengdu', 'Hong Kong', 'Shanghai', 'Beijing', 'Harbin', 'Taipei', 'Seoul', 'Osaka', 'Tokyo', 'Sapporo', 'Bangkok', 'Hanoi', 'Ho Chi Minh City', 'Singapore', 'Jakarta', 'Surabaya', 'Banjarmasin', 'Makassar', 'Manila', 'Cebu City']), ('Any city in Africa', ['Casablanca', 'Algiers', 'Tripoli', 'Cairo', 'Tamanrasset', 'Dakar', 'Bamako', 'Abidjan', 'Lagos', "N'Djamena", 'Khartoum', 'Addis Ababa', 'Mogadishu', 'Nairobi', 'Dar es Salaam', 'Kisangani', 'Kinshasa', 'Lubumbashi', 'Harare', 'Johannesburg', 'Windhoek', 'Cape Town', 'Antananarivo']), ('Any city in North America', ['Anchorage', 'Whitehorse', 'Vancouver', 'Edmonton', 'Winnipeg', 'Montreal', 'San Francisco', 'Los Angeles', 'Denver', 'Chicago', 'New York City', 'Atlanta', 'Miami', 'Houston', 'Mexico City', 'Guatemala City', 'Panama City', 'Havana', 'Santo Domingo', 'Monterrey']), ('Any city in South America', ['Caracas', 'Bogotá', 'Quito', 'Lima', 'La Paz', 'Manaus', 'Belém', 'Fortaleza', 'Salvador', 'Brasília', 'São Paulo', 'Asunción', 'Buenos Aires', 'Santiago', 'Comodoro Rivadavia', 'Porto Velho']), ('Any city in Europe', ['London', 'Dublin', 'Paris', 'Madrid', 'Rome', 'Athens', 'Berlin', 'Vienna', 'Copenhagen', 'Stockholm', 'Helsinki', 'Saint Petersburg', 'Moscow', 'Arkhangelsk', 'Kyiv', 'Istanbul']), ('Any city in Oceania', ['Perth', 'Adelaide', 'Melbourne', 'Hobart', 'Sydney', 'Brisbane', 'Townsville', 'Darwin', 'Alice Springs', 'Port Moresby', 'Auckland', 'Dunedin', 'Port Hedland'])], must=['Anchorage', 'Whitehorse', 'Vancouver', 'Edmonton', 'Winnipeg', 'Montreal', 'San Francisco', 'Los Angeles', 'Denver', 'Chicago', 'New York City', 'Atlanta', 'Miami', 'Houston', 'Mexico City', 'Guatemala City', 'Panama City', 'Havana', 'Santo Domingo', 'Monterrey', 'Caracas', 'Bogotá', 'Quito', 'Lima', 'La Paz', 'Manaus', 'Belém', 'Fortaleza', 'Salvador', 'Brasília', 'São Paulo', 'Asunción', 'Buenos Aires', 'Santiago', 'Comodoro Rivadavia', 'Porto Velho', 'Casablanca', 'Algiers', 'Tripoli', 'Cairo', 'Tamanrasset', 'Dakar', 'Bamako', 'Abidjan', 'Lagos', "N'Djamena", 'Khartoum', 'Addis Ababa', 'Mogadishu', 'Nairobi', 'Dar es Salaam', 'Kisangani', 'Kinshasa', 'Lubumbashi', 'Harare', 'Johannesburg', 'Windhoek', 'Cape Town', 'Antananarivo', 'London', 'Dublin', 'Paris', 'Madrid', 'Rome', 'Athens', 'Berlin', 'Vienna', 'Copenhagen', 'Stockholm', 'Helsinki', 'Saint Petersburg', 'Moscow', 'Arkhangelsk', 'Kyiv', 'Istanbul', 'Yekaterinburg', 'Novosibirsk', 'Irkutsk', 'Yakutsk', 'Khabarovsk', 'Astana', 'Tashkent', 'Ürümqi', 'Kabul', 'Ulaanbaatar', 'Baghdad', 'Tehran', 'Riyadh', 'Sanaa', 'Dubai', 'Karachi', 'Delhi', 'Mumbai', 'Chennai', 'Colombo', 'Kolkata', 'Lhasa', 'Lanzhou', 'Chengdu', 'Hong Kong', 'Shanghai', 'Beijing', 'Harbin', 'Taipei', 'Seoul', 'Osaka', 'Tokyo', 'Sapporo', 'Bangkok', 'Hanoi', 'Ho Chi Minh City', 'Singapore', 'Jakarta', 'Surabaya', 'Banjarmasin', 'Makassar', 'Manila', 'Cebu City', 'Perth', 'Adelaide', 'Melbourne', 'Hobart', 'Sydney', 'Brisbane', 'Townsville', 'Darwin', 'Alice Springs', 'Port Moresby', 'Auckland', 'Dunedin', 'Port Hedland'], sea=[('New York City', 'London'), ('Dakar', 'Rio de Janeiro'), ('Cape Town', 'Rio de Janeiro'), ('Marseille', 'Algiers'), ('Stockholm', 'Helsinki'), ('Mumbai', 'Mombasa'), ('Colombo', 'Perth'), ('Hong Kong', 'Manila'), ('Ho Chi Minh City', 'Manila'), ('Manila', 'Brisbane'), ('Singapore', 'Jakarta'), ('Surabaya', 'Jayapura'), ('Surabaya', 'Banjarmasin'), ('Townsville', 'Port Moresby'), ('Seoul', 'Osaka'), ('Shanghai', 'Osaka'), ('Sydney', 'Auckland'), ('Melbourne', 'Dunedin'), ('Maputo', 'Antsiranana'), ('Santiago de Cuba', 'Santo Domingo'), ('Santo Domingo', 'Caracas')], ferrynotes=['New York City-London: liner New York-Southampton, running', 'Dakar-Rio de Janeiro: former steamer route, 1952', 'Cape Town-Rio de Janeiro: former steamer route, 1966', 'Marseille-Algiers: ferry, running', 'Stockholm-Helsinki: ferry, running', 'Mumbai-Mombasa: former steamer route, from 1947', 'Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955', 'Hong Kong-Manila: former steamer route, 1926-1932', 'Ho Chi Minh City-Manila: former steamer route, 1966', 'Manila-Brisbane: former steamer route, 1965', 'Singapore-Jakarta: former steamer route Singapore-Batavia, 1925', 'Surabaya-Jayapura: passenger ship by Makassar and other ports, running', 'Surabaya-Banjarmasin: ferry, running', 'Townsville-Port Moresby: former steamer route, 1973-1974', 'Seoul-Osaka: stands for the ferry Busan-Osaka, running', 'Shanghai-Osaka: ferry, last in 2025', 'Sydney-Auckland: former steamer route, 1933-1962', 'Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years', 'Maputo-Antsiranana: former steamer route by Beira and Mozambique, before 1914', 'Santiago de Cuba-Santo Domingo: former steamer route, 1927', 'Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957'], sink=[(26.0, 56.5), (57.8, 23.4), (59.9, 27.0), (35.95, -6.6), (58.6, 19.9), (62.5, 19.5), (60.6, 18.9), (55.3, 15.3), (43.0, 15.0), (-6.5, 40.8)], rise=[(59.33, 18.05), (55.5, 11.8), (53.35, -6.28), (39.0, 16.5), (9.1, 99.2), (5.5, 101.5), (1.6, 103.4), (22.1, -80.4), (21.4, -77.9), (-6.85, 39.2), (-7.8, 110.36), (16.8, 121.1), (-41.0, 175.3), (-45.8, 170.2), (7.0, 125.4), (-22.6, -43.2), (9.0, -79.9), (8.4, -81.0), (33.0, 131.2)], rename={'Tamanghasset': 'Tamanrasset', 'Montréal': 'Montreal'}, course=[('Paraná', 2, [(-14.319, -55.075), (-14.373, -55.508), (-14.589, -55.894), (-14.76, -56.26), (-14.829, -56.383), (-14.917, -56.446), (-15.012, -56.498), (-15.152, -56.422), (-15.328, -56.289), (-15.512, -56.192), (-15.64, -56.081), (-15.876, -56.105), (-15.951, -55.973), (-16.281, -55.968), (-16.423, -56.027), (-16.519, -56.371), (-16.766, -56.5), (-17.022, -56.6), (-17.298, -56.741), (-17.435, -56.843), (-17.636, -56.974), (-17.918, -57.46), (-18.09, -57.451), (-18.285, -57.41), (-18.458, -57.363), (-18.578, -57.499), (-18.698, -57.542), (-18.79, -57.601), (-18.911, -57.699), (-19.001, -57.627), (-19.114, -57.367), (-19.366, -57.32), (-19.541, -57.385), (-19.68, -57.509), (-19.743, -57.649), (-19.871, -57.746), (-20.024, -57.896), (-20.121, -58.087), (-20.226, -58.156), (-20.334, -58.098), (-20.55, -58.005), (-20.71, -57.957), (-20.747, -57.866), (-20.85, -57.858), (-20.938, -57.837), (-21.275, -57.905), (-21.53, -57.949), (-21.755, -57.94), (-21.977, -57.966), (-22.274, -57.941), (-22.618, -57.791), (-22.762, -57.878), (-22.878, -57.79), (-23.085, -57.714), (-23.221, -57.536), (-23.368, -57.495), (-23.515, -57.46), (-23.751, -57.281), (-23.889, -57.322), (-24.03, -57.268), (-24.137, -57.172), (-24.461, -57.091), (-24.609, -57.112), (-24.76, -57.158), (-24.928, -57.216), (-25.065, -57.344), (-25.148, -57.532), (-25.417, -57.579), (-25.612, -57.669), (-25.716, -57.761), (-25.869, -57.855), (-26.01, -57.873), (-26.199, -58.15), (-26.349, -58.173), (-26.55, -58.209), (-26.657, -58.185), (-26.779, -58.287), (-26.888, -58.375), (-27.031, -58.506), (-27.055, -58.557), (-27.227, -58.615), (-27.316, -58.605)]), ('Paraná', 2, [(-27.314, -58.605), (-27.551, -58.885), (-27.916, -58.842), (-28.192, -59.091), (-28.664, -59.099), (-28.921, -59.194), (-29.231, -59.533), (-30.049, -59.595), (-30.447, -59.618), (-30.925, -59.795), (-31.442, -60.164), (-31.53, -60.275), (-31.706, -60.633), (-31.811, -60.667), (-32.088, -60.666), (-32.478, -60.737), (-32.963, -60.606), (-33.165, -60.415)]), ('Paraná', 2, [(-33.165, -60.415), (-33.248, -60.095), (-33.277, -59.971), (-33.278, -59.898), (-33.284, -59.748), (-33.373, -59.63), (-33.521, -59.406), (-33.781, -59.187), (-33.807, -59.186)]), ('Paraná', 2, [(-33.165, -60.415), (-33.524, -59.86), (-33.739, -59.307), (-33.793, -59.239), (-33.807, -59.186)]), ('Paraná', 2, [(-33.807, -59.186), (-33.937, -58.849), (-34.007, -58.447), (-34.4, -58.05), (-34.7, -57.5), (-35.0, -56.8), (-35.3, -56.1)]), ('Paraná', 4, [(-19.667, -50.997), (-20.283, -51.114), (-20.442, -51.397)]), ('Paraná', 4, [(-21.423, -51.936), (-21.569, -52.068), (-21.827, -52.228), (-22.198, -52.527), (-22.455, -52.961)]), ('Paraná', 4, [(-25.406, -54.643), (-25.42, -54.609)]), ('Paraná', 4, [(-25.433, -54.611), (-25.073, -54.464), (-24.411, -54.285), (-24.09, -54.302), (-24.066, -54.267)]), ('Paraná', 4, [(-19.02, -50.49), (-19.122, -50.674), (-19.339, -50.854), (-19.481, -50.882), (-19.572, -50.959), (-19.667, -50.997)]), ('Paraná', 4, [(-20.441, -51.397), (-20.894, -51.641), (-21.144, -51.871), (-21.423, -51.936)]), ('Paraná', 4, [(-22.455, -52.961), (-22.831, -53.48), (-23.393, -53.862), (-24.006, -54.178), (-24.05, -54.246)]), ('Paraná', 4, [(-23.355, -53.795), (-23.618, -53.928), (-24.037, -54.118), (-24.05, -54.246)]), ('Paraná', 4, [(-24.05, -54.246), (-24.066, -54.267)]), ('Paraná', 4, [(-25.433, -54.611), (-25.652, -54.634), (-25.928, -54.608), (-26.149, -54.665), (-26.351, -54.684), (-26.623, -54.786), (-26.758, -54.952), (-26.955, -55.202), (-27.082, -55.452), (-27.235, -55.571), (-27.417, -55.718), (-27.328, -56.008), (-27.461, -56.286), (-27.446, -56.614), (-27.488, -57.157), (-27.416, -57.488), (-27.27, -58.13), (-27.314, -58.605)])]),`
 
 | Town | GeoNames | Lat | Lon | Population | Hex | Numbers | Off |
 |---|---|---|---|---|---|---|---|
-| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 666 | 62 | 0.49 |
-| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 663 | 55 | 0.42 |
-| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 529 | 56 | 0.44 |
-| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 1326 | 33 | 0.30 |
-| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 513 | 44 | 0.30 |
-| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 1120 | 34 | 0.50 |
-| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 929 | 53 | 0.41 |
-| São Paulo | 3448439 | -23.5475 | -46.63611 | 12400232 | 1655 | 25 | 0.02 |
-| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 829 | 13 | 0.42 |
-| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 792 | 52 | 0.07 |
-| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 727 | 52 | 0.49 |
-| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 242 | 43 | 0.53 |
-| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 600 | 61 | 0.33 |
-| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 602 | 61 | 0.38 |
-| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 718 | 45 | 0.38 |
-| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 1737 | 31 | 0.43 |
-| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 304 | 41 | 0.19 |
-| New York City | 5128581 | 40.71427 | -74.00597 | 8804190 | 493 | 16 | 0.36 |
-| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 1344 | 64 | 0.47 |
-| Lima | 3936456 | -12.04318 | -77.02824 | 7737002 | 1445 | 23 | 0.28 |
-| Bogotá | 3688689 | 4.60971 | -74.08175 | 7674366 | 1106 | 21 | 0.44 |
-| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 869 | 63 | 0.57 |
-| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 586 | 46 | 0.41 |
-| Sydney | 2147714 | -33.86785 | 151.20732 | 5638830 | 1896 | 65 | 0.23 |
-| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 1207 | 64 | 0.29 |
-| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 1003 | 54 | 0.08 |
-| Santiago | 3871336 | -33.45694 | -70.64827 | 4837295 | 1854 | 23 | 0.33 |
-| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 1871 | 31 | 0.26 |
-| Kolkata | 1275004 | 22.56263 | 88.36304 | 4631392 | 865 | 54 | 0.49 |
-| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 1263 | 32 | 0.16 |
-| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 788 | 46 | 0.23 |
-| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 621 | 12 | 0.38 |
-| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 642 | 36 | 0.28 |
-| Berlin | 2950159 | 52.52437 | 13.41053 | 3426354 | 306 | 42 | 0.51 |
-| Madrid | 3117735 | 40.4165 | -3.70256 | 3255944 | 507 | 36 | 0.37 |
-| Caracas | 3646738 | 10.48801 | -66.87919 | 3000000 | 1039 | 22 | 0.36 |
-| Buenos Aires | 3435910 | -34.61315 | -58.37723 | 2891082 | 1856 | 24 | 0.28 |
-| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 423 | 15 | 0.47 |
-| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 981 | 35 | 0.51 |
-| Fortaleza | 3399415 | -3.71722 | -38.54306 | 2400000 | 1316 | 26 | 0.29 |
-| Perth | 2063523 | -31.95224 | 115.8614 | 2384371 | 1822 | 65 | 0.25 |
-| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 442 | 45 | 0.47 |
-| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 694 | 14 | 0.35 |
-| Manaus | 3663517 | -3.10194 | -60.025 | 2219580 | 1312 | 22 | 0.43 |
-| Brasília | 3469058 | -15.77972 | -47.92972 | 2207718 | 1519 | 26 | 0.26 |
-| Paris | 2988507 | 48.85341 | 2.3488 | 2138551 | 372 | 41 | 0.40 |
-| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 453 | 51 | 0.55 |
-| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 1007 | 63 | 0.28 |
-| Auckland | 2193733 | -36.84853 | 174.76349 | 1547200 | 1969 | 66 | 0.41 |
-| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 171 | 42 | 0.33 |
-| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 247 | 51 | 0.48 |
-| Antananarivo | 1070940 | -18.91368 | 47.53613 | 1349501 | 1604 | 32 | 0.44 |
-| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 487 | 11 | 0.43 |
-| Vancouver | 6173331 | 49.24966 | -123.11934 | 662248 | 348 | 11 | 0.43 |
-| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 627 | 14 | 0.46 |
-| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 764 | 14 | 0.23 |
-| Port Moresby | 2088122 | -9.47723 | 147.15089 | 283733 | 1420 | 66 | 0.29 |
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 1510 | 1110 | 0.48 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 1506 | 1098 | 0.51 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 1101 | 1102 | 0.44 |
+| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 2908 | 1041 | 0.34 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 1076 | 1060 | 0.15 |
+| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 2497 | 1040 | 0.15 |
+| Ho Chi Minh City | 1566083 | 10.82302 | 106.62965 | 14002598 | 2322 | 1095 | 0.29 |
+| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 2006 | 1087 | 0.19 |
+| São Paulo | 3448439 | -23.5475 | -46.63611 | 12400232 | 3707 | 1030 | 0.37 |
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 1957 | 1015 | 0.31 |
+| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 1699 | 1088 | 0.47 |
+| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 1599 | 1089 | 0.39 |
+| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 467 | 1074 | 0.41 |
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 1308 | 1109 | 0.49 |
+| Harbin | 2037013 | 45.75 | 126.65 | 10009854 | 900 | 1103 | 0.14 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 1312 | 1107 | 0.37 |
+| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 1485 | 1059 | 0.44 |
+| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 3829 | 1046 | 0.39 |
+| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 660 | 1067 | 0.19 |
+| New York City | 5128581 | 40.71427 | -74.00597 | 8804190 | 1047 | 1011 | 0.22 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 3036 | 1117 | 0.18 |
+| Hanoi | 1581130 | 21.0245 | 105.84117 | 8053663 | 1914 | 1097 | 0.07 |
+| Taipei | 1668341 | 25.05306 | 121.52639 | 7871900 | 1816 | 1112 | 0.47 |
+| Lima | 3936456 | -12.04318 | -77.02824 | 7737002 | 3188 | 1024 | 0.60 |
+| Bogotá | 3688689 | 4.60971 | -74.08175 | 7674366 | 2576 | 1022 | 0.43 |
+| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 1814 | 1111 | 0.51 |
+| Baghdad | 98182 | 33.34058 | 44.40088 | 7216000 | 1386 | 1083 | 0.13 |
+| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 1287 | 1082 | 0.49 |
+| Abidjan | 2293538 | 5.35444 | -4.00167 | 6321017 | 2495 | 1039 | 0.39 |
+| Sydney | 2147714 | -33.86785 | 151.20732 | 5638830 | 4171 | 1126 | 0.11 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 2729 | 1094 | 0.46 |
+| Melbourne | 2158177 | -37.814 | 144.96332 | 5435590 | 4373 | 1128 | 0.32 |
+| Dar es Salaam | 160263 | -6.82349 | 39.26951 | 5383728 | 3016 | 1049 | 0.62 |
+| Saint Petersburg | 498817 | 59.93863 | 30.31413 | 5351935 | 362 | 1072 | 0.47 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 2218 | 1096 | 0.01 |
+| Santiago | 3871336 | -33.45694 | -70.64827 | 4837295 | 4108 | 1026 | 0.21 |
+| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 4133 | 1045 | 0.18 |
+| Chennai | 1264527 | 13.08784 | 80.27847 | 4681087 | 2212 | 1092 | 0.34 |
+| Kolkata | 1275004 | 22.56263 | 88.36304 | 4631392 | 1909 | 1091 | 0.47 |
+| Kabul | 1138958 | 34.52813 | 69.17233 | 4434550 | 1393 | 1081 | 0.31 |
+| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 2812 | 1050 | 0.12 |
+| Lanzhou | 1804430 | 36.05701 | 103.83987 | 4359446 | 1301 | 1099 | 0.46 |
+| Bamako | 2460596 | 12.60915 | -7.97522 | 4227569 | 2187 | 1038 | 0.42 |
+| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 1795 | 1084 | 0.45 |
+| Ürümqi | 1529102 | 43.80096 | 87.60046 | 4054000 | 990 | 1079 | 0.34 |
+| Addis Ababa | 344979 | 9.02497 | 38.74689 | 3860000 | 2404 | 1052 | 0.44 |
+| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 1340 | 1005 | 0.28 |
+| Dubai | 292223 | 25.07725 | 55.30927 | 3790000 | 1797 | 1086 | 0.50 |
+| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 1371 | 1056 | 0.24 |
+| Berlin | 2950159 | 52.52437 | 13.41053 | 3426354 | 561 | 1068 | 0.44 |
+| Madrid | 3117735 | 40.4165 | -3.70256 | 3255944 | 1067 | 1065 | 0.30 |
+| Surabaya | 1625822 | -7.24917 | 112.75083 | 3018022 | 3140 | 1118 | 0.50 |
+| Caracas | 3646738 | 10.48801 | -66.87919 | 3000000 | 2273 | 1021 | 0.30 |
+| Kyiv | 703448 | 50.45466 | 30.5238 | 2952301 | 669 | 1073 | 0.47 |
+| Buenos Aires | 3435910 | -34.61315 | -58.37723 | 2891082 | 4111 | 1028 | 0.45 |
+| Quito | 3652462 | -0.22985 | -78.52495 | 2781641 | 2779 | 1023 | 0.35 |
+| Brisbane | 2174003 | -27.46794 | 153.02809 | 2780063 | 3865 | 1125 | 0.46 |
+| Osaka | 1853909 | 34.69379 | 135.50107 | 2753862 | 1412 | 1108 | 0.35 |
+| Salvador | 3450554 | -12.97563 | -38.49096 | 2711840 | 3301 | 1035 | 0.25 |
+| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 1043 | 1009 | 0.25 |
+| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 2083 | 1037 | 0.54 |
+| Mogadishu | 53654 | 2.03711 | 45.34375 | 2587183 | 2610 | 1051 | 0.68 |
+| Fortaleza | 3399415 | -3.71722 | -38.54306 | 2400000 | 2893 | 1036 | 0.07 |
+| Perth | 2063523 | -31.95224 | 115.8614 | 2384371 | 4058 | 1120 | 0.48 |
+| Algiers | 2507480 | 36.73225 | 3.08746 | 2364230 | 1273 | 1057 | 0.29 |
+| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 1072 | 1062 | 0.59 |
+| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 1550 | 1013 | 0.45 |
+| Lubumbashi | 922704 | -11.66089 | 27.47938 | 2221925 | 3217 | 1043 | 0.28 |
+| Manaus | 3663517 | -3.10194 | -60.025 | 2219580 | 2887 | 1033 | 0.28 |
+| Brasília | 3469058 | -15.77972 | -47.92972 | 2207718 | 3400 | 1031 | 0.27 |
+| Santo Domingo | 3492908 | 18.47186 | -69.89232 | 2201941 | 1966 | 1020 | 0.50 |
+| Havana | 3553478 | 23.13302 | -82.38304 | 2163824 | 1758 | 1018 | 0.21 |
+| Paris | 2988507 | 48.85341 | 2.3488 | 2138551 | 762 | 1064 | 0.11 |
+| La Paz | 3911925 | -16.5 | -68.15 | 2004652 | 3394 | 1025 | 0.12 |
+| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 1088 | 1080 | 0.40 |
+| Khartoum | 379252 | 15.55177 | 32.53241 | 1974647 | 2097 | 1053 | 0.29 |
+| Sapporo | 2128295 | 43.06667 | 141.35 | 1973832 | 1006 | 1106 | 0.41 |
+| Sanaa | 71137 | 15.35452 | 44.20646 | 1937451 | 2202 | 1085 | 0.56 |
+| Montreal | 6077243 | 45.50884 | -73.58781 | 1762949 | 843 | 1010 | 0.22 |
+| Vienna | 2761369 | 48.20849 | 16.37208 | 1691468 | 766 | 1063 | 0.16 |
+| Novosibirsk | 1496747 | 55.02259 | 82.93175 | 1612833 | 581 | 1078 | 0.49 |
+| Kisangani | 212730 | 0.51528 | 25.19099 | 1602144 | 2707 | 1042 | 0.28 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 2224 | 1113 | 0.34 |
+| Auckland | 2193733 | -36.84853 | 174.76349 | 1547200 | 4279 | 1131 | 0.30 |
+| Astana | 1526273 | 51.1801 | 71.44598 | 1544142 | 680 | 1077 | 0.24 |
+| Harare | 890299 | -17.82772 | 31.05337 | 1542813 | 3525 | 1047 | 0.39 |
+| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 358 | 1070 | 0.60 |
+| Belém | 3405870 | -1.45583 | -48.50444 | 1499641 | 2788 | 1034 | 0.41 |
+| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 473 | 1076 | 0.30 |
+| Asunción | 3439389 | -25.28646 | -57.647 | 1482200 | 3805 | 1029 | 0.29 |
+| Makassar | 1622786 | -5.14861 | 119.43194 | 1474393 | 3039 | 1116 | 0.51 |
+| Adelaide | 2078025 | -34.92866 | 138.59863 | 1469163 | 4269 | 1127 | 0.43 |
+| N'Djamena | 2427123 | 12.10672 | 15.0444 | 1359526 | 2296 | 1054 | 0.35 |
+| Antananarivo | 1070940 | -18.91368 | 47.53613 | 1349501 | 3529 | 1048 | 0.44 |
+| Tripoli | 2210247 | 32.88743 | 13.18733 | 1302947 | 1377 | 1058 | 0.32 |
+| Copenhagen | 2618425 | 55.67594 | 12.56553 | 1153615 | 459 | 1069 | 0.50 |
+| Monterrey | 3995465 | 25.68435 | -100.31721 | 1135512 | 1651 | 1014 | 0.39 |
+| Dublin | 2964574 | 53.33306 | -6.24889 | 1024027 | 556 | 1066 | 0.39 |
+| Edmonton | 5946768 | 53.55014 | -113.46871 | 1010899 | 525 | 1007 | 0.11 |
+| Guatemala City | 3598132 | 14.64072 | -90.51327 | 994938 | 2164 | 1016 | 0.48 |
+| Cebu City | 1717512 | 10.31672 | 123.89071 | 965332 | 2327 | 1114 | 0.37 |
+| Lhasa | 1280737 | 29.65 | 91.1 | 867900 | 1603 | 1090 | 0.47 |
+| Ulaanbaatar | 2028462 | 47.90771 | 106.88324 | 844818 | 792 | 1101 | 0.31 |
+| San Francisco | 5391959 | 37.77493 | -122.41942 | 827526 | 1135 | 1004 | 0.54 |
+| Winnipeg | 6183235 | 49.8844 | -97.14704 | 749607 | 632 | 1008 | 0.50 |
+| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 1038 | 1006 | 0.49 |
+| Athens | 264371 | 37.98376 | 23.72784 | 664046 | 1176 | 1061 | 0.28 |
+| Vancouver | 6173331 | 49.24966 | -123.11934 | 662248 | 726 | 1003 | 0.42 |
+| Helsinki | 658225 | 60.16952 | 24.93545 | 658864 | 259 | 1071 | 0.32 |
+| Banjarmasin | 1650213 | -3.31987 | 114.59075 | 657663 | 2937 | 1115 | 0.50 |
+| Colombo | 1248991 | 6.93548 | 79.84868 | 648034 | 2519 | 1093 | 0.44 |
+| Irkutsk | 2023469 | 52.29566 | 104.29076 | 623869 | 587 | 1100 | 0.47 |
+| Khabarovsk | 2022890 | 48.46204 | 135.0971 | 618150 | 800 | 1105 | 0.15 |
+| Porto Velho | 3662762 | -8.76194 | -63.90389 | 548952 | 3090 | 1032 | 0.29 |
+| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 1349 | 1012 | 0.38 |
+| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 1657 | 1019 | 0.17 |
+| Panama City | 3703443 | 8.9936 | -79.51973 | 408168 | 2371 | 1017 | 0.25 |
+| Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 3725 | 1044 | 0.44 |
+| Arkhangelsk | 581049 | 64.5461 | 40.55183 | 349742 | 161 | 1075 | 0.34 |
+| Anchorage | 5879400 | 61.21806 | -149.90028 | 289600 | 209 | 1001 | 0.24 |
+| Port Moresby | 2088122 | -9.47723 | 147.15089 | 283733 | 3150 | 1123 | 0.35 |
+| Hobart | 2163355 | -42.87936 | 147.32941 | 254930 | 4578 | 1129 | 0.29 |
+| Yakutsk | 2013159 | 62.03114 | 129.72288 | 235600 | 289 | 1104 | 0.37 |
+| Townsville | 2146142 | -19.26639 | 146.80569 | 201313 | 3659 | 1124 | 0.68 |
+| Comodoro Rivadavia | 3860443 | -45.86256 | -67.494 | 140850 | 4618 | 1027 | 0.21 |
+| Darwin | 2073124 | -12.46113 | 130.84185 | 139902 | 3349 | 1122 | 0.45 |
+| Dunedin | 2191562 | -45.87416 | 170.50361 | 132800 | 4686 | 1130 | 0.09 |
+| Tamanrasset | 2478216 | 22.785 | 5.52278 | 81752 | 1783 | 1055 | 0.32 |
+| Whitehorse | 6180550 | 60.71611 | -135.05375 | 28201 | 213 | 1002 | 0.48 |
+| Alice Springs | 2077895 | -23.69748 | 133.88362 | 25912 | 3758 | 1121 | 0.02 |
+| Port Hedland | 2063042 | -20.31215 | 118.61059 | 15298 | 3651 | 1119 | 0.33 |
 
 ## Europe
 
