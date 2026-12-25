@@ -52,6 +52,7 @@ function basics() {
   }
   assert.equal(seen.size, IDS.length - 1); { const S = R.newGame(R.PRESETS[0].map, { bots: ['random', 'planner'], seed: 5 }); while (S.round < 3) R.botStep(S); const by = i => S.log.filter(l => l.who === i && /^plans |^races for|^settles|^wants|^heads for|^goes where|^watches/.test(l.text)).length; assert.equal(by(0), 0); assert.equal(by(1), 1); } // the opening would give a random bot away
   { const S = R.newGame(R.PRESETS.find(p => p.name === 'Germany').map, { bots: Array(R.NAMES.length).fill('random'), seed: 5 }); let k = 0; // a full table
+    while (S.phase === 'home') R.botStep(S); { const c = {}; for (const p of S.players) c[p.home] = (c[p.home] || 0) + 1; const v = Object.values(c); assert(Math.max(...v) - Math.min(...v) < 2 && v.length > 1, 'starts are spread'); }
     assert.equal(R.NAMES.length, 30); assert.equal(new Set(R.NAMES).size, 30); while (S.round < 3) { assert(++k < 5000); R.botStep(S); assert(S.players.every(p => p.coins >= 0)); } assert(S.players.every(p => p.drawn > 0)); S.ran = S.rules.races - 2; S.rules.leave = 99; while (S.phase !== 'over') { assert(++k < 9000); R.botStep(S); } }
   console.log('ok random bots');
   // the same seed gives the same game, another seed another; saved and loaded before every action
