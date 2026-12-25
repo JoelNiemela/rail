@@ -246,11 +246,11 @@ function prompt_() {
     enter: n + ': choose a route, or click track to go a different way.', run: n + ': roll to move your train.' }[S.phase];
 }
 // Bots think beside the page (think.js). `ask` is the question on its way: what comes of this state. Whatever changes the game meanwhile, or pushes to `hist`, makes the answer void.
-let ask = null;
+let ask = null, told = null; // told: the state as last answered, and its text
 const asked = () => ask.S === S && ask.tip === hist.at(-1);
 function think(kind, now) { // now: by a button, whatever is on hold
   if (ask && asked() && ask.kind === kind) { if (ask.now) ask.more++; else ask.now = now; return; }
-  const h = snap(), a = ask = { kind, now, more: 0, S, h, tip: hist.at(-1), at: performance.now(), j: '' };
+  const h = told?.S === S && told.tip === hist.at(-1) ? { j: told.j, map: S.map } : snap(), a = ask = { kind, now, more: 0, S, h, tip: hist.at(-1), at: performance.now(), j: '' };
   Think.bots.ask(kind, h.j, S.map, (j, err) => { if (ask !== a) return; if (err) { ask = null; return say(err, true); } a.j = j; botLoop(); });
 }
 function botLoop() {
@@ -263,7 +263,7 @@ function botLoop() {
 function answer() {
   if (!ask || !asked()) return botLoop();
   const { kind, more, h, j } = ask; ask = null; h.hard = true; hist.push(h); if (hist.length > 400) hist.shift(); redo = [];
-  S = { ...JSON.parse(j), map: h.map }; if (more) { think(kind, true); ask.more = more - 1; } render();
+  S = { ...JSON.parse(j), map: h.map }; told = { S, tip: h, j }; if (more) { think(kind, true); ask.more = more - 1; } render();
 }
 // ---------- templates ----------
 const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
