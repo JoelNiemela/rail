@@ -3,10 +3,11 @@
 const { PLACES, MAPS } = root.ATLAS, OUT = root.OUTLINE, $ = q => dlg.querySelector(q);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KIND = { official: 'official', fan: 'fan-made', made: 'generated', wip: 'work in progress', private: 'private' };
+const STYLES = [['official', 'Official'], ['fan', 'Fan-made'], ['made', 'Generated'], ['wip', 'Work in progress'], ['private', 'Private'], ['', 'Random and saved']], styleOf = c => KIND[c.kind] ? c.kind : '';
 const MX = lon => lon, MY = lat => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; // Mercator, so shapes hold at every zoom
 const P = {}; // id -> { id, name, up: [ids], iso: [codes], box, kids: [ids], maps: [choices] }
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let dlg, here = 'earth', trail = [], pick = '', all = [], done = null, view = null, frame = 0, wheelAt = 0, find = '';
+let dlg, here = 'earth', trail = [], pick = '', every = [], all = [], off = new Set(), done = null, view = null, frame = 0, wheelAt = 0, find = '';
 
 const rings = {}; // code -> [[[x, y], ...], ...] in map units
 for (const k in OUT) rings[k] = OUT[k][1].map(r => { const n = r.match(/-?\d+/g).map(Number); let x = 0, y = 0; const a = []; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; a.push([MX(x / 20), MY(y / 20)]); } return a; });
@@ -30,17 +31,18 @@ const byCountry = k => { const has = i => i !== here && live(i) && P[i].iso.incl
 function build() {
   dlg = document.createElement('dialog'); dlg.id = 'picker'; dlg.setAttribute('aria-label', 'Choose a map');
   dlg.innerHTML = `<div class="top"><nav aria-label="Where you are" id="crumbs"></nav><input id="mapFind" type="search" placeholder="Find a map or place" aria-label="Find a map or place"><button data-pk="close" aria-label="Close">✕</button></div>
+    <fieldset id="styles"><legend>Show</legend><span id="boxes"></span><button data-pk="every" hidden>Show all</button></fieldset>
     <div class="two"><div class="globe"><svg preserveAspectRatio="xMidYMid slice" role="group" aria-label="World map. The same places are in the list."><g id="lands">${Object.keys(rings).map(k => `<path data-iso="${k}" d="${rings[k].map(r => 'M' + r.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z').join('')}"/>`).join('')}</g><g id="marks"></g></svg>
       <canvas id="near" hidden aria-hidden="true"></canvas><button id="up" data-pk="up"></button><p id="tip" role="status"></p></div><div class="info"></div></div>`;
   document.body.append(dlg);
   dlg.addEventListener('click', e => {
     e.stopPropagation(); // the game's own click handler is not for these buttons
     if (e.target === dlg) return dlg.close();
-    const b = e.target.closest('[data-pk]'); if (b) { const k = b.dataset.pk, v = b.dataset.v; return k === 'close' ? dlg.close() : k === 'up' ? up() : k === 'go' ? go(v) : k === 'pick' ? (pick = v, info()) : use(); }
+    const b = e.target.closest('[data-pk]'); if (b) { const k = b.dataset.pk, v = b.dataset.v; return k === 'close' ? dlg.close() : k === 'up' ? up() : k === 'every' ? (off.clear(), boxes(), $('#styles input').focus(), sift(true)) : k === 'go' ? go(v) : k === 'pick' ? (pick = v, info()) : use(); }
     const m = e.target.closest('[data-place]'), c = e.target.closest('[data-iso]'); const to = m ? m.dataset.place : c && byCountry(c.dataset.iso);
     if (to) go(to); else if (c) tip(c.dataset.iso);
   });
-  dlg.addEventListener('change', e => { e.stopPropagation(); if (e.target.id === 'variant') { pick = e.target.value; preview(); } });
+  dlg.addEventListener('change', e => { e.stopPropagation(); if (e.target.id === 'variant') { pick = e.target.value; preview(); } else if (e.target.dataset.style !== undefined) { const k = e.target.dataset.style; if (e.target.checked) off.delete(k); else off.add(k); $('[data-pk=every]').hidden = !off.size; sift(true); } });
   dlg.addEventListener('input', e => { if (e.target.id === 'mapFind') { find = e.target.value.trim().toLowerCase(); info(); } });
   dlg.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Backspace' && e.target.tagName !== 'INPUT') up(); });
   const svg = $('svg');
@@ -94,15 +96,24 @@ function draw() {
   $('#crumbs').innerHTML = trail.map((t, i) => `<button data-pk="go" data-v="${t}" ${i === trail.length - 1 ? 'aria-current="location"' : ''}>${esc(P[t].name)}</button>`).join('<span aria-hidden="true">›</span>');
   const u = trail.at(-2); $('#up').hidden = !u; $('#up').textContent = u ? '− Out to ' + P[u].name : ''; info();
 }
+const boxes = () => { const has = STYLES.map(([k, t]) => [k, t, every.filter(c => styleOf(c) === k).length]).filter(x => x[2]);
+  for (const k of [...off]) if (!has.some(x => x[0] === k)) off.delete(k); // a style with no maps has no box to tick again
+  $('#boxes').innerHTML = has.map(([k, t, n]) => `<label><input type="checkbox" data-style="${k}" ${off.has(k) ? '' : 'checked'}>${t} <span class="soft">${n}</span></label>`).join(''); $('[data-pk=every]').hidden = !off.size; };
+function sift(show) { // keep only the styles that are ticked, on the globe, in the lists and in the search
+  all = every.filter(c => !off.has(styleOf(c))); for (const p of Object.values(P)) p.maps = [];
+  for (const c of all) { const at = P[c.place || MAPS[c.name]]; if (KIND[c.kind] && at) at.maps.push(c); }
+  if (!show) return; try { localStorage.setItem('inkrail-map-styles-off', JSON.stringify([...off])); } catch { }
+  const q = $('#mapFind').value, f = find, to = all.length ? [...trail].reverse().find(live) || 'earth' : here, kept = all.some(c => c.value === pick && placeOf(c) === to); go(to, to !== here, kept); if (f) { $('#mapFind').value = q; find = f; info(); }
+}
 const placeBtn = id => `<button data-pk="go" data-v="${id}"><span>${esc(P[id].name)}</span><span class="soft">${count(id)} ${count(id) === 1 ? 'map' : 'maps'}</span></button>`;
 const mapBtn = c => `<button data-pk="pick" data-v="${esc(c.value)}" aria-pressed="${c.value === pick}"><span>${esc(c.name)}</span><span class="soft">${KIND[c.kind] || ''}</span></button>`;
 function info() {
   const p = P[here], ks = kids(here), loose = all.filter(c => !placeOf(c)); let h = '';
   if (find) {
     const ps = Object.keys(P).filter(i => live(i) && P[i].name.toLowerCase().includes(find)), ms = all.filter(c => c.name.toLowerCase().includes(find));
-    h = `<h2>Found</h2>${ps.length + ms.length ? '' : '<p>No map or place has that name.</p>'}${ps.length ? `<h3>Places</h3><div class="list">${ps.map(placeBtn).join('')}</div>` : ''}${ms.length ? `<h3>Maps</h3><div class="list">${ms.map(mapBtn).join('')}</div>` : ''}<div id="shown"></div>`;
+    h = `<h2>Found</h2>${ps.length + ms.length ? '' : `<p>No map or place has that name${off.size ? ' among the styles ticked' : ''}.</p>`}${ps.length ? `<h3>Places</h3><div class="list">${ps.map(placeBtn).join('')}</div>` : ''}${ms.length ? `<h3>Maps</h3><div class="list">${ms.map(mapBtn).join('')}</div>` : ''}<div id="shown"></div>`;
   } else {
-    h = `<h2>${esc(p.name)}</h2>${p.maps.length ? '' : `<p>No map of all of ${esc(p.name)} yet. Look closer:</p>`}${p.maps.length > 1 ? `<label>Variant<select id="variant">${p.maps.map(c => `<option value="${esc(c.value)}" ${c.value === pick ? 'selected' : ''}>${esc(c.name)} (${KIND[c.kind]})</option>`).join('')}</select></label>` : p.maps.length && p.maps[0].value !== pick ? `<div class="list">${mapBtn(p.maps[0])}</div>` : ''}<div id="shown"></div>
+    h = `<h2>${esc(p.name)}</h2>${p.maps.length ? '' : !all.length ? '<p>No style is ticked. Tick one above to see its maps.</p>' : off.size ? `<p>No map of all of ${esc(p.name)} in the styles ticked.${ks.length ? ' Look closer:' : ''}</p>` : `<p>No map of all of ${esc(p.name)} yet. Look closer:</p>`}${p.maps.length > 1 ? `<label>Variant<select id="variant">${p.maps.map(c => `<option value="${esc(c.value)}" ${c.value === pick ? 'selected' : ''}>${esc(c.name)} (${KIND[c.kind]})</option>`).join('')}</select></label>` : p.maps.length && p.maps[0].value !== pick ? `<div class="list">${mapBtn(p.maps[0])}</div>` : ''}<div id="shown"></div>
       ${ks.length ? `<h3>Look closer</h3><div class="list">${ks.map(placeBtn).join('')}</div>` : ''}${here === 'earth' && loose.length ? `<h3>Not on the globe</h3><div class="list">${loose.map(mapBtn).join('')}</div>` : ''}`;
   }
   $('.info').innerHTML = h; preview();
@@ -130,8 +141,8 @@ function thumb(cv, m, W, H0) { // a small picture of a map, at most W by H0
 function use() { const v = pick; dlg.close(); done?.(v); }
 // choices: [{ value, name, kind, credit, map }]; onPick gets the value of the one chosen
 root.Picker = { open(choices, current, onPick) {
-  if (!dlg) build(); all = choices; done = onPick; pick = current; for (const p of Object.values(P)) p.maps = [];
-  for (const c of all) { const at = P[c.place || MAPS[c.name]]; if (KIND[c.kind] && at) at.maps.push(c); }
+  if (!dlg) build(); every = choices; done = onPick; pick = current; try { off = new Set(JSON.parse(localStorage.getItem('inkrail-map-styles-off')) || []); } catch { off = new Set(); }
+  boxes(); sift();
   const c = all.find(c => c.value === pick), at = c && placeOf(c) || 'earth'; trail = []; here = ''; dlg.showModal(); go(at, false, true); $('#crumbs button:last-child').focus();
 } };
 })(window);
