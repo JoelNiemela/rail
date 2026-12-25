@@ -349,7 +349,7 @@ const openAtlas = () => { const now = inPlay(), lib = MAPS();
   Picker.open([...R.PRESETS.map((p, i) => ({ value: 'p:' + i, name: p.name, kind: p.kind || 'official', place: p.place, credit: p.credit, map: p.map })), { value: 'r', name: 'Random map' },
     ...(now ? [] : [{ value: '', name: 'Current map: ' + S.map.name, map: S.map }]), ...Object.keys(lib).map(n => ({ value: 's:' + n, name: 'Saved: ' + n, map: R.checkMap(lib[n]) }))],
   newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
-const botList = () => R.BOTS.map(b => [b.id, b.name + ' (WIP)']);
+const botList = () => R.BOTS.map(b => [b.id, b.name]);
 const botTexts = () => { // each kind of bot chosen, once, below the seats
   const a = [{ id: 'random', name: 'Random bot', text: 'One of the five. Which one is told when the game is over; until then its play and the log are your clues.' }, ...R.BOTS].filter(b => setup.seats.includes(b.id));
   return `<div id="kinds" class="soft">${a.map(b => `<p><b>${esc(b.name)}</b>: ${esc(b.text.replace(/\.$/, ''))}.</p>`).join('')}</div>`; };

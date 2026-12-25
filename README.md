@@ -54,7 +54,7 @@ Under **New game**, set the number of **Players**. Each gets a row of its own, w
 - **Raider** pushes into the leader's region and takes the hubs and passes.
 - **Scout** watches where the others are going, then picks its place.
 
-Each has two openings, drawn by chance, and moods set off by what happens on the board. The log tells of a mood with the first track that shows it, never twice in the same words. They are marked WIP until they have been reviewed. A Random bot is one of the five, not one already at the table while others are free. The game says which one when it is over; until then its play and the log are your clues.
+Each has two openings, drawn by chance, and moods set off by what happens on the board. The log tells of a mood with the first track that shows it, never twice in the same words. A Random bot is one of the five, not one already at the table while others are free. The game says which one when it is over; until then its play and the log are your clues.
 
 Bots use only what a player at the table can see. Their chance comes from the game's seed, so the same seed and the same moves give the same game. The simulator in **Test tools** plays the bots against each other on the current map and shows how often each one wins.
 
