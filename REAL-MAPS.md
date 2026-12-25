@@ -1726,6 +1726,63 @@ One board made of the official South Sweden sheet and the Northern Sweden map, b
 - Special races: those of Northern Sweden without "South Sweden", and with one race to Norway in place of two.
 - Script: `reference/real-map-scripts/swedenjoin.py` (not in the repository). Towns of the north: see Northern Sweden.
 
+# Sweden (straightened)
+
+All of Sweden with north up (1.9 degrees east of north). Accepted by three independent reviews (numbers, geography, play), after the geography review had seven northern towns moved to the right bank of their rivers and the mouth of the Ångermanälven put where it is.
+
+- **44 x 111 hexes, 72 towns, 80 station numbers, about 16.3 km a hex.** Rows 66-110, columns 0-30 are the official South Sweden sheet, hex for hex: terrain, rivers, border, towns, numbers and its four starting cities. An even frame was fitted to its towns and carried north unchanged. The northern towns stand 6 km from their true places on average, 11 km at most.
+- All 31 northern cities of Sweden are kept with their numbers. Eleven were added in long gaps, numbered 1117 to 1157 with a last digit of 7, 8 or 9: Arjeplog, Bräcke, Funäsdalen, Hammarstrand, Karesuando, Nordmaling, Robertsfors, Sorsele, Vittangi, Åsele, Övertorneå.
+- Coast, borders and lakes: Natural Earth; a hex is water where less than half of it is land. Torneträsk (48 % lake) is drawn, so the line to Riksgränsen goes round it. Hills: height tiles, with the river valleys kept open. Hills are 31 % of the north, as on the map before.
+- Rivers: Natural Earth, mended past Luleå, Kalix, Åsele, Ånge, Bollnäs and Härnösand after OpenStreetMap. Vindelälven is left out: it runs one hex from the Umeälven.
+- Set by hand: Narvik and Tornio stand about 18 km from their true places, so that their names can be read. Piteå and Lycksele were moved one hex to the right bank.
+- Starts: the four of the official sheet, and Luleå, Umeå, Örnsköldsvik and Östersund. In 150 games on the finished board (fresh seeds, three and four players, both rulebooks) the best start, Stockholm Norra, won 2.1 times its share, with 46 coins more than the table. Malmö (0.26, 61 coins less) is weak, as it is on the official sheet alone. The median game has 35 building rounds.
+- Scripts: `reference/real-map-scripts/sweden-straight/` (not in the repository).
+
+| No. | Town | Source | Lat | Lon | Population | Off by, km | |
+|---|---|---|---|---|---|---|---|
+| 1111 | Kiruna | geonames:605155 | 67.85572 | 20.22513 | 17037 | 1.8 |  |
+| 1112 | Jokkmokk | geonames:2702997 | 66.60665 | 19.82324 | 2794 | 3.3 |  |
+| 1113 | Gällivare | geonames:606086 | 67.13387 | 20.65278 | 10362 | 7.9 |  |
+| 1114 | Pajala | geonames:603761 | 67.21284 | 23.36607 | 2032 | 4.2 |  |
+| 1115 | Kalix | geonames:605393 | 65.85298 | 23.15645 | 7495 | 4.8 |  |
+| 1116 | Haparanda | geonames:605859 | 65.83549 | 24.13676 | 6679 | 5.8 |  |
+| 1117 | Karesuando | geonames:605314 | 68.43959 | 22.47047 | 280 | 4.3 | added |
+| 1118 | Vittangi | geonames:601931 | 67.67589 | 21.64204 | 791 | 6.0 | added |
+| 1119 | Övertorneå | geonames:603814 | 66.38778 | 23.65425 | 1906 | 6.4 | added |
+| 1121 | Arvidsjaur | geonames:2725136 | 65.59033 | 19.16682 | 4655 | 7.4 |  |
+| 1122 | Älvsbyn | geonames:606834 | 65.67624 | 21.00162 | 4976 | 2.8 |  |
+| 1123 | Boden | geonames:606531 | 65.82518 | 21.68864 | 16830 | 6.7 |  |
+| 1124 | Piteå | geonames:603570 | 65.31717 | 21.47944 | 23067 | 8.4 |  |
+| 1125,1126 | Luleå | geonames:604490 | 65.58415 | 22.15465 | 77832 | 7.4 |  |
+| 1127 | Arjeplog | geonames:2725372 | 66.05173 | 17.88606 | 1822 | 10.8 | added |
+| 1128 | Sorsele | geonames:2675079 | 65.53484 | 17.53702 | 1175 | 8.3 | added |
+| 1131 | Storuman | geonames:2671530 | 65.0959 | 17.11731 | 2188 | 5.1 |  |
+| 1132 | Vilhelmina | geonames:2662935 | 64.62417 | 16.65596 | 3572 | 4.8 |  |
+| 1133 | Lycksele | geonames:2693347 | 64.59537 | 18.67351 | 8545 | 10.1 |  |
+| 1134 | Skellefteå | geonames:602913 | 64.75067 | 20.95279 | 35516 | 3.0 |  |
+| 1135,1136 | Umeå | geonames:602150 | 63.82842 | 20.25972 | 130224 | 7.5 |  |
+| 1137 | Åsele | geonames:2724958 | 64.16026 | 17.34762 | 1706 | 5.0 | added |
+| 1138 | Nordmaling | geonames:2689336 | 63.56852 | 19.50244 | 2671 | 7.0 | added |
+| 1139 | Robertsfors | geonames:603303 | 64.19324 | 20.84806 | 2030 | 8.0 | added |
+| 1141 | Åre | geonames:9114206 | 63.39911 | 13.07995 | 3552 | 3.0 |  |
+| 1142 | Östersund | geonames:2685750 | 63.1792 | 14.63566 | 49806 | 5.9 |  |
+| 1143 | Strömsund | geonames:2671221 | 63.85206 | 15.55583 | 3690 | 7.5 |  |
+| 1144 | Sollefteå | geonames:2675416 | 63.16667 | 17.26667 | 7399 | 7.3 |  |
+| 1145 | Kramfors | geonames:2699394 | 62.93161 | 17.77646 | 6582 | 3.8 |  |
+| 1146 | Örnsköldsvik | geonames:2686469 | 63.29091 | 18.71525 | 32493 | 6.4 |  |
+| 1147 | Bräcke | geonames:2720004 | 62.75067 | 15.42193 | 1559 | 2.8 | added |
+| 1148 | Hammarstrand | geonames:2708152 | 63.11041 | 16.35377 | 1116 | 2.7 | added |
+| 1151 | Sveg | geonames:2670061 | 62.03407 | 14.36577 | 2543 | 8.8 |  |
+| 1152 | Ånge | geonames:2725924 | 62.52495 | 15.65904 | 2889 | 7.7 |  |
+| 1153 | Ljusdal | geonames:2694503 | 61.82883 | 16.09126 | 7259 | 7.1 |  |
+| 1154 | Sundsvall | geonames:2670781 | 62.39129 | 17.3063 | 57606 | 8.0 |  |
+| 1155 | Härnösand | geonames:2707684 | 62.63228 | 17.93794 | 25012 | 7.1 |  |
+| 1156 | Hudiksvall | geonames:2704613 | 61.72744 | 17.10558 | 16081 | 6.6 |  |
+| 1157 | Funäsdalen | geonames:2713447 | 62.54607 | 12.5428 | 956 | 7.7 | added |
+| 1161 | Särna | geonames:2679926 | 61.69284 | 13.14257 | 675 | 7.6 |  |
+| 1163 | Bollnäs | geonames:2720679 | 61.34817 | 16.39464 | 13716 | 5.7 |  |
+| 1164 | Söderhamn | geonames:2676224 | 61.30373 | 17.05921 | 12259 | 3.3 |  |
+
 <!-- warped stockholm -->
 # Greater Stockholm (warped)
 

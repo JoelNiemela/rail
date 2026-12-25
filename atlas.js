@@ -91,7 +91,7 @@ PLACES: {
 },
 MAPS: {
   'Earth': 'earth', 'Earth (small)': 'earth',
-  'Europe': 'europe', 'Europe (large)': 'europe', 'Western Europe': 'westernEurope', 'Nordic Countries': 'nordic', 'Sweden': 'sweden', 'Sweden (small)': 'sweden', 'Northern Sweden': 'northSweden', 'South Sweden': 'southSweden', 'South Sweden (cards)': 'southSweden',
+  'Europe': 'europe', 'Europe (large)': 'europe', 'Western Europe': 'westernEurope', 'Nordic Countries': 'nordic', 'Sweden': 'sweden', 'Sweden (straightened)': 'sweden', 'Sweden (small)': 'sweden', 'Northern Sweden': 'northSweden', 'South Sweden': 'southSweden', 'South Sweden (cards)': 'southSweden',
   'Stockholm': 'stockholm', 'Large Stockholm': 'stockholm', 'Greater Stockholm (warped)': 'stockholm', 'British Isles': 'britishIsles', 'Great Britain': 'britain', 'Ireland': 'ireland', 'Scotland': 'scotland', 'Central Scotland': 'centralScotland', 'South Scotland': 'southScotland',
   'Southern England (1979)': 'englandMiddle', 'London and Liverpool': 'englandMiddle', 'Lake District': 'lakeDistrict', 'Yorkshire': 'yorkshire', 'South Wales Coalfield (East)': 'walesCoal',
   'Benelux': 'benelux', 'France and Benelux': 'france', 'France (sheet FR)': 'france', 'Germany': 'germany', 'South Germany': 'southGermany', 'Bavaria': 'bavaria', 'Switzerland': 'switzerland', 'Austria': 'austria',
