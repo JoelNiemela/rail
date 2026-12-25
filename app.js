@@ -177,7 +177,7 @@ const soloInfo = () => { const n = soloNow, top = n.score === best.score && n.sc
   <div class="ord"><span>Thrift<br><span class="soft">Track length ${n.length}, par ${n.par}</span></span><b>${pct(n.thrift)}</b></div>
   ${soloAsk ? `<p>Take up all your track?${best.score ? ' Your best network is kept.' : ''}</p><div class="row">${btn('clearYes', 'Start over', 'class="go"')}${btn('clearNo', 'Keep it')}</div>`
     : `<div class="row">${btn('best', 'Bring back my best', top || !best.net ? 'disabled' : '')}${btn('clear', 'Start over', n.length || Object.keys(S.ferries).length ? '' : 'disabled')}</div>`}`; };
-const soloBox = () => `<section id="soloBox">${soloInfo()}</section>${S.map.ferries?.length ? `<section><details id="soloFerries"><summary>Ferries</summary>${S.map.ferries.map((f, i) => `<label class="ck"><input type="checkbox" id="sf${i}" data-in="soloFerry" data-v="${i}" ${S.ferries[i] !== undefined ? 'checked' : ''}>${esc(f.name)}, length ${Solo.ferryLength(S.map, i)}</label>`).join('')}</details></section>` : ''}`;
+const soloFerries = () => S.map.ferries?.length ? `<section><details id="soloFerries"><summary>Ferries</summary>${S.map.ferries.map((f, i) => `<label class="ck"><input type="checkbox" id="sf${i}" data-in="soloFerry" data-v="${i}" ${S.ferries[i] !== undefined ? 'checked' : ''}>${esc(f.name)}, length ${Solo.ferryLength(S.map, i)}</label>`).join('')}</details></section>` : '';
 const soloHow = () => { const r = R.RULES, n = soloNow; return `<section><details id="how"><summary>How to play</summary><ul>
   <li>Join the cities with as little track as you can. Draw anywhere, and take up what you do not need. There are no turns and no money.</li>
   <li>The score is connectivity times thrift, out of 10000.</li>
@@ -192,7 +192,7 @@ function soloTray() {
   $('#soloNow').innerHTML = `<b>${soloNow.score}</b> connectivity ${pct(soloNow.connectivity)}, track ${soloNow.length}`;
   for (const b of $('#solo').querySelectorAll('button')) { const d = b.dataset; if (d.do === 'tool') b.setAttribute('aria-pressed', d.v === tool); else b.disabled = !(d.do === 'undo' ? hist : redo).length; }
 }
-function soloLive() { measure(); soloTray(); $('#soloBox').innerHTML = soloInfo(); paint(); persist(); } // while drawing: only what changes
+function soloLive() { measure(); soloTray(); $('#soloBox').innerHTML = soloInfo(); shown = []; paint(); persist(); } // while drawing: only what changes
 function soloAct(fn) { soloAsk = false; return act(fn); }
 function startSolo(map) {
   leave(); S = Solo.newSolo(R.cloneMap(map));
@@ -306,7 +306,7 @@ const rulesText = () => { const r = S.rules; return `<section><details id="how">
 const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') && R.PRESETS[v.slice(2)].credit; return c ? `<p class="soft">${esc(c)}</p>` : ''; };
 let newMap = null; // null until chosen, then follows the map in play
 const layouts = new WeakMap(), layout = m => { let t = layouts.get(m); if (!t) layouts.set(m, t = JSON.stringify({ ...R.checkMap(m), name: '' })); return t; }; // worked out once for each map, as the panel asks at every move
-const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
+const inPlay = () => { const i = R.PRESETS.findIndex(p => p.map.w === S.map.w && p.map.h === S.map.h && layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
 const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress'], ['private', 'Private maps']]; // a preset with no kind is official
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
   return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
@@ -412,12 +412,14 @@ function slide(e) {
 }
 
 // ---------- rendering ----------
-let panelTab = '';
+let panelTab = '', shown = []; // the sections as last written: only those that differ are written again. Emptied when the page may show something else, as after typing in it
 function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
   if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  side.innerHTML = tab === 'play' && solo() ? soloBox() + setupBox() + onlineBox() + lookBox() + soloHow() : tab === 'play' ? scores() + turnBox() + raceBox() + netBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
+  const parts = (tab === 'play' && solo() ? [`<section id="soloBox">${soloInfo()}</section>`, soloFerries(), setupBox(), onlineBox(), lookBox(), soloHow()] : tab === 'play' ? [scores(), turnBox(), raceBox(), netBox(), onlineBox(), net ? '' : setupBox(), lookBox(), rulesText(), log()] : tab === 'test' ? [scores(), turnBox(), raceBox(), testPanel()] : [mapPanel(), lookBox()]).filter(Boolean);
+  if (panelTab === tab && tab !== 'test' && tab !== 'map' && parts.length === shown.length) { const was = [...side.children]; parts.forEach((h, i) => { if (h !== shown[i]) was[i].outerHTML = h; }); } else side.innerHTML = parts.join('');
+  shown = parts;
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
   for (const id in keep) { const e = $('#' + id); if (e && (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === keep[id]))) e.value = keep[id]; }
   if (foc && foc !== 'cv') document.getElementById(foc)?.focus({ preventScroll: true }); else if (act_) side.querySelector(`[data-do="${act_}"]`)?.focus({ preventScroll: true });
@@ -633,7 +635,7 @@ const IN = {
   brushSize: e => { brushSize = +e.value; }, gen: (e, v) => { gen[v] = +e.value; }, mapName: e => { editMap({ name: e.value.trim() || 'Untitled' }); },
   townName: (e, v) => { markMap(); editMap({ towns: draft.towns.map((t, i) => i === +v ? { ...t, name: e.value.trim() || t.name } : t) }); }
 };
-document.addEventListener('change', e => { const f = IN[e.target.dataset?.in]; if (f) { f(e.target, e.target.dataset.v); render(); } });
+document.addEventListener('change', e => { const f = IN[e.target.dataset?.in]; if (f) { shown = []; f(e.target, e.target.dataset.v); render(); } });
 document.addEventListener('input', e => { if (e.target.type === 'range') { const o = e.target.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = e.target.value; } });
 document.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA|SUMMARY/.test(e.target.tagName)) return;
