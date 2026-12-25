@@ -181,7 +181,7 @@ function memory(S, st) { // the bot's own notes; a person's seat gets blank ones
 }
 function wake(S, L, st, M) { // once a turn: moods come and go
   const t = S.round + '/' + S.ran + (S.phase === 'enter' ? 'e' : ''); if (M.turn === t) return; const same = M.turn?.replace('e', '') === t.replace('e', ''); M.turn = t; if (M.main || M.path) M.last = M.main || M.path; delete M.path; delete M.main; if (!S.players[S.turn].bot) return;
-  if (S.phase === 'act' && !M.begun) { M.begun = 1; const o = st.start.find(o => o.id === M.open); if (o && S.round < 3 && !S.ran) { o.begin?.(L, M); if (o.line) I.say(S, S.turn, o.line); } }
+  if (S.phase === 'act' && !M.begun) { M.begun = 1; const o = st.start.find(o => o.id === M.open); if (o && S.round < 3 && !S.ran) { o.begin?.(L, M); if (o.line && !S.players[S.turn].secret) I.say(S, S.turn, o.line); } }
   if (same) return; if (M.left > 0) M.left--; if (M.left < 0) M.left++; if (M.left === 0 && M.mood) { M.left = -(mood(st, M)?.turns || 3); delete M.mood; } if (M.left) return;
   for (const x of st.moods) if (x.when(L, M)) { M.mood = x.id; M.left = Math.max(3, x.turns || 3); const s = typeof x.line === 'function' ? x.line(L, M) : x.line; if (s) I.say(S, S.turn, s); return; }
 }

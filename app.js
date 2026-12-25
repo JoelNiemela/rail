@@ -222,11 +222,12 @@ function soloDrag(h) { // one stroke is one step of undo
 }
 const soloHints = () => { const i = tool !== 'draw' ? -1 : down ? from : hover ? hover.i : -1; return i < 0 ? [] : R.neighbours(S.map)[i].filter(j => j >= 0 && !S.lines[R.key(i, j)] && !Solo.allowed(S.map, i, j)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j), ok: true })); };
 
+const newSeed = () => 1 + Math.floor(Math.random() * 999999); let seedSet = false; // a seed typed in counts for the next game; otherwise each game gets a new one
 function start(map, alone = setup.solo) {
   const bad = R.mapProblems(map, alone ? 1 : setup.seats.length);
   if (bad.length) { say(bad[0], true); return; }
   if (alone) return startSolo(map);
-  leave();
+  leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
   S = R.newGame(R.cloneMap(map), { bots: botSeats(), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
 }
@@ -315,7 +316,7 @@ const openAtlas = () => { const now = inPlay(), lib = MAPS();
   newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
 const botList = () => R.BOTS.map(b => [b.id, b.name + ' (WIP)']);
 const botTexts = () => { // each kind of bot chosen, once, below the seats
-  const a = [{ id: 'random', name: 'Random bot', text: 'Picks one of the others for you, and keeps it secret until the game is over.' }, ...R.BOTS].filter(b => setup.seats.includes(b.id));
+  const a = [{ id: 'random', name: 'Random bot', text: 'One of the five. Which one is told when the game is over; until then its play and the log are your clues.' }, ...R.BOTS].filter(b => setup.seats.includes(b.id));
   return `<div id="kinds" class="soft">${a.map(b => `<p><b>${esc(b.name)}</b>: ${esc(b.text.replace(/\.$/, ''))}.</p>`).join('')}</div>`; };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
   <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}</div>
@@ -570,7 +571,7 @@ const DO = {
   clearYes: () => { soloAct(() => Solo.lay(S, { lines: [], ferries: [] })); }, best: () => { if (best.net && soloAct(() => Solo.lay(S, best.net))) say('This is your best network on this map.'); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
-    if (v === 'r') { setup.seed = 1 + Math.floor(Math.random() * 999); start(R.generate({ seed: setup.seed })); }
+    if (v === 'r') start(R.generate({ seed: 1 + Math.floor(Math.random() * 999) }));
     else start(v.startsWith('p:') ? R.PRESETS[v.slice(2)].map : v.startsWith('s:') ? R.checkMap(MAPS()[v.slice(2)]) : S.map);
   },
   raceRoll: () => go('runRoll'), route: v => { choice = +v; }, viaOff: () => { via = -1; choice = 0; },
@@ -594,7 +595,7 @@ const DO = {
       const net_ = Solo.network(S), ends = (q, i) => { const p = q.ferries?.[i]?.path; return p && p[0] + '_' + p.at(-1); }, old = S.map; net_.ferries = net_.ferries.filter(i => ends(old, i) === ends(m, i));
       soloAct(() => { S.map = R.withStations(m); return Solo.lay(S, net_); }); tab = 'play'; return say('The current game now uses this map.');
     }
-    act(() => { S.map = R.withStations(m); for (const k in S.lines) if (k.split('_').some(i => m.t[i] === '~')) delete S.lines[k]; return ''; }, true);
+    act(() => { S.map = R.withStations(m); for (const p of S.players) delete p.mind; for (const k in S.lines) if (k.split('_').some(i => m.t[i] === '~')) delete S.lines[k]; return ''; }, true);
     tab = 'test'; opt.holdBots = true; say('The current game now uses this map. Bots are on hold.');
   },
   gen: () => { markMap(); draft = R.generate(gen); say('Editing ' + draft.name + '.'); }, genNext: () => { gen.seed = gen.seed % 999 + 1; DO.gen(); },
@@ -614,7 +615,7 @@ const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinit
 const IN = {
   soloFerry: (e, v) => soloAct(() => Solo.ferry(S, +v, e.checked)),
   look: e => setLook({ grid: e.checked }),
-  newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; },
+  newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { while (setup.seats.length <= v) setup.seats.push('none'); setup.seats[v] = e.value; }, gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; seedSet = true; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
   force: (e, v) => act(() => { S.force[v] = +e.value; return ''; }), coins: (e, v) => act(() => { S.players[v].coins = clampN(e, 0, 999) | 0; return ''; }), pink: (e, v) => act(() => { S.players[v].ink = clampN(e, 0, 99) | 0; return ''; }),
@@ -639,7 +640,7 @@ function boot(d) {
   draft = R.generate(gen);
   try { d = d?.S ? d : JSON.parse(localStorage.getItem(SAVE)); } catch { d = null; }
   try { if (d) { unpack(d); if (['play', 'test', 'map'].includes(d.tab)) tab = d.tab; } } catch { S = null; try { draft = R.checkMap(d.draft); } catch {} } // an unusable game still leaves its map to edit
-  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: botSeats(), seed: setup.seed, ruleset: setup.ruleset });
+  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: botSeats(), seed: setup.seed = newSeed(), ruleset: setup.ruleset });
   B.colours(); B.setGrid(look.grid); render();
   const room = new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9]/g, ''); // a link to an online game
   if (room) { let t = null; try { t = JSON.parse(sessionStorage.getItem(NET)); } catch {} connect(room, t?.room === room && t.seat >= 0 ? t.seat : -1); }

@@ -343,7 +343,7 @@ function endTurn(S) {
   S.lead = (S.lead + 1) % n; S.turn = S.lead; S.dice = null; S.phase = 'roll';
   return '';
 }
-function lateTurn(S) { S.phase = 'act'; S.turn = S.late[0]; me(S).ink = Math.max(0, Math.min(S.rules.buildIncome ? income(S, S.turn) : S.rules.buildMax, me(S).coins)); }
+function lateTurn(S) { S.phase = 'act'; S.turn = S.late[0]; me(S).ink = Math.max(0, Math.min(S.rules.buildIncome ? income(S, S.turn) || (S.extra ? S.rules.buildMax : 0) : S.rules.buildMax, me(S).coins)); }
 const income = (S, pi) => S.players[pi].coins - (S.base?.[pi] ?? S.players[pi].coins); // what the last race brought in
 function endBuilding(S) { for (const q of S.players) q.ink = 0; say(S, S.turn, 'ends the building phase'); S.dice = null; S.lastAt = undefined; nextRace(S); return ''; }
 function closing(S) { // true once building is over; with one city left the players may get a few more rounds
@@ -439,7 +439,7 @@ function special(S) { // a race from a drawn city to somewhere off the map; true
 function afterRace(S) { // true if something other than the next race follows
   if (!S.extra && (S.ran >= S.rules.races || S.rules.winAt > 0 && S.players.some(p => p.coins >= S.rules.winAt))) { finish(S); return true; }
   if (S.ran % S.rules.buildEvery) return false;
-  const late = richest(S, true).filter(i => !S.rules.buildIncome || income(S, i) > 0); if (!late.length) return false;
+  let late = richest(S, true).filter(i => !S.rules.buildIncome || income(S, i) > 0); if (!late.length) { if (!S.extra) return false; late = richest(S, true); } // playing on without end: if nobody can race, let them build
   S.race = null; S.dice = null; S.late = late; lateTurn(S); return true;
 }
 function finish(S) {

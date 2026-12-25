@@ -50,7 +50,8 @@ function basics() {
     assert.equal(new Set([a[0].bot, a[2].bot, a[3].bot]).size, 3); assert(IDS.includes(a[0].bot) && IDS.includes(a[3].bot)); seen.add(a[0].bot);
     assert.deepEqual(made(['random', false, IDS[0], 'random'], s), a); assert.equal(new Set(made(Array(6).fill('random'), s).map(p => p.bot)).size, Math.min(6, IDS.length));
   }
-  assert.equal(seen.size, IDS.length - 1); console.log('ok random bots');
+  assert.equal(seen.size, IDS.length - 1); { const S = R.newGame(R.PRESETS[0].map, { bots: ['random', 'planner'], seed: 5 }); while (S.round < 3) R.botStep(S); const by = i => S.log.filter(l => l.who === i && /^plans |^races for|^settles|^wants|^heads for|^goes where|^watches/.test(l.text)).length; assert.equal(by(0), 0); assert.equal(by(1), 1); } // the opening would give a random bot away
+  console.log('ok random bots');
   // the same seed gives the same game, another seed another; saved and loaded before every action
   const o = { bots: IDS.slice(0, 3), seed: 5, rules: { races: 5 } }; assert.equal(text(play(map, o)), text(play(map, o))); assert.notEqual(text(play(map, o)), text(play(map, { ...o, seed: 6 })));
   Object.keys(R.RULESETS).forEach((ruleset, i) => checked(mapOf(['Germany', 'Western USA', 'Ireland'][i % 3]), { bots: IDS.map((_, k) => IDS[(k + i) % IDS.length]).slice(i % 2 * 2), seed: 3 + i, ruleset, rules: ruleset === 'basic' ? { winAt: 90 } : { races: 7 } })); console.log('ok saved and loaded before every action');
