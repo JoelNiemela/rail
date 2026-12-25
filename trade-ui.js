@@ -22,10 +22,12 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
     return `<div class="row">${n ? btn('tBorrow', 'Borrow ' + n) : ''}${back ? btn('tRepay', 'Pay back ' + back) : ''}${p.trains < T.TUNE.trains ? btn('tTrain', 'Faster trains for ' + T.trainPrice(s), T.trainPrice(s) > p.coins ? 'disabled' : '') : ''}</div>`;
   }
   const feels = r => r === Infinity ? 'cannot be made by train' : r > T.TUNE.most ? 'takes too long for anybody' : `feels ${a.pct(r)} as long as the straight way`;
+  const from = h => (S().map.ferries || []).map((f, i) => i).filter(i => S().ferries[i] === undefined && [S().map.ferries[i].path[0], S().map.ferries[i].path.at(-1)].includes(h)); // ferries for sale at a port
+  const sale = (ids, p) => ids.map(i => { const c = Solo.ferryLength(S().map, i); return btn('tFerry', esc(S().map.ferries[i].name) + ' for ' + c, `data-v="${i}" style="width:100%;margin-top:4px" ${c > p.coins ? 'disabled' : ''}`); }).join('');
   function pickBox() {
     const s = S(), p = s.players[s.turn], q = chosen();
-    if (asked) return `<div class="job"><b>Which ferry?</b>${asked.map(i => { const c = Solo.ferryLength(s.map, i); return btn('tFerry', esc(s.map.ferries[i].name) + ' for ' + c, `data-v="${i}" style="width:100%;margin-top:4px" ${c > p.coins ? 'disabled' : ''}`); }).join('')}${btn('tDrop', 'Close', 'style="margin-top:4px"')}</div>`;
-    if (sel && sel.to < 0) return `<div class="job"><b>${city(sel.from)}</b><p>Draws ${s.trade.pull[sel.from].toFixed(1)} times as many travellers as an ordinary small city.</p><p class="soft">Tap another city to plan a line there.</p>${btn('tDrop', 'Close')}</div>`;
+    if (asked) return `<div class="job"><b>${asked.length > 1 ? 'Which ferry?' : 'Ferry for sale'}</b>${sale(asked, p)}${btn('tDrop', 'Close', 'style="margin-top:4px"')}</div>`;
+    if (sel && sel.to < 0) return `<div class="job"><b>${city(sel.from)}</b><p>Draws ${s.trade.pull[sel.from].toFixed(1)} times as many travellers as an ordinary small city.</p><p class="soft">Tap another city to plan a line there.</p>${from(s.map.towns[sel.from].at).length ? '<p>Ferries from here:</p>' + sale(from(s.map.towns[sel.from].at), p) : ''}${btn('tDrop', 'Close')}</div>`;
     if (!q) return '';
     const w = q.way, kind = `<div class="row" role="group" aria-label="Kind of line">${btn('tDirect', 'Cheapest', `data-v="" aria-pressed="${!q.direct}"`)}${btn('tDirect', 'Direct, no stops', `data-v="1" aria-pressed="${!!q.direct}"`)}</div>`;
     if (!w) return `<div class="job"><b>${arrow(q.from, q.to)}</b>${kind}<p>No track can go all the way${q.direct ? ' without passing another city' : ''}.</p>${btn('tDrop', 'Close')}</div>`;
@@ -88,11 +90,13 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
       if (sea) return; const i = h.i === port ? -1 : s.map.ferries.findIndex(f => ends(f, port) && ends(f, h.i)); if (i < 0) { if (h.i === port) port = -1; return; }
       last = h.i; port = -1; const no = T.ferry(s, i); if (no) return say(no, true); if (!drew) { drew = true; a.push(before); } say(s.map.ferries[i].name + ' is yours. You have ' + s.players[s.turn].coins + ' coins left.'); return a.paint();
     }
+    const hop = erasing || h.i === last ? -1 : s.map.ferries?.findIndex(f => f.path.length === 2 && ends(f, last) && ends(f, h.i)) ?? -1; // ports next to each other, where no track can cross
+    if (hop >= 0 && Solo.allowed(s.map, last, h.i)) { const no = T.ferry(s, hop); if (no) return say(no, true); last = h.i; if (!drew) { drew = true; a.push(before); } say(s.map.ferries[hop].name + ' is yours. You have ' + s.players[s.turn].coins + ' coins left.'); return a.paint(); }
     while (last !== h.i) { const to = Solo.toward(s.map, last, h.i), own = s.lines[R.key(last, to)]?.includes(s.turn); if (erasing ? own : !own) { err = erasing ? T.erase(s, last, to) : T.draw(s, last, to); if (!err) done++; } last = err ? h.i : to; }
     if (err) say(err, true); else if (done) say('You have ' + s.players[s.turn].coins + ' coins left.'); if (done && !drew) { drew = true; a.push(before); } a.paint();
   }
   function lift() {
-    const s = S(), c = first >= 0 && !drew && last === first && port < 0 ? T.facts(s.map).city[first] : -1; first = last = -1; before = null; if (c < 0) return;
+    const s = S(), h = first >= 0 && !drew && last === first && port < 0 ? first : -1, c = h < 0 ? -1 : T.facts(s.map).city[h]; first = last = -1; before = null; if (c < 0) { if (h >= 0 && mine() && from(h).length) { asked = from(h); sel = null; } return; }
     sel = !sel || sel.to >= 0 ? { from: c, to: -1 } : sel.from === c ? null : { from: sel.from, to: c };
   }
 
