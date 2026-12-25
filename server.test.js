@@ -12,6 +12,21 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
   // rooms
   assert.match((await post('rooms', { seats: ['bot', 'bot'], map: 0 })).error, /at least one person/);
   assert.match((await post('rooms', { seats: ['human'], map: 0 })).error, /2 to 6/);
+  // seats: a person, a bot by its name, or 'random', which older pages call 'bot'; and what others may see of them
+  for (const x of ['planer', '', true, null, ['scout'], 'toString']) assert.match((await post('rooms', { seats: ['human', x], map: 0 })).error, /kind of player/);
+  assert.match((await post('rooms', { seats: ['random', 'scout'], map: 0 })).error, /at least one person/);
+  {
+    const ids = R.BOTS.map(b => b.id), d = await post('rooms', { seats: ['human', 'bot', 'random', ids[1]], map: 0 }), room = rooms.get(d.room), P = room.S.players;
+    assert.deepEqual(P.map(p => !!p.secret), [false, true, true, false]); assert.equal(new Set(P.slice(1).map(p => p.bot)).size, 3); assert(P.slice(1).every(p => ids.includes(p.bot)));
+    const seen = async () => { // what a watcher gets on joining, and what a player gets for an answer
+      const res = await fetch(base + '/api/rooms/' + d.room + '/events'), rd = res.body.getReader(); let t = ''; while (!t.includes('data: ') || !t.slice(t.indexOf('data: ')).includes('\n\n')) t += new TextDecoder().decode((await rd.read()).value); await rd.cancel();
+      const a = JSON.parse(t.slice(t.indexOf('data: ') + 6).split('\n\n')[0]), b = await post('rooms/' + d.room + '/act', { token: d.token, action: 'undo', args: [] }), c = await post('rooms/' + d.room + '/act', { token: 'x', action: 'roll', args: [] });
+      for (const m of [a, b, c]) { assert(!JSON.stringify(m).includes('"mind"')); assert.equal(m.seats[1], 'bot'); }
+      assert.deepEqual(b.S.players.map(p => p.bot), a.S.players.map(p => p.bot)); assert.deepEqual(c.S.players.map(p => p.bot), a.S.players.map(p => p.bot)); return a.S.players.map(p => p.bot);
+    };
+    P[1].mind = { plan: [1, 2] }; assert.deepEqual(await seen(), [false, 'random', 'random', ids[1]]); assert.deepEqual(P[1].mind, { plan: [1, 2] }); // hidden, not lost
+    const { phase, turn } = room.S; Object.assign(room.S, { phase: 'over', winner: 0 }); assert.deepEqual(await seen(), P.map(p => p.bot)); Object.assign(room.S, { phase, turn, winner: -1 });
+  }
   assert.match((await post('rooms', { seats: ['human', 'bot'], map: 9999 })).error, /does not have that map/);
   assert.match((await post('rooms', { seats: ['human', 'bot'], map: { w: 9, h: 9, t: '..' } })).error, /terrain/);
   assert.equal((await post('rooms', { seats: ['human', 'bot'], map: 'r', rules: { races: 99, first: 30, nonsense: 1 } })).seat, 0);
@@ -38,7 +53,7 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
     r = await say('undo'); assert.equal(r.S.ferries[0], undefined); assert.equal(r.S.players[0].coins, coins); assert(r.undo); // the track is still there to undo
   }
 
-  const made = await post('rooms', { seats: ['human', 'human', 'bot'], map: 0, rules: { races: 4 } }), room = made.room, keys = [made.token];
+  const made = await post('rooms', { seats: ['human', 'human', 'random'], map: 0, rules: { races: 4 } }), room = made.room, keys = [made.token];
   assert.match(room, /^[A-Z2-9]{5}$/); assert.equal(made.seat, 0);
   const act = (seat, action, args = []) => post('rooms/' + room + '/act', { token: keys[seat], action, args });
 
@@ -52,7 +67,7 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
       for (let i; (i = buf.indexOf('\n\n')) >= 0; buf = buf.slice(i + 2)) {
         if (!buf.startsWith('data: ')) continue;
         st = JSON.parse(buf.slice(6, i)); if (st.map) map = R.checkMap(st.map);
-        assert(!('rng' in st.S) && !('seed' in st.S) && !('map' in st.S));
+        assert(!('rng' in st.S) && !('seed' in st.S) && !('map' in st.S)); assert(st.S.players.every(p => !('mind' in p))); assert.equal(st.S.players[2].bot === 'random', st.S.winner < 0); // secret until the game is over
         for (const w of waiting.splice(0)) w();
       }
     }

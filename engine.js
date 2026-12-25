@@ -256,12 +256,14 @@ function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, rulese
   const r = { ...RULES, ...rules }, sp = map.specials;
   if (r.winAt < 0) r.winAt = goalFor(bots.length, map.towns.length);
   if (sp && !('races' in rules)) r.races = RULES.races + Math.ceil(Math.min(6, sp.runs.length) / 2); // a special race uses one station number, not two: 15 usual races and 6 special ones
-  return {
+  const S = {
     mode: 'rail', ruleset, map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
     players: bots.map((bot, i) => ({ name: NAMES[i], bot, coins: r.startCoins, ink: 0, home: -1, at: -1, won: 0, fees: 0, drawn: 0 })),
     lines: {}, ferries: {}, usedRuns: [], linked: {}, winner: -1, log: [], use: {},
     lead: 0, acted: 0, late: null, ran: 0, used: [], race: null
   };
+  for (const p of S.players) if (p.bot === 'random') { const ids = (root.Rail.BOTS || []).map(b => b.id), free = ids.filter(b => !S.players.some(q => q.bot === b)); p.bot = pick(S, free.length ? free : ids) || true; p.secret = true; } // one of the styles, kept secret until the end
+  return S;
 }
 
 // ---------- building ----------
@@ -310,7 +312,7 @@ function canDraw(S, a, b, pi = S.turn) {
   return '';
 }
 function putLine(S, a, b, pi) {
-  (S.lines[key(a, b)] ||= []).push(pi);
+  (S.lines[key(a, b)] ||= []).push(pi); forget(S);
   for (const i of [a, b]) if (townAt(S.map, i) && S.linked[i] === undefined) {
     const v = minor(S.map, i) ? S.rules.minorBonus ?? 3 : S.rules.linkBonus; S.linked[i] = pi; S.players[pi].coins += v;
     say(S, pi, 'is first to ' + townName(S.map, i) + ', +' + v + ' coins');
@@ -347,6 +349,24 @@ function closing(S) { // true once building is over; with one city left the play
   return false;
 }
 
+// ---------- the board as flat arrays: quicker for searches, made anew when a line is added ----------
+// Every hex has six sides; side e = hex * 6 + direction. After changing S.lines by hand, other than with putLine, call forget(S).
+const grounds = new WeakMap(), flats = new WeakMap(), PRICES = ['plain', 'mountain', 'ridge', 'river', 'wideRiver', 'desert', 'climb'];
+function ground(S) { // what the lines do not change: neighbours, prices, steps, towns
+  const m = S.map, k = PRICES.map(x => S.rules[x]).join(); let g = grounds.get(m); if (g?.k === k) return g;
+  const n = m.t.length, N = neighbours(m), nb = new Int32Array(n * 6), cost = new Float64Array(n * 6), town = new Uint8Array(n), out = new Uint8Array(n), steps = new Uint8Array(n * 6);
+  for (const t of m.towns) town[t.at] = 1;
+  for (let i = 0; i < n; i++) { out[i] = isAbroad(m, i) ? 1 : 0; for (let d = 0; d < 6; d++) { const v = nb[i * 6 + d] = N[i][d]; cost[i * 6 + d] = v < 0 ? Infinity : trackCost(m, i, v, S.rules); if (v >= 0) steps[i * 6 + d] = step(S, i, v); } }
+  grounds.set(m, g = { k, n, nb, cost, town, abroad: out, step: steps }); return g;
+}
+function flat(S) { // mask[side]: a bit per player with track there; net[hex]: a bit per player whose track touches it
+  const g = ground(S); let v = flats.get(S.lines); if (v?.g === g) return v;
+  const { n, nb } = g, mask = new Uint8Array(n * 6), net = new Uint8Array(n);
+  for (const e in S.lines) { let b = 0; for (const q of S.lines[e]) b |= 1 << q; const [x, y] = e.split('_').map(Number); for (let d = 0; d < 6; d++) { if (nb[x * 6 + d] === y) mask[x * 6 + d] = b; if (nb[y * 6 + d] === x) mask[y * 6 + d] = b; } net[x] |= b; net[y] |= b; }
+  v = { ...g, g, mask, net, bk: null, memo: null }; flats.set(S.lines, v); return v;
+}
+const forget = S => { flats.delete(S.lines); };
+
 // ---------- races ----------
 const sea = (S, i) => S.map.t[i] === '~';
 const step = (S, a, b) => 1 + (sea(S, a) !== sea(S, b) ? 1 : S.map.t[b] === 'M' && S.map.t[a] === '.' ? S.rules.climb : 0); // one more to climb, to embark and to land
@@ -355,12 +375,11 @@ const orList = (S, hs) => hs.map(h => townName(S.map, h)).join(' or ');
 const raceName = (S, q = S.race) => orList(S, starts(q)) + ' to ' + (q.name || orList(S, ends(q)));
 const sail = (S, path) => path.reduce((n, h, k) => k ? n + step(S, path[k - 1], h) : 0, 0); // moves along a row of hexes
 function gap(S, a, b) { // hexes along anyone's track or ferry, to b or to the nearest of several
-  const d = Object.fromEntries([].concat(a).map(h => [h, 0])), nb = neighbours(S.map), T = new Set([].concat(b)), B = [[].concat(a)]; // B[n]: the hexes n away
+  const V = flat(S), { nb, mask } = V, d = new Float64Array(V.n).fill(Infinity), T = new Set([].concat(b)), B = [[].concat(a)]; for (const h of B[0]) d[h] = 0; // B[n]: the hexes n away
   for (let n = 0; n < B.length; n++) for (const u of B[n] || []) {
     if (d[u] !== n) continue; if (T.has(u)) return n;
-    const go = (v, x) => { if (!(d[v] <= x)) { d[v] = x; (B[x] ||= []).push(v); } };
-    for (const v of nb[u]) if (v >= 0 && track(S, u, v)) go(v, n + 1);
-    for (const c of sailing(S, u)) go(c.path.at(-1), n + c.path.length - 1);
+    for (let e = u * 6; e < u * 6 + 6; e++) if (mask[e] && !(d[nb[e]] <= n + 1)) { d[nb[e]] = n + 1; (B[n + 1] ||= []).push(nb[e]); }
+    if (S.map.ferries) for (const c of sailing(S, u)) { const v = c.path.at(-1), x = n + c.path.length - 1; if (!(d[v] <= x)) { d[v] = x; (B[x] ||= []).push(v); } }
   }
   return Infinity;
 }
@@ -420,20 +439,23 @@ function finish(S) {
   say(S, S.winner, 'wins with ' + S.players[S.winner].coins + ' coins');
 }
 function search(S, pi, from, to, w, any = false) { // quickest path that uses some of the player's own track (or any path), when a unit of fees counts as w moves
-  const nb = neighbours(S.map), T = new Set([].concat(to)), F = [].concat(from), D = Object.fromEntries(F.map(h => [h * 2, 0])), P = {}, H = F.map(h => [0, h * 2]), done = new Set(); let end = -1;
-  while (H.length) { // a state is a hex, doubled, plus 1 once own track has been used
-    let k = 0; for (let i = 1; i < H.length; i++) if (H[i][0] < H[k][0]) k = i;
-    const [d, s] = H[k], u = s >> 1; H[k] = H.at(-1); H.pop();
-    if (done.has(s)) continue; done.add(s); if ((any || s & 1) && T.has(u)) { end = s; break; }
-    const go = (v, x, own, by) => { const t = v * 2 + (s & 1 || own); if (!(D[t] <= x)) { D[t] = x; P[t] = [s, by]; H.push([x, t]); } };
-    for (const v of nb[u]) {
-      const L = v >= 0 && track(S, u, v); if (!L) continue;
-      const mine = L.includes(pi); go(v, d + step(S, u, v) + (mine ? 0 : w * S.rules.runFee), mine ? 1 : 0, [v]);
-    }
-    for (const c of sailing(S, u)) go(c.path.at(-1), d + sail(S, c.path) + (S.ferries[c.i] === pi ? 0 : w * S.rules.ferryFee / 2), 0, c.path.slice(1));
+  const V = flat(S), bk = S.rules.runFee + '|' + S.rules.ferryFee + JSON.stringify(S.ferries || 0); if (V.bk !== bk) { V.bk = bk; V.memo = new Map(); } // seats ask the same again and again: answers are kept until the board changes
+  const k0 = pi + '|' + from + '|' + to + '|' + any, k = k0 + '|' + w; if (V.memo.has(k0)) return null; // no way at one weight, no way at any
+  let x = V.memo.get(k); if (x === undefined) { x = seek(S, V, pi, from, to, w, any); V.memo.set(x ? k : k0, x); } return x;
+}
+function seek(S, V, pi, from, to, w, any) {
+  const { nb, mask, step } = V, bit = 1 << pi, T = new Set([].concat(to)), D = new Float64Array(V.n * 2).fill(Infinity), P = {}, H = [], Hs = [], done = new Uint8Array(V.n * 2), fee = w * S.rules.runFee; let end = -1;
+  for (const h of [].concat(from)) { D[h * 2] = 0; H.push(0); Hs.push(h * 2); } // a state is a hex, doubled, plus 1 once own track has been used
+  while (H.length) {
+    let k = 0; for (let i = 1; i < H.length; i++) if (H[i] < H[k]) k = i;
+    const d = H[k], s = Hs[k], u = s >> 1; H[k] = H.at(-1); Hs[k] = Hs.at(-1); H.pop(); Hs.pop();
+    if (done[s]) continue; done[s] = 1; if ((any || s & 1) && T.has(u)) { end = s; break; }
+    const go = (t, x, by) => { if (x < D[t]) { D[t] = x; P[t] = [s, by]; H.push(x); Hs.push(t); } };
+    for (let e = u * 6; e < u * 6 + 6; e++) { const L = mask[e]; if (L) go(nb[e] * 2 + (s & 1 || (L & bit ? 1 : 0)), d + step[e] + (L & bit ? 0 : fee), [nb[e]]); }
+    if (S.map.ferries) for (const c of sailing(S, u)) go(c.path.at(-1) * 2 + (s & 1), d + sail(S, c.path) + (S.ferries[c.i] === pi ? 0 : w * S.rules.ferryFee / 2), c.path.slice(1));
   }
   if (end < 0) return null;
-  let p = []; for (; P[end]; end = P[end][0]) p = [...P[end][1], ...p]; return [end >> 1, ...p];
+  const parts = []; for (; P[end]; end = P[end][0]) parts.push(P[end][1]); return [end >> 1, ...parts.reverse().flat()];
 }
 function price(S, pi, path) { // what a route costs, or null if the rules forbid it
   const q = S.race, r = S.rules, hexes = {}, boats = {}, fees = {}; let own = 0, moves = 0;
@@ -529,66 +551,6 @@ function runRoll(S) { // one die moves the train along its declared route
   return '';
 }
 
-// ---------- bot ----------
-function buildPlan(S) { // cheapest worthwhile city to head for, from anywhere on the network
-  const pi = S.turn, p = me(S), m = S.map, nb = neighbours(m), n = m.t.length, D = new Float64Array(n).fill(Infinity), C = new Float64Array(n), P = new Int32Array(n).fill(-1), B = [[]];
-  const net = S.players.map(() => new Set()); for (const e in S.lines) for (const i of e.split('_')) for (const q of S.lines[e]) net[q].add(+i);
-  const on = (i, q) => net[q].has(i);
-  const put = (i, d) => { (B[Math.round(d * 2)] ||= []).push(i); };
-  for (let i = 0; i < n; i++) if (p.home === i || on(i, pi) || landing(S, pi, i)) { D[i] = 0; put(i, 0); }
-  for (let k = 0; k < B.length; k++) for (const u of B[k] || []) { // costs are whole or half numbers
-    if (Math.round(D[u] * 2) !== k || isAbroad(m, u)) continue; // a line ends on the first hex abroad
-    for (const v of nb[u]) {
-      if (v < 0 || S.lines[key(u, v)]?.includes(pi)) continue;
-      const c = trackCost(m, u, v, S.rules); if (c === Infinity) continue;
-      const d = D[u] + c + sum(joinFees(S, u, v, pi, on)) * (S.late ? 1 : .5);
-      if (d < D[v]) { D[v] = d; P[v] = u; put(v, d); }
-    }
-  }
-  const goals = [];
-  for (const t of m.towns) {
-    if (!(D[t.at] > 0 && D[t.at] < Infinity)) continue;
-    const fresh = S.linked[t.at] === undefined, v = (fresh ? S.rules.linkBonus + 6 : 5) + 2 * nos(t).length;
-    const path = [t.at]; while (P[path[0]] >= 0) path.unshift(P[path[0]]);
-    goals.push({ score: v / (D[t.at] + 2), cost: D[t.at], path });
-  }
-  const spot = (hs, v) => { // the nearest of some hexes, as a lesser goal
-    const h = hs.filter(i => D[i] < Infinity).sort((a, b) => D[a] - D[b])[0]; if (h === undefined || !(D[h] > 0)) return;
-    const path = [h]; while (P[path[0]] >= 0) path.unshift(P[path[0]]); goals.push({ score: v / (D[h] + 2), cost: D[h], path });
-  };
-  (m.specials?.runs || []).forEach((q, i) => { if (!S.usedRuns?.includes(i) && !q.to.some(h => D[h] === 0)) spot(q.to, 5); });
-  (m.ferries || []).forEach((f, i) => { if (S.ferries?.[i] === undefined) spot([f.path[0], f.path.at(-1)].filter(h => !isAbroad(m, h)), 4); });
-  return goals.sort((a, b) => b.score - a.score);
-}
-function botBuild(S) {
-  const boat = ferriesOnOffer(S)[0]; if (boat !== undefined && me(S).coins >= ferryPrice(S, boat) + 14) { buyFerry(S, boat); return 'ferry'; }
-  const p = me(S), goals = p.ink > 0 ? buildPlan(S) : [];
-  for (const g of goals) {
-    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || !S.extra && (S.rules.races - S.ran < 4 || S.rules.winAt > 0 && S.players.some(q => q.coins >= S.rules.winAt - 40)) || g.score < .8)) continue; // finish what is paid for
-    if (!draw(S, g.path[0], g.path[1])) return 'draw';
-  }
-  endTurn(S); return 'end';
-}
-function botEnter(S) { // expected prize against fees, judging rivals by their own best route
-  const q = S.race, r = S.rules, mine = routes(S);
-  const foes = q.order.filter(i => i !== S.turn).map(i => q.run.find(x => x.p === i)?.path.reduce((s, h, k, a) => k ? s + step(S, a[k - 1], h) : 0, 0) ?? (q.order.indexOf(i) > q.i ? routes(S, i)[0]?.moves : undefined)).filter(x => x !== undefined);
-  let best = null;
-  for (const o of mine) {
-    const beat = foes.map(f => 1 / (1 + Math.exp(-(f - o.moves) / (1.2 + Math.sqrt(o.moves) * .55))));
-    const all = beat.reduce((a, b) => a * b, 1), one = beat.reduce((s, b, i) => s + beat.reduce((a, c, j) => a * (i === j ? 1 - c : c), 1), 0);
-    const ev = r.first * all + r.second * one - o.fee;
-    if (!best || ev > best.ev) best = { ev, o };
-  }
-  enter(S, best && best.ev > 0 ? best.o.path : null); return 'enter';
-}
-function botStep(S) {
-  if (S.phase === 'over') return '';
-  if (S.phase === 'home') { const h = homes(S), free = h.filter(i => !S.players.some(p => p.home === i)), a = free.length ? free : h; chooseHome(S, a[Math.floor(rand(S) * a.length)]); return 'home'; }
-  if (S.phase === 'roll') { roll(S); return 'roll'; }
-  if (S.phase === 'act') return botBuild(S);
-  if (S.phase === 'enter') return botEnter(S);
-  runRoll(S); return 'run';
-}
-
-root.Rail = { PRESETS, RULES, RULE_TEXT, RULESETS, RULESET_NAMES, raceName, raceStarts: starts, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, isDesert, isWide: (m, a, b) => !!m.wide?.length && wideSet(m).has(key(a, b)), canBuyFerry, buyFerry, ferriesOnOffer, ferryEdge, raceEnds: ends, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, botStep, me };
+root.Rail = { PRESETS, RULES, RULE_TEXT, RULESETS, RULESET_NAMES, raceName, raceStarts: starts, NAMES, TOWNS, neighbours, key, adjacent, townAt, townName, trackCost, cloneMap, checkMap, mapProblems, blankMap, generate, withStations, stationName, oneMoreTurn, isDesert, isWide: (m, a, b) => !!m.wide?.length && wideSet(m).has(key(a, b)), canBuyFerry, buyFerry, ferriesOnOffer, ferryEdge, raceEnds: ends, newGame, homes, isAbroad, unlinked: S => unlinked(S).length, chooseHome, roll, touches, joinFees, canDraw, draw, putLine, endTurn, routes, enter, runRoll, me, forget };
+root.Rail.inner = { rand, flat, search, gap, price, step, sail, sailing, crossings, income, unlinked, landing, minor, nos, sharing, placeAt, ends, starts, ferryPrice, richest, say, goalFor }; // for the computer players in bots.js
 })(globalThis);

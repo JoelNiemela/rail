@@ -4,7 +4,7 @@ const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s =
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
-let setup = { seats: ['human', 'bot', 'bot'], seed: 7, rules: {}, ruleset: 'schmidt' };
+let setup = { seats: ['human', 'random', 'random'], seed: 7, rules: {}, ruleset: 'schmidt' };
 let hist = [], redo = [], mapHist = [], opt = { coords: false, costs: false, heat: false, holdBots: false, delay: 260, pen: 0, inspect: 'draw' };
 let from = -1, hover = null, down = false, last = -1, riverMode = null, simHeat = null, via = -1, choice = 0, sim = null, timer = 0, stroke = false;
 let net = null, offline = null; // online play: see below. The game on this screen waits in `offline` meanwhile.
@@ -23,6 +23,7 @@ function unpack(d) {
   S = { ...g, map }; if (S.phase === 'solo') Solo.lay(S, Solo.network({ lines: S.lines, ferries: S.ferries || {} }));
   if (d.draft) draft = R.checkMap(d.draft);
   if (d.setup) setup = { ruleset: 'schmidt', ...d.setup }; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
+  setup.seats = setup.seats.map(x => ['human', 'none', ...R.BOTS.map(b => b.id)].includes(x) ? x : 'random'); // there used to be only one bot
   if (d.gen && !(d.gen.w === 22 && d.gen.h === 15)) gen = d.gen; /* 22 x 15 was the old usual size */ if (d.opt) opt = { ...opt, ...d.opt };
 }
 const LANDAT = (m, i) => Number.isInteger(i) && i >= 0 && i < m.t.length && m.t[i] !== '~';
@@ -225,9 +226,10 @@ function start(map, alone = setup.solo) {
   if (bad.length) { say(bad[0], true); return; }
   if (alone) return startSolo(map);
   leave();
-  S = R.newGame(R.cloneMap(map), { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
+  S = R.newGame(R.cloneMap(map), { bots: botSeats(), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
 }
+const botSeats = () => setup.seats.map(x => x !== 'human' && x);
 const human = () => S.phase !== 'over' && (net ? net.v >= 0 && S.turn === net.seat : !S.players[S.turn].bot);
 function prompt_() {
   const p = R.me(S), n = p.name;
@@ -252,7 +254,9 @@ const num = (id, v, min, max, step = 1) => `<input type="number" id="${id}" valu
 const opts = (a, v) => a.map(([k, t]) => `<option value="${esc(k)}" ${String(k) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
 const btn = (d, t, x = '') => `<button data-do="${d}" ${x}>${t}</button>`;
 
-const seatTag = (p, i) => net ? i === net.seat ? 'you' : p.bot ? 'bot' : net.seats[i] === 'open' ? 'open seat' : '' : p.bot ? 'bot' : '';
+// A seat that was set to Random bot keeps its secret until somebody has won. Bots in games saved before there were several play as the first.
+const hidden = p => p.secret && S.winner < 0, botName = p => hidden(p) ? 'Random bot' : (R.BOTS.find(b => b.id === p.bot) || R.BOTS[0]).name;
+const seatTag = (p, i) => net ? i === net.seat ? 'you' : p.bot ? botName(p) : net.seats[i] === 'open' ? 'open seat' : '' : p.bot ? botName(p) : '';
 const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : S.rules.winAt > 0 && S.rules.races >= 200 ? 'first to ' + S.rules.winAt + ' coins' : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
 function turnActions(p) {
@@ -268,7 +272,7 @@ const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${esc(R
 function turnBox() {
   const p = R.me(S), mine = human(), last_ = hist.at(-1);
   let h = '';
-  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees`).join('<br>')}</p><div class="row">${!net || net.seat >= 0 ? btn('oneMore', 'One More Turn', 'class="go"') : ''}${net ? '' : btn('again', 'Play again')}</div>`;
+  if (S.phase === 'over') h = `<p class="win">${S.players[S.winner].name} wins</p><p>${S.players.map(q => `${q.name}: ${q.won} races won, ${q.drawn} lines, ${q.fees} in fees${q.bot && q.secret ? `<br><span class="soft">Random bot: it was the ${botName(q)}</span>` : ''}`).join('<br>')}</p><div class="row">${!net || net.seat >= 0 ? btn('oneMore', 'One More Turn', 'class="go"') : ''}${net ? '' : btn('again', 'Play again')}</div>`;
   else if (net && !mine) h = `<p>${esc(prompt_())}</p>`;
   else if (!mine) h = `<p>${p.name} is ${opt.holdBots ? 'on hold' : 'playing'}.</p>${opt.holdBots ? btn('release', 'Let bots play', 'class="go"') : ''}`;
   else h = turnActions(p);
@@ -301,15 +305,20 @@ const openAtlas = () => { const now = inPlay(), lib = MAPS();
   Picker.open([...R.PRESETS.map((p, i) => ({ value: 'p:' + i, name: p.name, kind: p.kind || 'official', place: p.place, credit: p.credit, map: p.map })), { value: 'r', name: 'Random map' },
     ...(now ? [] : [{ value: '', name: 'Current map: ' + S.map.name, map: S.map }]), ...Object.keys(lib).map(n => ({ value: 's:' + n, name: 'Saved: ' + n, map: R.checkMap(lib[n]) }))],
   newMap ?? now, v => { newMap = v; render(); $('[data-do=atlas]')?.focus(); }); };
+const botList = () => R.BOTS.map(b => [b.id, b.name + ' (WIP)']);
+const botTexts = () => { // each kind of bot chosen, once, below the seats
+  const a = [{ id: 'random', name: 'Random bot', text: 'Picks one of the others for you, and keeps it secret until the game is over.' }, ...R.BOTS].filter(b => setup.seats.includes(b.id));
+  return `<div id="kinds" class="soft">${a.map(b => `<p><b>${esc(b.name)}</b>: ${esc(b.text.replace(/\.$/, ''))}.</p>`).join('')}</div>`; };
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
   <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}</div>
-  ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['bot', 'Bot']], setup.seats[i] || 'none')}</select></label>`).join('')}
+  ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `${R.NAMES.map((_, i) => i).map(i => `<label>${R.NAMES[i]}<select id="seat${i}" data-in="seat" data-v="${i}" aria-describedby="kinds">${opts([...(i < 2 ? [] : [['none', 'Empty']]), ['human', 'Person'], ['random', 'Random bot'], ...botList()], setup.seats[i] || 'none')}</select></label>`).join('')}${botTexts()}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
   <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}
   <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
   <div class="row">${btn('newGame', setup.solo ? 'Start single player' : 'Start new game', 'class="go"')}${setup.solo ? '' : btn('host', 'Host online game')}</div>
   ${setup.solo ? '' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
 
+const kindBars = o => { const a = o.kinds.map(([n, w]) => n ? w / n : 0), top = Math.max(...a) || 1; return a.map((x, i) => `<div class="bar kind"><span>${esc(R.BOTS[i].name)}</span><i style="width:${x / top * 100}%"></i><span>${o.kinds[i][0] ? pct(x) : ''}</span></div>`).join(''); };
 function testPanel() {
   const T = S.map.towns.map(t => [t.at, t.name]), o = sim;
   return `<section><h2>Time</h2><div class="row">${btn('undo', 'Undo', hist.length ? '' : 'disabled')}${btn('redo', 'Redo', redo.length ? '' : 'disabled')}<span class="soft">${hist.length} steps back</span></div>
@@ -323,13 +332,13 @@ function testPanel() {
    ${[['coords', 'Show coordinates'], ['costs', 'Show track costs'], ['heat', simHeat ? 'Show traffic from the simulation' : 'Show traffic in this game']].map(([k, t]) => `<label class="ck"><input type="checkbox" id="o-${k}" data-in="${k}" ${opt[k] ? 'checked' : ''}>${t}</label>`).join('')}</section>
   <section><h2>Next roll</h2><div class="row">${[0].map(k => `<select id="f${k}" data-in="force" data-v="${k}" aria-label="Die ${k + 1}">${opts([[0, 'Random'], ...[1, 2, 3, 4, 5, 6].map(n => [n, n])], S.force[k])}</select>`).join('')}</div>
    <p class="soft">Stays fixed for every roll until set back to Random.</p></section>
-  <section><h2>Players</h2><div class="pe soft"><span></span><span>Coins</span><span>To build</span><span>Played by</span></div>${S.players.map((p, i) => `<div class="pe" style="--c:var(--p${i})"><i></i>${num('c' + i, p.coins, 0, 999).replace('<input', `<input data-in="coins" data-v="${i}" aria-label="${p.name} coins"`)}${num('i' + i, p.ink, 0, 99).replace('<input', `<input data-in="pink" data-v="${i}" aria-label="${p.name} left to build"`)}<select id="b${i}" data-in="isBot" data-v="${i}" aria-label="${p.name} played by">${opts([['0', 'Person'], ['1', 'Bot']], +p.bot)}</select></div>`).join('')}
+  <section><h2>Players</h2><div class="pe soft"><span></span><span>Coins</span><span>To build</span><span>Played by</span></div>${S.players.map((p, i) => `<div class="pe" style="--c:var(--p${i})"><i></i>${num('c' + i, p.coins, 0, 999).replace('<input', `<input data-in="coins" data-v="${i}" aria-label="${p.name} coins"`)}${num('i' + i, p.ink, 0, 99).replace('<input', `<input data-in="pink" data-v="${i}" aria-label="${p.name} left to build"`)}<select id="b${i}" data-in="isBot" data-v="${i}" aria-label="${p.name} played by">${opts([['human', 'Person'], ...(hidden(p) ? [['random', 'Random bot']] : []), ...botList()], !p.bot ? 'human' : hidden(p) ? 'random' : p.bot === true ? R.BOTS[0].id : p.bot)}</select></div>`).join('')}
   </section>
   <section><details id="rules"><summary>Rule numbers</summary>${Object.keys(R.RULES).map(k => `<label>${R.RULE_TEXT[k]} ${num('r-' + k, S.rules[k], 0, 500).replace('<input', `<input data-in="rule" data-v="${k}"`)}</label>`).join('')}
    <p class="soft">Changes apply to this game now, and to new games and simulations.</p>${btn('ruleReset', 'Reset rules')}</details></section>
-  <section><h2>Simulate bot games</h2><label>Games ${num('sn', o?.n || 30, 1, 500)}</label><label>Players ${num('sp', o?.p || S.players.length, 2, 4)}</label>
+  <section><h2>Simulate bot games</h2><p class="soft">The bots take turns at the table and change seats.</p><label>Games ${num('sn', o?.n || 30, 1, 500)}</label><label>Players ${num('sp', o?.p || S.players.length, 2, 6)}</label>
    <div class="row">${o?.on ? btn('simStop', 'Stop') : btn('sim', 'Run on this map', 'class="go"')}</div>
-   ${o?.done ? `<p style="margin-top:8px">${o.done} of ${o.n} games${o.on ? ' so far' : ''}. ${(o.rounds / o.done).toFixed(1)} building rounds, ${(o.del / o.done / o.p).toFixed(1)} race wins and ${(o.fees / o.done / o.p).toFixed(1)} fee coins per player, on average.</p><p class="soft">Wins by seat</p>${o.wins.map((w, i) => `<div class="bar" style="--c:var(--p${i})"><span>${R.NAMES[i]}</span><i style="width:${w / Math.max(...o.wins) * 100}%"></i><span>${Math.round(w / o.done * 100)}%</span></div>`).join('')}` : ''}</section>
+   ${o?.done ? `<p style="margin-top:8px">${o.done} of ${o.n} games${o.on ? ' so far' : ''}. ${(o.rounds / o.done).toFixed(1)} building rounds, ${(o.del / o.done / o.p).toFixed(1)} race wins and ${(o.fees / o.done / o.p).toFixed(1)} fee coins per player, on average.</p><p class="soft">Wins by bot, of the games it played. An even share is ${Math.round(100 / o.p)}%.</p>${kindBars(o)}<p class="soft" style="margin-top:8px">Wins by seat</p>${o.wins.map((w, i) => `<div class="bar" style="--c:var(--p${i})"><span>${R.NAMES[i]}</span><i style="width:${w / Math.max(...o.wins) * 100}%"></i><span>${Math.round(w / o.done * 100)}%</span></div>`).join('')}` : ''}</section>
   <section><details id="state"><summary>Save or load a position</summary><textarea id="sj" aria-label="Game as text" spellcheck="false"></textarea><div class="row">${btn('stateOut', 'Copy this game')}${btn('stateIn', 'Load from the box')}</div></details></section>${log()}`;
 }
 const BR = [['.', 'Plain'], ['M', 'Mountain'], ['~', 'Sea'], ['river', 'River'], ['town', 'Town']];
@@ -463,7 +472,7 @@ function testStroke(a, b) {
   const k = R.key(a, b), L = S.lines[k] || [], pen = +opt.pen;
   if (!R.adjacent(S.map, a, b)) return;
   if (opt.inspect === 'wipe' ? !L.length : L.includes(pen) || S.map.t[a] === '~' || S.map.t[b] === '~') return;
-  act(() => { if (opt.inspect === 'wipe') delete S.lines[k]; else R.putLine(S, a, b, pen); return ''; });
+  act(() => { if (opt.inspect === 'wipe') { delete S.lines[k]; R.forget(S); } else R.putLine(S, a, b, pen); return ''; });
 }
 function press(h) {
   if (tab === 'map') { markMap(); paintMap(h, true); stroke = true; return paint(); }
@@ -506,18 +515,21 @@ cv.addEventListener('pointerleave', () => { if (!down) { hover = null; paint(); 
 
 // ---------- simulator ----------
 function runSim() {
-  const n = Math.min(500, Math.max(1, $('#sn').value | 0)), p = Math.min(4, Math.max(2, $('#sp').value | 0)), bad = R.mapProblems(S.map, p);
+  const n = Math.min(500, Math.max(1, $('#sn').value | 0)), p = Math.min(6, Math.max(2, $('#sp').value | 0)), bad = R.mapProblems(S.map, p);
   if (bad.length) return say(bad[0], true);
-  sim = { on: true, n, p, done: 0, rounds: 0, del: 0, fees: 0, wins: Array(p).fill(0) }; simHeat = {};
+  sim = { on: true, n, p, done: 0, rounds: 0, del: 0, fees: 0, wins: Array(p).fill(0), kinds: R.BOTS.map(() => [0, 0]) }; simHeat = {};
   const o = sim, map = S.map, rules = { ...S.rules };
+  const K = R.BOTS.length, gcd = (a, b) => b ? gcd(b, a % b) : a, steps = R.BOTS.map((_, i) => i).filter(i => gcd(i, K) === 1);
+  const kind = seat => (o.done + seat * steps[Math.floor(o.done / K) % steps.length]) % K; // every kind of bot takes every seat equally often, and meets every other
   let g = null, drawn = 0;
   const work = () => {
     if (!o.on || sim !== o) return;
     const end = performance.now() + 40;
     while (performance.now() < end && o.done < n) {
-      g ||= R.newGame(map, { bots: Array(p).fill(true), seed: 1000 + o.done, rules });
-      for (let k = 0; k < 20 && g.phase !== 'over'; k++) R.botStep(g);
+      g ||= R.newGame(map, { bots: o.wins.map((_, i) => R.BOTS[kind(i)].id), seed: 1000 + o.done, rules });
+      do R.botStep(g); while (g.phase !== 'over' && performance.now() < end);
       if (g.phase !== 'over') continue;
+      for (let i = 0; i < p; i++) { const w = o.kinds[kind(i)]; w[0]++; if (i === g.winner) w[1]++; }
       o.done++; o.rounds += g.round; o.wins[g.winner]++;
       for (const q of g.players) { o.del += q.won; o.fees += q.fees; }
       for (const k in g.use) simHeat[k] = (simHeat[k] || 0) + g.use[k];
@@ -598,7 +610,7 @@ const IN = {
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
   force: (e, v) => act(() => { S.force[v] = +e.value; return ''; }), coins: (e, v) => act(() => { S.players[v].coins = clampN(e, 0, 999) | 0; return ''; }), pink: (e, v) => act(() => { S.players[v].ink = clampN(e, 0, 99) | 0; return ''; }),
-  isBot: (e, v) => act(() => { S.players[v].bot = e.value === '1'; return ''; }),
+  isBot: (e, v) => act(() => { const p = S.players[v]; if (e.value === 'random') return ''; p.bot = e.value !== 'human' && e.value; delete p.secret; delete p.mind; return ''; }),
   rule: (e, v) => { const n = clampN(e, { plain: 1, mountain: 1, races: 1, buildEvery: 1 }[v] || 0, v === 'races' ? 200 : 500) | 0; act(() => { S.rules = { ...S.rules, [v]: n }; return ''; }); setup.rules = { ...S.rules }; },
   brushSize: e => { brushSize = +e.value; }, gen: (e, v) => { gen[v] = +e.value; }, mapName: e => { editMap({ name: e.value.trim() || 'Untitled' }); },
   townName: (e, v) => { markMap(); editMap({ towns: draft.towns.map((t, i) => i === +v ? { ...t, name: e.value.trim() || t.name } : t) }); }
@@ -619,7 +631,7 @@ function boot(d) {
   draft = R.generate(gen);
   try { d = d?.S ? d : JSON.parse(localStorage.getItem(SAVE)); } catch { d = null; }
   try { if (d) { unpack(d); if (['play', 'test', 'map'].includes(d.tab)) tab = d.tab; } } catch { S = null; try { draft = R.checkMap(d.draft); } catch {} } // an unusable game still leaves its map to edit
-  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: setup.seats.map(x => x === 'bot'), seed: setup.seed, ruleset: setup.ruleset });
+  if (!S) S = R.newGame(R.PRESETS[0].map, { bots: botSeats(), seed: setup.seed, ruleset: setup.ruleset });
   B.colours(); B.setGrid(look.grid); render();
   const room = new URLSearchParams(location.search).get('room')?.toUpperCase().replace(/[^A-Z0-9]/g, ''); // a link to an online game
   if (room) { let t = null; try { t = JSON.parse(sessionStorage.getItem(NET)); } catch {} connect(room, t?.room === room && t.seat >= 0 ? t.seat : -1); }

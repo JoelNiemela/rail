@@ -5,7 +5,7 @@
 // The random seed never leaves the server, so nobody can work out the dice in advance.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 // The maps, in the order index.html loads them: a browser asks for a map by its place in the list. Private maps, in ../rail-maps, come after these: they are not loaded here, and are served to this computer only.
-for (const f of ['engine', 'maps', 'fan-maps', 'real-maps', 'wip-maps']) require('./' + f + '.js');
+for (const f of ['engine', 'bot-styles', 'bots', 'maps', 'fan-maps', 'real-maps', 'wip-maps']) require('./' + f + '.js');
 const R = globalThis.Rail;
 
 const LIMIT = { rooms: 200, body: 500000, watchers: 24, idle: 24 * 3600e3 };
@@ -20,9 +20,12 @@ const cleanRules = r => Object.fromEntries(Object.keys(R.RULES).filter(k => Numb
 
 // ---------- rooms ----------
 // room.keys[i] is the secret of whoever sits in seat i, or null for a bot or an open seat.
+const SEATS = () => ['human', 'random', ...R.BOTS.map(b => b.id)];
 function create({ seats, map, mapName, rules, ruleset = '' }) {
   if (rooms.size >= LIMIT.rooms) throw Error('The server is full. Try again later.');
-  if (!Array.isArray(seats) || seats.length < 2 || seats.length > R.NAMES.length || seats.some(s => s !== 'human' && s !== 'bot')) throw Error('Choose 2 to ' + R.NAMES.length + ' players.');
+  if (!Array.isArray(seats) || seats.length < 2 || seats.length > R.NAMES.length) throw Error('Choose 2 to ' + R.NAMES.length + ' players.');
+  seats = seats.map(s => s === 'bot' ? 'random' : s); // pages from before there were several bots
+  if (!seats.every(s => SEATS().includes(s))) throw Error('The server does not know that kind of player. Restart it, then reload this page.');
   if (!seats.includes('human')) throw Error('An online game needs at least one person.');
   if (ruleset !== '' && !(typeof ruleset === 'string' && Object.hasOwn(R.RULESETS, ruleset))) throw Error('The server does not know those rules.');
   if (Number.isInteger(map) && mapName && R.PRESETS[map]?.name !== mapName) throw Error('The server has another list of maps. Restart it, then reload this page.');
@@ -30,7 +33,7 @@ function create({ seats, map, mapName, rules, ruleset = '' }) {
   if (!m) throw Error('The server does not have that map.');
   const bad = R.mapProblems(m, seats.length);
   if (bad.length) throw Error(bad[0]);
-  const S = R.newGame(R.cloneMap(m), { bots: seats.map(s => s === 'bot'), seed: crypto.randomInt(1, 2 ** 31 - 1), rules: cleanRules(rules), ruleset });
+  const S = R.newGame(R.cloneMap(m), { bots: seats.map(s => s !== 'human' && s), seed: crypto.randomInt(1, 2 ** 31 - 1), rules: cleanRules(rules), ruleset });
   let id; do id = newCode(); while (rooms.has(id));
   const host = seats.indexOf('human');
   const room = { id, S, keys: seats.map(() => null), host, v: 0, undo: [], watchers: new Set(), timer: null, used: Date.now() };
@@ -38,9 +41,10 @@ function create({ seats, map, mapName, rules, ruleset = '' }) {
   rooms.set(id, room); tick(room);
   return { room: id, seat: host, token: room.keys[host] };
 }
-// What everyone may see: the game without its map (sent once) and without the random seed.
+// What everyone may see: the game without its map (sent once), without the random seed, and without what bots have in mind or which one a random bot is, until somebody has won.
 function view(room, withMap) {
   const { map, rng, seed, ...rest } = room.S;
+  rest.players = rest.players.map(({ mind, ...p }) => p.secret && rest.winner < 0 ? { ...p, bot: 'random' } : p);
   return { v: room.v, S: rest, seats: room.keys.map((k, i) => room.S.players[i].bot ? 'bot' : k ? 'taken' : 'open'), host: room.host, undo: room.undo.length > 0, ...(withMap && { map }) };
 }
 function changed(room) {

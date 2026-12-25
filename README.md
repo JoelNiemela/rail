@@ -1,6 +1,6 @@
 # Inkrail
 
-A railway-building board game on a hex board, for 2 to 6 players, on one screen or online from separate devices. Any seat can be a bot. There is also a single-player mode. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
+A railway-building board game on a hex board, for 2 to 6 players, on one screen or online from separate devices. Any seat can be a bot, of five kinds. There is also a single-player mode. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
 
 ## Start
 
@@ -44,6 +44,20 @@ When the game is over, **One More Turn** lets you keep playing just for fun.
 
 **How to play** in the side panel has the full rules.
 
+## Bots
+
+Under **New game**, give a colour to one of five bots, or to a **Random bot**:
+
+- **Planner** builds a straight main line, then short cuts between its cities.
+- **Sprinter** races you to every city.
+- **Homebody** settles one region, keeps a way out open and avoids fees.
+- **Raider** pushes into the leader's region and takes the hubs and passes.
+- **Scout** watches where the others are going, then picks its place.
+
+They are work in progress: the Planner is furthest along, with moods set off by what happens on the board or by chance (the log says when one changes); so far the others differ only in what they value. A Random bot is one of the five, not one already at the table while others are free. Which one stays secret until the game is over.
+
+Bots use only what a player at the table can see. Their chance comes from the game's seed, so the same seed and the same moves give the same game. The simulator in **Test tools** plays the bots against each other on the current map and shows how often each one wins.
+
 ## Single player
 
 Under **New game**, choose **Single player**, pick any map and press **Start single player**. There are no opponents, dice, money or races: you draw track, take it up again, and try to beat your best score.
@@ -61,7 +75,7 @@ Compare scores only on the same map. Your best score on each map is kept in your
 
 Start the server as above, on a computer the other players can reach. It prints its addresses on your network. For players elsewhere, put it on a host or behind a tunnel, ideally one that adds HTTPS.
 
-1. Open the game from the server. Under **New game**, set each colour to Person or Bot, pick a map, and press **Host online game**. Each Person is a seat for one device, and you take the first.
+1. Open the game from the server. Under **New game**, set each colour to Person or to a bot, pick a map, and press **Host online game**. Each Person is a seat for one device, and you take the first.
 2. Send the others the **Link to join**, or the five-letter room code for **Join an online game**. They choose a free colour.
 3. Play as usual. The board waits for whoever's turn it is. Bots play on the server.
 
@@ -80,16 +94,19 @@ This needs [Node.js](https://nodejs.org), with no packages.
 
 ```sh
 node engine.test.js
+node bots.test.js
 node server.test.js
 ```
 
-The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for only the bot games with that many players. `node engine.test.js maps 0/7` plays bot games on every map under both rulebooks; run parts `0/7` to `6/7` side by side. The second plays online games through the server on a spare port, in under a minute.
+The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for only the bot games with that many players. `node engine.test.js maps 0/7` plays bot games on every map under both rulebooks; run parts `0/7` to `6/7` side by side. The second plays every bot under every rulebook with 2 to 6 players, and takes a few minutes: `node bots.test.js basics` and parts `0/4` to `3/4` take under a minute each. The third plays online games through the server on a spare port, in under a minute.
 
 ## Files
 
 | File | What it does |
 |---|---|
-| `engine.js` | Rules, random maps and bots |
+| `engine.js` | Rules and random maps |
+| `bots.js` | The bots: how they choose a move |
+| `bot-styles.js` | What sets the five apart: their habits and moods |
 | `solo.js` | Single player: its rules and scoring |
 | `maps.js` | Maps based on the published boards |
 | `fan-maps.js` | Fan-made maps, each with its designer's credit and licence |
