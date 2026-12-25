@@ -98,6 +98,7 @@ This needs [Node.js](https://nodejs.org), with no packages.
 node engine.test.js
 node bots.test.js
 node server.test.js
+node think.test.js
 ```
 
 The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `4` for only the bot games with that many players. `node engine.test.js maps 0/7` plays bot games on every map under both rulebooks; run parts `0/7` to `6/7` side by side. The second plays every bot under every rulebook with 2 to 6 players, and takes a few minutes: `node bots.test.js basics` and parts `0/4` to `3/4` take under a minute each. The third plays online games through the server on a spare port, in under a minute.
@@ -108,6 +109,7 @@ The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `
 |---|---|
 | `engine.js` | Rules and random maps |
 | `bots.js` | The bots: how they choose a move |
+| `think.js` | Lets the bots and the simulator run in a Web Worker beside the page; on the page itself where a browser has none |
 | `bot-styles.js` | What sets the five apart: their habits and moods |
 | `solo.js` | Single player: its rules and scoring |
 | `maps.js` | Maps based on the published boards |

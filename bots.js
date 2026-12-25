@@ -37,9 +37,12 @@ function grow(S, pi, fw = () => 1, { from, most = Infinity, boats, D, P, ends } 
 }
 const trail = V => new Int32Array(V.n); // for grow, where the way is wanted too
 function reachOf(S, V, q, most, fw, boats, k) { // the same for another player, kept until a line changes near what it reaches
-  const id = q + '/' + most, home = S.players[q].home, log = V.log; let x = (V.reach ||= {})[id];
-  if (x && x.k === k && x.home === home) { const D = x.D; let ok = true; for (let i = x.at; ok && i < log.length; i += 3) for (const v of [log[i], log[i + 1]]) if (D[v] > 0 && D[v] < Infinity) ok = false; else if (log[i + 2] === q && D[v] > 0) ok = false; x.at = log.length; if (ok) return x.D; }
-  x = V.reach[id] = { k, home, at: log.length, D: grow(S, q, () => fw, { most, boats, D: x?.D }).D }; return x.D;
+  const id = q + '/' + most, home = S.players[q].home, log = V.log, F = S.map.ferryBuildOn && S.ferries || {}; let x = (V.reach ||= {})[id];
+  if (x && x.k === k && x.home === home && Object.keys(x.fleet).every(i => F[i] === x.fleet[i])) {
+    const D = x.D; let ok = true; for (const i in F) if (!(i in x.fleet)) { const { path } = S.map.ferries[i]; if (F[i] === q || D[path[0]] < Infinity || D[path.at(-1)] < Infinity) ok = false; } // no longer for sale
+    for (let i = x.at; ok && i < log.length; i += 3) for (const v of [log[i], log[i + 1]]) if (D[v] > 0 && D[v] < Infinity) ok = false; else if (log[i + 2] === q && D[v] > 0) ok = false; x.at = log.length; x.fleet = { ...F }; if (ok) return D;
+  }
+  x = V.reach[id] = { k, home, at: log.length, fleet: { ...F }, D: grow(S, q, () => fw, { most, boats, D: x?.D }).D }; return x.D;
 }
 function web(S, V) { // the hexes with track, numbered, and who joins them: small enough to search from every city. A hex keeps its number
   const { n, nb, mask, net, step: st, port } = V, { id, hexes } = V.ids ||= { id: new Int32Array(n).fill(-1), hexes: [] }, add = i => { if (id[i] < 0) { id[i] = hexes.length; hexes.push(i); } };
@@ -99,8 +102,8 @@ function look(S) { // everything worth knowing about this board, worked out when
   const m = S.map, T = m.towns, N = T.length, pi = S.turn, np = S.players.length, once = {}, memo = (id, f) => id in once ? once[id] : once[id] = f(), runs = (S.extra ? [] : m.specials?.runs || []), open = runs.map((_, i) => i).filter(i => !S.usedRuns?.includes(i) || S.rules.repeat), X = open.length, C = N + X, all = T.reduce((s, t) => s + nos(t).length, 0);
   const used = new Set(S.used), w = T.map(t => nos(t).reduce((s, x) => s + !used.has(x), 0)), sum = w.reduce((a, b) => a + b, 0), foes = S.players.map((_, q) => q).filter(q => q !== pi), leader = foes.reduce((a, b) => b < 0 || a >= 0 && S.players[a].coins >= S.players[b].coins ? a : b, -1);
   const by = Math.ceil(N / SET.towns), pick = i => w[i] && (i + S.round + S.ran) % by === 0, every = m.specials?.per ? m.specials.per[1] / m.specials.per[0] : S.rules.specialEvery || 3.5;
-  const slot = new Int32Array(N).fill(-1), rows = []; for (let i = 0; i < N; i++) if (pick(i)) slot[i] = rows.push(i) - 1; const P = rows.length; // tables have a row for each of these towns
-  const board = JSON.stringify([S.map.ferryBuildOn && S.ferries || 0, S.rules]), reaches = [], nears = [], tables = [], paths = () => ({ P: trail(V) }), kept = board + open + '/' + rows, blank = () => ({ mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) });
+  const slot = new Int32Array(N).fill(-1), rows = []; for (let i = 0; i < N; i++) if ((i + S.round + S.ran) % by === 0) { if (w[i]) slot[i] = rows.length; rows.push(i); } const P = rows.length, turn = (S.round + S.ran) % by; // tables have a row for each of these towns, empty when its numbers are used up
+  const board = JSON.stringify(S.rules), reaches = [], nears = [], tables = [], paths = () => ({ P: trail(V) }), kept = board + open + '/' + turn, blank = () => ({ mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) });
   let W = null; const L = {
     redo() { reaches[pi] = undefined; nears.length = 0; }, // my own way costs something else to me now
     k, S, pi, n: np, me: S.players[pi], late: !!S.late, rand: () => rand(S), w, leader, lead: leader < 0 ? 0 : S.players[pi].coins - S.players[leader].coins, used: all ? 1 - sum / all : 0,
@@ -129,14 +132,14 @@ function look(S) { // everything worth knowing about this board, worked out when
       out.mv.fill(FAR); for (let j = 0; j < N; j++) get(T[j].at, j); open.forEach((x, k) => { for (const h of runs[x].to) get(h, N + k); }); return out;
     },
     table: q => tables[q] ||= (() => { // the same from every town; on boards with very many from some of them, others the next time
-      const W = L.web, all = V.tables ||= [], n = P * C, log = V.log; let t = all[q]; if (t?.mv.length !== n) t = all[q] = { mv: new Int16Array(n), fee: new Uint16Array(n), cnt: new Int32Array(n), has: new Uint8Array(P), n0: new Int32Array(P), low: [] };
+      const W = L.web, all = V.tables ||= [], n = P * C, log = V.log; const spot = np > 8 ? q : q * by + turn; let t = all[spot]; if (t?.mv.length !== n) t = all[spot] = { mv: new Int16Array(n), fee: new Uint16Array(n), cnt: new Int32Array(n), has: new Uint8Array(P), n0: new Int32Array(P), low: [] };
       const F = S.ferries || {}, old = t.key === kept && Object.keys(t.fleet).every(i => F[i] === t.fleet[i]), lines = []; const tolls = (a, b) => { const out = []; for (let e = W.at[a]; e < W.at[a + 1]; e++) if (W.toll[e] && W.to[e] === b) out.push(e); return out; };
       if (old) for (const i in F) if (!(i in t.fleet)) { const { path } = m.ferries[i], a = W.id[path[0]], b = W.id[path.at(-1)]; for (const e of tolls(a, b)) for (const f of tolls(b, a)) lines.push([F[i], a, b, e, f]); }
       if (old) for (let i = t.at; i < log.length; i += 3) { const a = W.id[log[i]], b = W.id[log[i + 1]], find = (a, b) => { let e = W.at[a]; while (W.to[e] !== b || W.toll[e]) e++; return e; }; lines.push([log[i + 2], a, b, find(a, b), find(b, a)]); }
       t.key = kept; t.at = log.length; t.fleet = { ...F };
       rows.forEach((i, r) => {
-        const k = W.id[T[i].at], a = r * C, z = a + C; if (old && t.has[r] && holds(W, q, t.low[r], t.n0[r], W.stop, lines, S.rules.runFee)) return;
-        const mv = t.mv.subarray(a, z), fee = t.fee.subarray(a, z).fill(0), cnt = t.cnt.subarray(a, z).fill(0); t.has[r] = k >= 0 && W.here[k] >> q & 1; if (!t.has[r]) { mv.fill(FAR); return; } // no way without own track
+        const k = W.id[T[i].at], a = r * C, z = a + C; if (old && w[i] && t.has[r] && holds(W, q, t.low[r], t.n0[r], W.stop, lines, S.rules.runFee)) return;
+        const mv = t.mv.subarray(a, z), fee = t.fee.subarray(a, z).fill(0), cnt = t.cnt.subarray(a, z).fill(0); t.has[r] = w[i] && k >= 0 && W.here[k] >> q & 1; if (!t.has[r]) { mv.fill(FAR); return; } // no way without own track
         L.row(q, [[k, 0, 0]], { mv, fee, cnt }); const m = W.N * 2, D = W.D; let low = t.low[r]; if (!(low?.length >= m)) low = t.low[r] = new Uint16Array(m + 400); low.fill(NO, m); low.set(D); t.n0[r] = W.far < 65000 ? W.N : -1; // no way is NO there too: its lower half
       });
       return t;
