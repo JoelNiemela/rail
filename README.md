@@ -46,7 +46,7 @@ When the game is over, **One More Turn** lets you keep playing just for fun.
 
 ## Bots
 
-Under **New game**, set the number of **Bots**. Each gets a row of its own, where you can choose one of five kinds, or leave it as a **Random bot**:
+Under **New game**, set the number of **Players**. Each gets a row of its own, where you choose a **Person**, a **Random bot** or one of five kinds of bot:
 
 - **Planner** builds a straight main line, then short cuts between its cities.
 - **Sprinter** races you to every city.
