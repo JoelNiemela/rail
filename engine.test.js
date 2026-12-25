@@ -177,7 +177,12 @@ function rules() {
       const half = tree(T >> 1), whole = tree(T); assert.equal(whole.joined, T, name); assert(whole.length <= whole.par * 1.05, name); assert(whole.score > 1.5 * half.score && whole.score > 2 * full.score && half.score > 0, name);
     }
   }
-  huge(); networks(); stuck(); console.log('rules ok');
+  huge(); networks(); stuck(); crimea(); console.log('rules ok');
+}
+function crimea() { // the picker's outlines come from data that puts Crimea in Russia: it is Ukraine
+  require('./outline.js'); const has = (code, x, y) => globalThis.OUTLINE[code][1].some(r => { const n = r.match(/-?\d+/g).map(Number), p = []; let u = 0, v = 0, on = false; for (let i = 0; i < n.length; i += 2) p.push([(u += n[i]) / 20, (v += n[i + 1]) / 20]);
+    p.forEach(([a, b], i) => { const [c, d] = p.at(i - 1); if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) on = !on; }); return on; });
+  for (const at of [[34.1, 44.95], [33.6, 44.6], [36.4, 45.3], [33.7, 46.1], [32.6, 46.65], [37.8, 48]]) { assert(has('UKR', ...at)); assert(!has('RUS', ...at)); } assert(has('RUS', 37.6, 55.75));
 }
 function networks() { // the same counters with others at the table: each player's own track and ferries only
   const Z = globalThis.Solo, m = R.PRESETS[0].map, S = R.newGame(m, { bots: [true, true, true], seed: 6 }); while (!S.ran) R.botStep(S);
