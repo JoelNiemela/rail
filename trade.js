@@ -13,7 +13,7 @@ const TUNE = {
   fares: [.75, 1, 1.3], price: .75, upkeep: .025, cross: 1, // cross: coins to a rival for each half hex where a new line meets theirs outside a city
   // price: how much of what a trip feels like is its fare; the rest is time
   regular: .04, years: 5, // a line feels this much shorter for each round it has run, for so many rounds
-  room: .9, crowd: .5, worst: 2.5, double: 2.4, waves: 5, guess: 1, // how many fit, how much longer a full line feels, and how many times as many fit on double track. waves: travellers choose in so many waves, and in so many when looking ahead (guess)
+  room: .9, crowd: .5, worst: 2.5, double: 2.4, waves: 5, // how many fit, how much longer a full line feels, and how many times as many fit on double track. waves: travellers choose in so many waves
   trains: 5, faster: .92, speed: .3, // faster trains: steps, how much shorter each makes a trip feel, and the price for each length of track
   boom: 9, grow: 1.5, served: .06, limit: 3 // each round one city in so many (boom) grows so much busier; and every city by up to `served`, the better it is served, to `limit` times what it was
 };
@@ -29,7 +29,8 @@ function facts(m) { // what never changes on a map: lengths between cities, the 
   for (let a = 0; a < m.t.length; a++) if (m.t[a] !== '~') nb[a].forEach((b, k) => { if (b >= 0 && !Solo.allowed(m, a, b)) price[a * 6 + k] = R.trackCost(m, a, b, COST); });
   (m.ferries || []).forEach((q, i) => { const a = q.path[0], b = q.path.at(-1); (sea[a] ||= []).push([b, i]); (sea[b] ||= []).push([a, i]); });
   const near = []; for (let i = 0; i < n; i++) { const a = []; for (let j = 0; j < n; j++) if (j !== i && best[i * n + j] < Infinity) a.push(best[i * n + j]); a.sort((x, y) => x - y); if (a.length) near.push((a[0] + (a[1] ?? a[0])) / 2); }
-  f = { best, n, nb, price, city, sea, abroad: Uint8Array.from(m.t, (_, i) => isAbroad(m, i)), link: near.length ? sum(near) / near.length : 5, size: m.towns.map(t => Math.min(3, Math.max(1, t.nos?.length || 1))) };
+  const out = Array.from({ length: n }, (_, i) => { let x = 0; for (let j = 0; j < n; j++) if (best[i * n + j] < Infinity) x += best[i * n + j]; return x; }), rank = new Int32Array(n); [...out.keys()].sort((a, b) => out[b] - out[a] || a - b).forEach((c, k) => { rank[c] = k; }); // the outermost city first
+  f = { rank, best, n, nb, price, city, sea, abroad: Uint8Array.from(m.t, (_, i) => isAbroad(m, i)), link: near.length ? sum(near) / near.length : 5, size: m.towns.map(t => Math.min(3, Math.max(1, t.nos?.length || 1))) };
   kept.set(m, f); return f;
 }
 const lengthOf = (S, k) => { const [a, b] = k.split('_').map(Number); return R.trackCost(S.map, a, b, COST); };
@@ -155,38 +156,77 @@ function linesOf(S, p, extra) { // a player's stretches as the travellers find t
   const U = TUNE, T = S.trade, year = k => Math.min(U.years, S.round - (T.since[of(k, p)] ?? S.round));
   return stretches(S, p, extra).map(q => { let old = 0, twice = 0, both = 0; for (const k of q.keys) { old += year(k); if (T.twice[of(k, p)]) { both++; twice += lengthOf(S, k); } } const z = q.keys.length; return { ...q, p, room: U.room * (z && both === z ? U.double : 1), old: 1 - U.regular * (z ? old / z : 0), up: U.upkeep * (q.len + twice), sum: 0 }; });
 }
-// o: { fares, fast, waves, quick, from, changed }. from: an earlier answer, to start from how full its lines were; changed: the only player whose lines are others since then, and extra: a way of theirs to count as built. quick: without feel, share and full.
+// The network that people travel on: each hex has a node for each company there, so that changing is a step of its own. In flat arrays, because it is searched thousands of times in a bot's turn.
+function netOf(S, parts, feels) {
+  const f = facts(S.map), id = new Map(), hex = [], edges = parts.flat(), E = edges.length, A = new Int32Array(E), B = new Int32Array(E), at = new Map();
+  const node = (h, p) => { const k = h * 32 + p; let i = id.get(k); if (i === undefined) { id.set(k, i = hex.length); hex.push(h); const c = f.city[h]; if (c >= 0) { if (!at.has(c)) at.set(c, []); at.get(c).push(i); } } return i; };
+  edges.forEach((e, i) => { A[i] = node(e.a, e.p); B[i] = node(e.b, e.p); });
+  const N = hex.length, first = new Int32Array(N + 1), to = new Int32Array(2 * E), via = new Int32Array(2 * E); for (let i = 0; i < E; i++) { first[A[i] + 1]++; first[B[i] + 1]++; } for (let v = 0; v < N; v++) first[v + 1] += first[v];
+  { const q = first.slice(); for (let i = 0; i < E; i++) { to[q[A[i]]] = B[i]; via[q[A[i]]++] = i; to[q[B[i]]] = A[i]; via[q[B[i]]++] = i; } }
+  return { N, edges, first, to, via, id, at, feels, city: Int32Array.from(hex, h => f.city[h]), end: Uint8Array.from(hex, h => f.abroad[h]), len: Float64Array.from(edges, e => e.len), cost: new Float64Array(E), stop: TUNE.stop * f.link, change: TUNE.change * f.link,
+    d: new Float64Array(N), long: new Float64Array(N), from: new Int32Array(N), by: new Int32Array(N), heap: new Int32Array(N + 1), place: new Int32Array(N), order: new Int32Array(N), rank: f.rank, got: new Int32Array(f.n) };
+}
+const feelOf = (e, feels) => { const q = e.sum / e.room; return e.len * feels[e.p] * e.old * (1 + Math.min(TUNE.worst, TUNE.crowd * q * q)); };
+function search(M, i, starts, need = 0) { // the shortest trips from city i (or from nowhere: -1), in d, long, from and by. starts: [[node, how it feels to get there, length]]; the answer: how many nodes, in the order they are reached. need: stop after so many cities of a higher rank; got: the node where each was reached first
+  const { d, long, from, by, heap, place, order, first, to, via, cost, len, city, end, at, stop, change, rank, got } = M, own = i < 0 ? -1 : rank[i]; let size = 0, done = 0; d.fill(Infinity); place.fill(-1); got.fill(-1);
+  const up = v => { let x = place[v]; if (x < 0) x = size++; const c = d[v]; while (x) { const y = x - 1 >> 1, u = heap[y]; if (d[u] <= c) break; heap[x] = u; place[u] = x; x = y; } heap[x] = v; place[v] = x; };
+  for (const [v, c, l] of starts) if (c < d[v]) { d[v] = c; long[v] = l; from[v] = -1; up(v); }
+  while (size) {
+    const u = heap[0], z = heap[--size]; if (size) { const c = d[z]; let x = 0; for (;;) { let q = 2 * x + 1; if (q >= size) break; if (q + 1 < size && d[heap[q + 1]] < d[heap[q]]) q++; const v = heap[q]; if (d[v] >= c) break; heap[x] = v; place[v] = x; x = q; } heap[x] = z; place[z] = x; }
+    order[done++] = u; const c = d[u], t = city[u], on = t >= 0 && t !== i; if (from[u] >= 0) long[u] = long[from[u]] + (by[u] >= 0 ? len[by[u]] : 0); if (on && got[t] < 0) { got[t] = u; if (need && rank[t] > own && !--need) break; } if (on && end[u]) continue; const c1 = (on ? c + stop : c) + 1e-9;
+    for (let q = first[u], z = first[u + 1]; q < z; q++) { const v = to[q], x = c1 + cost[via[q]]; if (x < d[v]) { d[v] = x - 1e-9; from[v] = u; by[v] = via[q]; up(v); } }
+    if (on) { const all = at.get(t); if (all.length > 1) for (const v of all) if (c + change < d[v] - 1e-9) { d[v] = c + change; from[v] = u; by[v] = -1; up(v); } }
+  }
+  return done;
+}
+// o: { fares, fast, waves, quick, from, changed, extra, pairs }. from: an earlier answer, to start from how full its lines were; changed: the only player whose lines are others since then, and extra: a way of theirs to count as built.
+// quick: without feel, share and full. pairs: a player, for `trial`.
 function flows(S, o = {}) { // { income, upkeep, use: { hex side: how many }, full: [{ p, a, b, keys, full, cost }], served, share: [how well each city is served], feel(i, j), parts }
-  const U = TUNE, T = S.trade, m = S.map, f = facts(m), n = f.n, fares = o.fares || S.players.map(p => U.fares[p.fare]), fast = o.fast || S.players.map(p => p.trains), feels = fares.map((x, i) => (1 - U.price + U.price * x) * U.faster ** (fast[i] - 1)), id = new Map(), adj = [], hex = [], at = new Map(), edges = [], stop = U.stop * f.link, change = U.change * f.link;
-  const node = (h, p) => { const k = h * 32 + p; let i = id.get(k); if (i === undefined) { id.set(k, i = adj.length); adj.push([]); hex.push(h); const c = f.city[h]; if (c >= 0) { if (!at.has(c)) at.set(c, []); at.get(c).push(i); } } return i; }; // a hex for each company: changing is a step of its own
-  const income = S.players.map(() => 0), upkeep = S.players.map(() => 0);
-  const parts = S.players.map((_, p) => { let L; const was = o.from?.parts[p]; if (was && o.changed !== p) L = was.map(e => ({ ...e })); else { L = linesOf(S, p, o.changed === p ? o.extra : null); if (was) { const load = new Map(); for (const e of was) { if (e.ferry !== undefined) load.set('f' + e.ferry, e.sum); for (const k of e.keys) load.set(k, e.sum); } for (const e of L) { const k = e.ferry !== undefined ? 'f' + e.ferry : e.keys.find(k => load.has(k)); e.sum = load.get(k) || 0; } } }
-    for (const e of L) { const i = edges.length, a = node(e.a, p), b = node(e.b, p); edges.push(e); adj[a].push([b, i]); adj[b].push([a, i]); upkeep[p] += e.up; } return L; });
-  const N = adj.length, d = new Float64Array(N), long = new Float64Array(N), from = new Int32Array(N), by = new Int32Array(N), flow = new Float64Array(N), city = Int32Array.from(hex, h => f.city[h]), end = Uint8Array.from(hex, h => f.abroad[h]), waves = o.waves || (n > 150 ? 3 : U.waves), felt = o.quick ? null : new Float64Array(n * n).fill(Infinity), goes = new Float64Array(n), W = wants(S), might = W.city, all = W.all, cities = [...at]; let served = 0;
-  // the network in flat arrays, and a heap of nodes ordered by d: this runs hundreds of times in a bot's turn
-  const E = edges.length, first = new Int32Array(N + 1), nextTo = new Int32Array(2 * E), nextBy = new Int32Array(2 * E), cost = new Float64Array(E), len = Float64Array.from(edges, e => e.len), now = new Float64Array(E), heap = new Int32Array(N + 1), place = new Int32Array(N), order = new Int32Array(N);
-  { let q = 0; for (let v = 0; v < N; v++) { first[v] = q; for (const [u, e] of adj[v]) { nextTo[q] = u; nextBy[q++] = e; } } first[N] = q; }
-  let size = 0; const up = v => { let x = place[v]; if (x < 0) x = size++; const c = d[v]; while (x) { const y = x - 1 >> 1, u = heap[y]; if (d[u] <= c) break; heap[x] = u; place[u] = x; x = y; } heap[x] = v; place[v] = x; };
-  const pop = () => { const v = heap[0], z = heap[--size]; if (size) { const c = d[z]; let x = 0; for (;;) { let q = 2 * x + 1; if (q >= size) break; if (q + 1 < size && d[heap[q + 1]] < d[heap[q]]) q++; const u = heap[q]; if (d[u] >= c) break; heap[x] = u; place[u] = x; x = q; } heap[x] = z; place[z] = x; } return v; };
+  const U = TUNE, T = S.trade, f = facts(S.map), n = f.n, fares = o.fares || S.players.map(p => U.fares[p.fare]), fast = o.fast || S.players.map(p => p.trains), feels = fares.map((x, i) => (1 - U.price + U.price * x) * U.faster ** (fast[i] - 1)), income = S.players.map(() => 0), upkeep = S.players.map(() => 0);
+  const parts = S.players.map((_, p) => { const was = o.from?.parts[p]; if (was && o.changed !== p) return was.map(e => ({ ...e })); const L = linesOf(S, p, o.changed === p ? o.extra : null); if (was) loadFrom(L, was); return L; });
+  const M = netOf(S, parts, feels), { N, edges, d, long, from, by, order, cost, city } = M, flow = new Float64Array(N), now = new Float64Array(edges.length), waves = o.waves || (n > 150 ? 3 : U.waves), felt = o.quick ? null : new Float64Array(n * n).fill(Infinity), goes = new Float64Array(n), W = wants(S), cities = [...M.at].sort((a, b) => f.rank[a[0]] - f.rank[b[0]]), P = o.pairs, own = P === undefined ? null : new Float64Array(N), D = own && new Float64Array(n * n).fill(Infinity), mine = own && new Float64Array(n * n); let served = 0;
+  for (const e of edges) upkeep[e.p] += e.up;
   for (let wave = 1; wave <= waves; wave++) {
-    let went = 0; edges.forEach((e, i) => { const q = e.sum / e.room; cost[i] = e.len * feels[e.p] * e.old * (1 + Math.min(U.worst, U.crowd * q * q)); }); now.fill(0);
-    for (const [i, starts] of cities) {
-      d.fill(Infinity); from.fill(-1); flow.fill(0); place.fill(-1); let done = 0; const row = i * n;
-      for (const s of starts) { d[s] = 0; long[s] = 0; up(s); }
-      while (size) {
-        const u = pop(), c = d[u], t = city[u], on = t >= 0 && t !== i; order[done++] = u; if (end[u] && t !== i) continue; const c1 = on ? c + stop : c;
-        for (let q = first[u]; q < first[u + 1]; q++) { const v = nextTo[q], e = nextBy[q], x = c1 + cost[e]; if (x < d[v] - 1e-9) { d[v] = x; long[v] = long[u] + len[e]; from[v] = u; by[v] = e; up(v); } }
-        if (on) for (const v of at.get(t)) if (c + change < d[v] - 1e-9) { d[v] = c + change; long[v] = long[u]; from[v] = u; by[v] = -1; up(v); }
-      }
-      for (const [j, ends] of cities) if (j > i) { let v = ends[0]; for (const x of ends) if (d[x] < d[v]) v = x; if (d[v] === Infinity) continue; const w = W.of[row + j] * riders(d[v] / f.best[i * n + j]); if (felt && wave === waves) { felt[i * n + j] = felt[j * n + i] = d[v]; goes[i] += w; goes[j] += w; } flow[v] += w / long[v]; went += w; }
+    let went = 0; edges.forEach((e, i) => { cost[i] = feelOf(e, feels); }); now.fill(0);
+    for (let a = 0; a < cities.length - 1; a++) { // every pair once: the outermost cities first, so that later searches can stop early
+      const [i, starts] = cities[a], done = search(M, i, starts.map(v => [v, 0, 0]), cities.length - 1 - a), row = i * n; flow.fill(0); if (own) for (let x = 0; x < done; x++) { const v = order[x]; own[v] = from[v] < 0 ? 0 : own[from[v]] + (by[v] >= 0 && edges[by[v]].p === P ? edges[by[v]].len : 0); }
+      for (let b = a + 1; b < cities.length; b++) { const j = cities[b][0], v = M.got[j]; if (v < 0) continue; const w = W.of[row + j] * riders(d[v] / f.best[row + j]); if (felt && wave === waves) { felt[row + j] = felt[j * n + i] = d[v]; goes[i] += w; goes[j] += w; } if (own) { D[row + j] = D[j * n + i] = d[v]; mine[row + j] = mine[j * n + i] = w * own[v] / long[v]; } flow[v] += w / long[v]; went += w; }
       for (let x = done - 1; x >= 0; x--) { const v = order[x]; if (!flow[v] || from[v] < 0) continue; if (by[v] >= 0) now[by[v]] += flow[v]; flow[from[v]] += flow[v]; } // flow: money for each length of the way, at the usual fare
     }
     edges.forEach((e, i) => { e.sum += (now[i] - e.sum) / wave; }); served += (went - served) / wave;
   }
-  if (o.quick) { for (const e of edges) income[e.p] += e.sum * e.len * fares[e.p]; return { income, upkeep, parts }; }
-  const use = {}; for (const e of edges) { income[e.p] += e.sum * e.len * fares[e.p]; for (const k of e.keys) use[k] = (use[k] || 0) + e.sum; }
-  return { income, upkeep, parts, use, served: all ? served / all : 0, share: Array.from(goes, (x, i) => might[i] ? Math.min(1, x / might[i]) : 0), feel: (i, j) => felt[i * n + j],
+  for (const e of edges) income[e.p] += e.sum * e.len * fares[e.p]; if (o.quick) return { income, upkeep, parts, M, D, mine, fares };
+  const use = {}; for (const e of edges) for (const k of e.keys) use[k] = (use[k] || 0) + e.sum;
+  return { income, upkeep, parts, use, served: W.all ? served / W.all : 0, share: Array.from(goes, (x, i) => W.city[i] ? Math.min(1, x / W.city[i]) : 0), feel: (i, j) => felt[i * n + j], M, D, mine, fares,
     full: edges.filter(e => e.keys.some(k => !T.twice[of(k, e.p)])).map(e => ({ p: e.p, a: e.a, b: e.b, keys: e.keys, full: e.sum / e.room, cost: sum(e.keys.map(k => T.twice[of(k, e.p)] ? 0 : lengthOf(S, k))) })).sort((a, b) => b.full - a.full) };
+}
+function loadFrom(L, was) { // how full lines are, from how full they were
+  const load = new Map(); for (const e of was) { if (e.ferry !== undefined) load.set('f' + e.ferry, e.sum); for (const k of e.keys) load.set(k, e.sum); }
+  for (const e of L) { const k = e.ferry !== undefined ? 'f' + e.ferry : e.keys.find(k => load.has(k)); e.sum = load.get(k) || 0; }
+}
+// What a way not built yet would change in a player's income, by the trips that would use it: a few searches from the ends of the new track, not one from every city.
+// Q: flows(S, { pairs: p }). The same as counting all travellers once more, but for lines that get a new junction, whose halves are taken to be as they were together.
+function trial(S, p, w, Q) {
+  const f = facts(S.map), n = f.n, { M, D, mine } = Q, fresh = new Set(w.laid.map(([a, b]) => key(a, b))), sea = new Set(w.ferries.map(Number)), L = linesOf(S, p, w); loadFrom(L, Q.parts[p]);
+  const add = L.filter(e => e.ferry !== undefined ? sea.has(+e.ferry) : e.keys.some(k => fresh.has(k))), ends = [...new Set(add.flatMap(e => [e.a, e.b]))], k = ends.length, W = wants(S), served = new Set(M.at.keys()); if (!k) return 0;
+  const pass = ends.map(h => f.city[h] < 0 ? 0 : f.abroad[h] ? Infinity : M.stop), C = Array.from({ length: k }, () => new Float64Array(k).fill(Infinity)), Cl = C.map(() => new Float64Array(k)), Co = C.map(() => new Float64Array(k)), own = new Float64Array(M.N);
+  for (const h of ends) if (f.city[h] >= 0) served.add(f.city[h]); const cities = [...served], z = cities.length, reachD = [], reachL = [], reachO = [];
+  ends.forEach((h, x) => { // from each end over the network as it is
+    const c = f.city[h], v = M.id.get(h * 32 + p), starts = [], first = []; if (v !== undefined) starts.push([v, 0, 0]); if (c >= 0) for (const q of M.at.get(c) || []) if (q !== v) starts.push([q, M.change, 0]);
+    if (c < 0 && v === undefined) for (const e of Q.parts[p]) { let u = e.a, l = 0; for (const q of e.keys) { const i = q.indexOf('_'), a = +q.slice(0, i), b = +q.slice(i + 1); l += lengthOf(S, q); u = u === a ? b : a; if (u === h) { const cost = feelOf(e, M.feels), i = M.id.get(e.a * 32 + p), j = M.id.get(e.b * 32 + p); starts.push([i, cost * l / e.len, l], [j, cost * (e.len - l) / e.len, e.len - l]); first.push(i, j); break; } } if (starts.length) break; }
+    const done = search(M, c, starts), { d, long, from, by, order } = M; for (let y = 0; y < done; y++) { const u = order[y]; own[u] = from[u] < 0 ? long[u] : own[from[u]] + (by[u] >= 0 && M.edges[by[u]].p === p ? M.edges[by[u]].len : 0); }
+    const rd = new Float64Array(z).fill(Infinity), rl = new Float64Array(z), ro = new Float64Array(z); cities.forEach((i, y) => { if (i === c) { rd[y] = 0; return; } for (const u of M.at.get(i) || []) if (d[u] + pass[x] < rd[y]) { rd[y] = d[u] + pass[x]; rl[y] = long[u]; ro[y] = own[u]; } }); reachD.push(rd); reachL.push(rl); reachO.push(ro);
+    ends.forEach((g, y) => { if (g === h) return; const t = f.city[g], u = M.id.get(g * 32 + p); if (u !== undefined && d[u] < C[x][y]) { C[x][y] = d[u]; Cl[x][y] = long[u]; Co[x][y] = own[u]; } if (t >= 0) for (const q of M.at.get(t) || []) if (d[q] + M.change < C[x][y]) { C[x][y] = d[q] + M.change; Cl[x][y] = long[q]; Co[x][y] = own[q]; } });
+  });
+  for (const e of add) { const a = ends.indexOf(e.a), b = ends.indexOf(e.b), c = feelOf(e, M.feels); if (c < C[a][b]) { C[a][b] = C[b][a] = c; Cl[a][b] = Cl[b][a] = Co[a][b] = Co[b][a] = e.len; } }
+  for (let y = 0; y < k; y++) for (let a = 0; a < k; a++) if (a !== y) for (let b = 0; b < k; b++) if (b !== a && b !== y) { const c = C[a][y] + pass[y] + C[y][b]; if (c < C[a][b]) { C[a][b] = c; Cl[a][b] = Cl[a][y] + Cl[y][b]; Co[a][b] = Co[a][y] + Co[y][b]; } }
+  let more = 0; const gd = new Float64Array(k), gx = new Int32Array(k);
+  for (let i = 0; i < z; i++) {
+    let any = false; for (let y = 0; y < k; y++) { gd[y] = Infinity; for (let x = 0; x < k; x++) if (x !== y) { const c = reachD[x][i] + C[x][y]; if (c < gd[y]) { gd[y] = c; gx[y] = x; any = true; } } } if (!any) continue;
+    const row = cities[i] * n; for (let j = 0; j < z; j++) { if (j === i) continue; let b = Infinity, y = -1; for (let q = 0; q < k; q++) { const c = gd[q] + reachD[q][j]; if (c < b) { b = c; y = q; } } const at = row + cities[j]; if (y < 0 || b >= D[at] - 1e-9) continue;
+      const x = gx[y], long = reachL[x][i] + Cl[x][y] + reachL[y][j]; more += (W.of[at] * riders(b / f.best[at]) * (reachO[x][i] + Co[x][y] + reachO[y][j]) / long - mine[at]) / 2; } // both ways round come by: half each
+  }
+  return more * Q.fares[p];
 }
 
 // ---------- ideas: what is worth building. The panel shows them, and the bots choose from them ----------
@@ -195,9 +235,9 @@ const networkOf = (S, p) => { // the cities a player's own track and ferries rea
   for (const k in S.lines) if (S.lines[k].includes(p)) join(...k.split('_').map(Number)); for (const i in S.ferries) if (S.ferries[i] === p) join(S.map.ferries[i].path[0], S.map.ferries[i].path.at(-1));
   const g = new Map(); for (const h of up.keys()) if (f.city[h] >= 0) { const r = find(h); if (!g.has(r)) g.set(r, []); g.get(r).push(f.city[h]); } return [...g.values()].sort((a, b) => b.length - a.length);
 };
-function ideas(S, most = 12, F = flows(S), purse = Infinity) { // [{ from, to, way, gain, ... }], best first. gain: what it should bring until the end, less what it costs now
+function ideas(S, most = 12, F = flows(S, { pairs: S.turn }), purse = Infinity) { // [{ from, to, way, gain, ... }], best first. gain: what it should bring until the end, less what it costs now
   const p = S.turn, left = S.trade.rounds - S.round + 1, f = facts(S.map), out = [];
-  const base = flows(S, { from: F, waves: TUNE.guess, quick: true }), mine = networkOf(S, p).flat(), has = new Set(mine), big = f.n > 150, now = base.income[p] - base.upkeep[p], copy = TUNE.copy === p;
+  const mine = networkOf(S, p).flat(), has = new Set(mine), big = f.n > 150, copy = TUNE.copy === p;
   // what a pair of cities is worth to a new line: little where people travel well already, all of it where they cannot
   const open = (i, j) => { const x = F.feel(i, j), D = f.best[i * f.n + j]; return want(S, i, j) * (x === Infinity ? copy ? .3 : 1 : copy ? 2.5 : Math.min(.8, Math.max(.1, (x / D - .8) * .6))); };
   // from the own network to a city outside it, a short cut inside it, or a new start between any two cities: whoever is hemmed in goes elsewhere
@@ -212,7 +252,7 @@ function ideas(S, most = 12, F = flows(S), purse = Infinity) { // [{ from, to, w
     tries.push({ t, w, direct, q: t.v / (w.build + f.link / 2) });
   }
   for (const { t, w, direct } of tries.sort((a, b) => b.q - a.q).slice(0, most)) {
-    const G = flows(S, { from: F, changed: p, extra: w, waves: TUNE.guess, quick: true }), more = G.income[p] - G.upkeep[p] - now, each = more + .25 * Math.max(0, t.v * .8 - w.build * TUNE.upkeep - more) * !t.inside; out.push({ from: t.from, to: t.to, direct, way: w, more, each, gain: each * left - w.build });
+    const more = trial(S, p, w, F) - (w.build - sum(Object.values(w.cross))) * TUNE.upkeep, each = more + .25 * Math.max(0, t.v * .8 - w.build * TUNE.upkeep - more) * !t.inside; out.push({ from: t.from, to: t.to, direct, way: w, more, each, gain: each * left - w.build });
   }
   return out.sort((a, b) => b.gain / (b.way.build + f.link) - a.gain / (a.way.build + f.link));
 }
@@ -220,16 +260,16 @@ function ideas(S, most = 12, F = flows(S), purse = Infinity) { // [{ from, to, w
 // ---------- the bot: buys the best idea it can afford, as long as it should pay ----------
 function botTurn(S) {
   const T = S.trade, p = me(S), i = S.turn, left = T.rounds - S.round + 1, spend = c => { while (p.coins < c && canBorrow(S)) if (borrow(S)) break; return p.coins >= c; }, big = facts(S.map).n > 150;
-  let F = flows(S); const guess = o => flows(S, { from: F, waves: 2, quick: true, ...o }).income[i], again = changed => { F = flows(S, { from: F, changed, waves: 2 }); };
+  let F = flows(S, { pairs: i, waves: 3 }); const guess = o => flows(S, { from: F, waves: 2, quick: true, ...o }).income[i], again = changed => { F = flows(S, { from: F, changed, waves: 2, pairs: i }); as = null; }, same = () => as ??= guess({}); let as = null; // same: as things are, for comparing
   for (let k = 0; k < (big ? 2 : 5) && left > 2 && (p.coins > 1 || canBorrow(S)); k++) { const none = !networkOf(S, i).length, x = ideas(S, 9, F, p.coins + canBorrow(S)).filter(x => (none ? x.each > 0 : x.gain > x.way.build * .15) && x.way.build <= p.coins + canBorrow(S))[0]; if (!x || !none && x.way.build > p.coins && x.each * left < x.way.build * 1.6 || !spend(x.way.build)) break; build(S, x.way); again(i); say(S, i, `builds ${x.direct ? 'a direct line ' : ''}from ${name(S, x.from)} to ${name(S, x.to)} for ${x.way.build}`); }
   if (F.income[i] && (S.round % 2 === 1 || F.income[i] < (T.last?.income[i] || 0) * .8)) { const now = S.players.map(q => TUNE.fares[q.fare]), v = TUNE.fares.map(x => guess({ fares: now.map((y, q) => q === i ? x : y) })), k = TUNE.copy === i ? 0 : v.indexOf(Math.max(...v)); if (k !== p.fare) { p.fare = k; say(S, i, 'now asks ' + ['low', 'usual', 'high'][k] + ' fares'); again(); } }
-  for (let k = 0; k < 3; k++) { const x = F.full.find(x => x.p === i && x.full > .8 && x.cost <= p.coins); if (!x) break; const more = flows({ ...S, trade: { ...T, twice: { ...T.twice, ...Object.fromEntries(x.keys.map(e => [of(e, i), 1])) } } }, { from: F, changed: i, waves: 2, quick: true }).income[i] - guess({}); if ((more - x.cost * TUNE.upkeep) * left < x.cost * 1.2) break; double(S, x.keys); again(i); }
-  if (p.trains < TUNE.trains && p.coins >= trainPrice(S) && (guess({ fast: S.players.map((q, k) => q.trains + (k === i)) }) - guess({})) * left > trainPrice(S) * 1.2) buyTrain(S);
+  for (let k = 0; k < 3; k++) { const x = F.full.find(x => x.p === i && x.full > .8 && x.cost <= p.coins); if (!x) break; const more = flows({ ...S, trade: { ...T, twice: { ...T.twice, ...Object.fromEntries(x.keys.map(e => [of(e, i), 1])) } } }, { from: F, changed: i, waves: 2, quick: true }).income[i] - same(); if ((more - x.cost * TUNE.upkeep) * left < x.cost * 1.2) break; double(S, x.keys); again(i); }
+  if (p.trains < TUNE.trains && p.coins >= trainPrice(S) && (guess({ fast: S.players.map((q, k) => q.trains + (k === i)) }) - same()) * left > trainPrice(S) * 1.2) buyTrain(S);
   while (p.debt && p.coins > T.link * 2.5 && !repay(S)); if (left === 1) while (p.debt && !repay(S));
   return endTurn(S);
 }
 const check = S => { const T = S.trade, n = S.map.towns.length; for (const o of [T?.twice, T?.since]) for (const k in o || {}) if (!k.includes(':')) { if (S.lines[k]) o[of(k, S.lines[k][0])] = o[k]; delete o[k]; } // saved when each stretch had one owner
   // a saved game that fits its map
   return !!T && T.rounds > 0 && T.link > 0 && Array.isArray(T.order) && T.order.length === S.players.length && T.order.every(i => S.players[i]) && T.busy > 0 && Array.isArray(T.pull) && T.pull.length === n && T.pull.every(x => x > 0) && !!T.twice && !!T.since && S.players.every(p => [p.coins, p.debt, p.trains].every(Number.isFinite) && TUNE.fares[p.fare] > 0 && Array.isArray(p.worth)); };
-root.Trade = { TUNE, newTrade, facts, reach, wayTo, plan, withWay, draw, erase, ferry, build, double, fare, borrow, repay, credit, canBorrow, part, joined, lanes, suggested, loanSize, buyTrain, trainPrice, endTurn, want, flows, networkOf, ideas, botTurn, worth, check, over };
+root.Trade = { TUNE, newTrade, facts, reach, wayTo, plan, withWay, draw, erase, ferry, build, double, fare, borrow, repay, credit, trial, canBorrow, part, joined, lanes, suggested, loanSize, buyTrain, trainPrice, endTurn, want, flows, networkOf, ideas, botTurn, worth, check, over };
 })(globalThis);
