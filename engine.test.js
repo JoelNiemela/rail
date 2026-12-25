@@ -177,7 +177,11 @@ function rules() {
       const half = tree(T >> 1), whole = tree(T); assert.equal(whole.joined, T, name); assert(whole.length <= whole.par * 1.05, name); assert(whole.score > 1.5 * half.score && whole.score > 2 * full.score && half.score > 0, name);
     }
   }
-  huge(); console.log('rules ok');
+  huge(); networks(); console.log('rules ok');
+}
+function networks() { // the same counters with others at the table: each player's own track and ferries only
+  const Z = globalThis.Solo, m = R.PRESETS[0].map, S = R.newGame(m, { bots: [true, true, true], seed: 6 }); while (!S.ran) R.botStep(S);
+  S.players.forEach((_, i) => { const G = Z.newSolo(m); Z.lay(G, { lines: Object.keys(S.lines).filter(k => S.lines[k].includes(i)), ferries: Object.keys(S.ferries).filter(f => S.ferries[f] === i).map(Number) }); assert.deepEqual(Z.score(S, i), Z.score(G)); assert(Z.score(S, i).score > 0); });
 }
 function huge() { // boards of 300 cities and more: two dice, more rounds and races; a ferry may cross the board's edge
   const m = R.PRESETS.find(p => p.map.wrap).map, S = R.newGame(m, { bots: [true, true], seed: 4 }), w = m.w;

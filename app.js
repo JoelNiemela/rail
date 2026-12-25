@@ -259,6 +259,12 @@ const hidden = p => p.secret && S.winner < 0, botName = p => hidden(p) ? 'Random
 const seatTag = (p, i) => net ? i === net.seat ? 'you' : p.bot ? botName(p) : net.seats[i] === 'open' ? 'open seat' : '' : p.bot ? botName(p) : '';
 const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : S.rules.winAt > 0 && S.rules.races >= 200 ? 'first to ' + S.rules.winAt + ' coins' : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
+// Just for fun: each network measured as in single player, by the player's own track and ferries. Counted again only when it has changed.
+const nets = []; let netMap = null;
+const netOf = i => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; } let k = ''; for (const e in S.lines) if (S.lines[e].includes(i)) k += e + ' '; for (const f in S.ferries) if (S.ferries[f] === i) k += f + ' ';
+  return nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v; };
+const netBox = () => `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${S.players.map((p, i) => { const n = netOf(i);
+  return `<tr style="--c:var(--p${i})"><th scope="row"><i></i>${p.name}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. It does not affect who wins.</p></section>`;
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
@@ -400,7 +406,7 @@ function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
   if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  side.innerHTML = tab === 'play' && solo() ? soloBox() + setupBox() + onlineBox() + lookBox() + soloHow() : tab === 'play' ? scores() + turnBox() + raceBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
+  side.innerHTML = tab === 'play' && solo() ? soloBox() + setupBox() + onlineBox() + lookBox() + soloHow() : tab === 'play' ? scores() + turnBox() + raceBox() + netBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
   for (const id in keep) { const e = $('#' + id); if (e && (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === keep[id]))) e.value = keep[id]; }
   if (foc && foc !== 'cv') document.getElementById(foc)?.focus({ preventScroll: true }); else if (act_) side.querySelector(`[data-do="${act_}"]`)?.focus({ preventScroll: true });
