@@ -5,7 +5,7 @@
 // `ferries` sea routes hex by hex, `specials` the races to places off the map, `pairs` marks maps where small towns share a number,
 // `blocked` sides too wide to bridge, `soloStart` a city where either everyone starts or nobody does.
 // The layouts are David Watts' maps for Railway Rivals, Dampfross and Rail: the western USA and Germany from the Dampfross boards,
-// the others from his Railway Rivals sheets. For private testing: do not ship them.
+// the others from his Railway Rivals sheets. Poland and Africa are fan-made: other people drew them, and the publisher's list of July 1996 has neither. For private testing: do not ship them.
 (typeof window === 'undefined' ? globalThis : window).Rail.PRESETS.push({
   name: 'Western USA', map: {
     name: 'Western USA', w: 39, h: 35,
@@ -224,7 +224,7 @@
     specials: {per: [1,2],runs: [{name: 'Denmark',roll: '1G',to: [42,43,44,52]},{name: 'Poland',roll: '1U',to: [183,245,277,308,340,370,402,433,495,557,588,619]},{name: 'Czechoslovakia',roll: '2G',to: [834,861,862,863,864,890,891,892,922,953,984,1016,1017,1048,1049,1081,1082,1113]},{name: 'Austria',roll: '2U',to: [1145,1174,1175,1205,1234,1235,1266,1296,1328,1355,1356,1358,1379,1380,1381,1384,1385,1386,1388,1389]},{name: 'Switzerland',roll: '3G',to: [1340,1367,1368,1369,1370,1371,1372,1373]},{name: 'France',roll: '3U',to: [1023,1055,1086,1087,1119,1120,1150,1181,1211,1243,1273,1304,1335]},{name: 'Belgium or Luxemburg',roll: '4G',to: [868,930,961,992]},{name: 'Netherlands',roll: '4U',to: [344,374,375,404,436,466,497,527,528]},{name: 'Baltic Sea port (Rostock, Lübeck, Kiel)',roll: '5G',to: [176,203,107]},{name: 'Major port (Bremen or Hamburg)',roll: '5U',to: [350,262]},{name: 'Minor port (Emden, Wilhelmshaven, Bremerhaven or Brunsbüttelkoog)',roll: '6G',to: [283,285,258,167]},{name: 'Any port',roll: '6U',to: [176,203,107,350,262,283,285,258,167]}]}
   }
 }, {
-  name: 'Africa', map: {
+  name: 'Africa', kind: 'fan', credit: 'AFRICA. RR Map AF, Draft 1 (4/1/96), by David Oya. A map for Railway Rivals, a game by D.G. Watts.', map: {
     name: 'Africa', w: 41, h: 35,
     t: [
       '~~~~~~~~~~~~~~~~~~~~~~~~~......~~~~~~~~~~',
@@ -910,7 +910,7 @@
     specials: {per: [2,7],runs: [{name: 'Yugoslavia',roll: '1',to: [441,661,734,772,992,1292,1515]},{name: 'Austria',roll: '2',to: [211,251,252,326,403,440,441]},{name: 'Switzerland',roll: '3',to: [122,157,159,161,197,201,244,272,273,278]},{name: 'French mainland',roll: '4',to: [224,520,630,631]},{name: 'Southern Italy',roll: '5',to: [1570,1649,1651,1580]},{name: 'Sardegna (Olbia) or Corse (Bastia)',roll: '6',to: [1481,1040]}]}
   }
 }, {
-  name: 'Poland', map: {
+  name: 'Poland', kind: 'fan', credit: 'POLAND (PL). Drawn by Eric Brosius, 4 Feb 1996. A map for Railway Rivals, a game by D.G. Watts.', map: {
     name: 'Poland', w: 25, h: 31,
     t: [
       '....................~~~~~',
