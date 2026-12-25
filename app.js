@@ -15,7 +15,7 @@ const pack = () => { const { map, ...rest } = offline || S; return { S: rest, ma
 let saveT; const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
 function unpack(d) {
   const map = R.checkMap(d.map), g = JSON.parse(JSON.stringify(d.S ?? null), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
-  if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > 6 || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
+  if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > R.NAMES.length || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
   if (g.mode !== 'rail') throw Error('That game used the old Inkrail rules, which are gone.');
   const okAt = i => i === -1 || LANDAT(map, i);
   if (!g.players.every(p => okAt(p.at) && okAt(p.home)) || !Object.keys(g.lines).every(k => R.adjacent(map, ...k.split('_').map(Number)))) throw Error('The game does not fit its map.');
