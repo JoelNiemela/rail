@@ -50,30 +50,44 @@ function web(S, V) { // the hexes with track, numbered, and who joins them: smal
     if (port[h]) for (const c of I.sailing(S, h)) { const l = sail(S, c.path), t = 1 + (S.map.ferries[c.i].fee ?? S.rules.ferryFee); to.push(id[c.path.at(-1)]); len.push(l); who.push(1 << S.ferries[c.i]); toll.push(t); span = Math.max(span, l * 2 + t); }
     at[k + 1] = to.length;
   }
-  return { N, id, at, span, to: Int32Array.from(to), len: Int16Array.from(len), who: Int32Array.from(who), toll: Uint8Array.from(toll), D: new Int32Array(N * 2), mv: new Int16Array(N * 2), fee: new Uint16Array(N * 2), cnt: new Int32Array(N * 2), last: new Int8Array(N * 2) };
+  if (!V.stop) { V.stop = new Uint8Array(n); for (let i = 0; i < n; i++) V.stop[i] = V.town[i] | port[i]; for (const q of S.map.specials?.runs || []) for (const h of q.to) V.stop[h] = 1; }
+  const legs = new Int32Array(to.length * 4), here = new Int32Array(N); to.forEach((t, e) => { legs[e * 4] = t * 2; legs[e * 4 + 1] = len[e]; legs[e * 4 + 2] = who[e]; legs[e * 4 + 3] = toll[e]; }); // the same side by side, for ride
+  const seen = new Uint8Array(N), q = []; for (let k = 0; k < N; k++) if (!seen[k]) { let all = 0; seen[k] = 1; q.length = 0; q.push(k); for (const u of q) for (let e = at[u]; e < at[u + 1]; e++) { all |= who[e]; if (!seen[to[e]]) { seen[to[e]] = 1; q.push(to[e]); } } for (const u of q) here[u] = all; } // here: who has track anywhere on the network joined to a hex
+  return { N, id, at, span, legs, here, stop: Uint8Array.from(hexes, h => V.stop[h]), to: Int32Array.from(to), len: Int16Array.from(len), who: Int32Array.from(who), toll: Uint8Array.from(toll), D: new Int32Array(N * 2), mv: new Int16Array(N * 2), fee: new Uint16Array(N * 2), cnt: new Int32Array(N * 2), last: new Int8Array(N * 2) };
 }
+const VOID = 0x7fffffff;
 function ride(S, W, pi, src) { // moves and fees from src, [[node, moves, own track used]], to every numbered hex; state = node * 2, plus 1 once own track is used
-  const { at, to, len, who, toll, D, mv, fee, cnt, last } = W, bit = 1 << pi, cap = Math.min(31, S.rules.runFeeCap), rf = S.rules.runFee, np = S.players.length, many = np > 6; D.fill(1e9);
+  const { at, legs, D, mv, fee, cnt, last } = W, bit = 1 << pi, cap = Math.min(31, S.rules.runFeeCap), rf = S.rules.runFee, np = S.players.length, many = np > 6; D.fill(VOID);
   const slot = q => many ? 0 : (q > pi ? q - 1 : q) * 6; // cnt: hexes of each rival's track, six bits a rival, so that two ways can be added; with more than six at the table, only those of the rival being ridden on
-  let span = Math.ceil(W.span) + 1, left = 0, size = 0; for (const x of src) span = Math.max(span, x[1] * 2 + 1); const ring = 2 ** Math.ceil(Math.log2(span)), { head, tail, node, next } = bins(ring, to.length * 2 + src.length), hold = ring - 1; // no step is longer than the ring, so its bins never mix
-  const push = (t, d) => { const b = d & hold; node[size] = t; next[size] = -1; if (head[b] < 0) head[b] = size; else next[tail[b]] = size; tail[b] = size++; left++; };
-  for (const [k, m, own] of src) { const t = k * 2 + own, d = m * 2; if (d < D[t]) { D[t] = d; mv[t] = m; fee[t] = 0; cnt[t] = 0; last[t] = -1; push(t, d); } }
-  for (let d = 0; left; d++) { const b = d & hold; let i = head[b]; if (i < 0) continue; head[b] = -1;
+  let span = Math.ceil(W.span) + 1, left = 0, size = 0; for (const x of src) span = Math.max(span, x[1] * 2 + 1); const ring = 2 ** Math.ceil(Math.log2(span)), { head, tail, node, next } = bins(ring, legs.length / 2 + src.length), hold = ring - 1; // no step is longer than the ring, so its bins never mix
+  for (const [k, m, own] of src) { const t = k * 2 + own, d = m * 2; if (d < D[t]) { D[t] = d; mv[t] = m; fee[t] = 0; cnt[t] = 0; last[t] = -1; const b = d & hold; node[size] = t; next[size] = -1; if (head[b] < 0) head[b] = size; else next[tail[b]] = size; tail[b] = size++; left++; } }
+  let d = 0; for (; left; d++) { const b = d & hold; let i = head[b]; if (i < 0) continue; head[b] = -1;
     for (; i >= 0; i = next[i]) {
       left--; const s = node[i]; if (D[s] !== d) continue; const u = s >> 1, ms = mv[s], fs = fee[s], cs = cnt[s], was = last[s];
-      for (let e = at[u], z = at[u + 1]; e < z; e++) {
-        const w = who[e], l = len[e]; let t = to[e] * 2 + (s & 1), x = d + l * 2, f = fs, c = cs, q = -1;
-        if (toll[e]) { const y = w & bit ? 0 : toll[e] - 1; x += y; f += y; }
+      for (let e = at[u] * 4, z = at[u + 1] * 4; e < z; e += 4) {
+        const l = legs[e + 1], w = legs[e + 2]; let t = legs[e] | s & 1, x = d + l * 2, f = fs, c = cs, q = -1;
+        if (legs[e + 3]) { const y = w & bit ? 0 : legs[e + 3] - 1; x += y; f += y; }
         else if (w & bit) t |= 1;
         else {
           if (x + rf >= D[t]) continue;
           q = was; if (q < 0 || !(w >> q & 1)) { if (many) q = 31 - Math.clz32(w & -w); else { q = -1; let least = 99; for (let m = w; m; m &= m - 1) { const r = 31 - Math.clz32(m & -m), h = cs >> slot(r) & 63; if (h < least) { least = h; q = r; } } } }
           const y = was === q ? 1 : 2, held = (many && y === 2 ? 0 : cs >> slot(q) & 63) + y; if (held * rf > cap) continue; x += y * rf; f += y * rf; c = many ? held : cs + (y << slot(q));
         }
-        if (x < D[t]) { D[t] = x; mv[t] = ms + l; fee[t] = f; cnt[t] = c; last[t] = q; push(t, x); }
+        if (x < D[t]) { D[t] = x; mv[t] = ms + l; fee[t] = f; cnt[t] = c; last[t] = q; const b = x & hold; node[size] = t; next[size] = -1; if (head[b] < 0) head[b] = size; else next[tail[b]] = size; tail[b] = size++; left++; } // written out: this is where most of the time goes
       }
     }
   }
+  W.far = d;
+}
+// A ride is kept until a new line could change it. low: its length to every state then; to a hex that had no track yet, and is no town or port, at most the length. New lines that only lead
+// to such hexes change nothing at the towns, nor do those that are no shorter than a way already there. A length as short as the old one counts as a change: which of the two came first would matter.
+const NO = 65535, work = [];
+function holds(W, q, low, n0, stop, lines, rf) {
+  const { at, to, len, who, toll } = W; if (n0 < 0 || W.N * 2 > low.length) return false;
+  const pass = (u, e) => { const own = who[e] >> q & 1, v = to[e], by = toll[e], c = len[e] * 2 + (own ? 0 : by ? by - 1 : rf); for (let s = 0; s < 2; s++) { const d = low[u * 2 + s]; if (d === NO) continue; const t = v * 2 + (by ? s : s | own), x = d + c; if (x > low[t]) continue; if (v < n0 || stop[v]) return false; if (x < low[t]) { low[t] = x; work.push(v); } } return true; };
+  work.length = 0; for (const [p, a, b, e, f] of lines) if ((p === q || toll[e] || !(who[e] >> q & 1)) && !(pass(a, e) && pass(b, f))) return false;
+  while (work.length) { const u = work.pop(); for (let e = at[u]; e < at[u + 1]; e++) if (!pass(u, e)) return false; }
+  return true;
 }
 const FAR = 999, BEAT = new Float32Array(256 * 64); for (let a = 0; a < 256; a++) for (let d = 0; d < 64; d++) BEAT[a * 64 + d] = 1 / (1 + Math.exp(-(d - 32) / (1.2 + Math.sqrt(a) * .55)));
 const beat = (a, b) => b >= FAR ? 1 : BEAT[Math.min(255, a) * 64 + Math.max(0, Math.min(63, b - a + 32))]; // chance that a train with a moves to go is in before one with b
@@ -86,7 +100,7 @@ function look(S) { // everything worth knowing about this board, worked out when
   const used = new Set(S.used), w = T.map(t => nos(t).reduce((s, x) => s + !used.has(x), 0)), sum = w.reduce((a, b) => a + b, 0), foes = S.players.map((_, q) => q).filter(q => q !== pi), leader = foes.reduce((a, b) => b < 0 || a >= 0 && S.players[a].coins >= S.players[b].coins ? a : b, -1);
   const by = Math.ceil(N / SET.towns), pick = i => w[i] && (i + S.round + S.ran) % by === 0, every = m.specials?.per ? m.specials.per[1] / m.specials.per[0] : S.rules.specialEvery || 3.5;
   const slot = new Int32Array(N).fill(-1), rows = []; for (let i = 0; i < N; i++) if (pick(i)) slot[i] = rows.push(i) - 1; const P = rows.length; // tables have a row for each of these towns
-  const board = JSON.stringify([S.ferries || 0, S.rules]), reaches = [], nears = [], tables = [], paths = () => ({ P: trail(V) }), kept = board + open + '/' + rows, blank = () => ({ mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) });
+  const board = JSON.stringify([S.map.ferryBuildOn && S.ferries || 0, S.rules]), reaches = [], nears = [], tables = [], paths = () => ({ P: trail(V) }), kept = board + open + '/' + rows, blank = () => ({ mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) });
   let W = null; const L = {
     redo() { reaches[pi] = undefined; nears.length = 0; }, // my own way costs something else to me now
     k, S, pi, n: np, me: S.players[pi], late: !!S.late, rand: () => rand(S), w, leader, lead: leader < 0 ? 0 : S.players[pi].coins - S.players[leader].coins, used: all ? 1 - sum / all : 0,
@@ -111,12 +125,20 @@ function look(S) { // everything worth knowing about this board, worked out when
     pick: i => by < 2 || pick(i),
     get web() { return W ||= web(S, V); },
     row(q, src, out) { // moves and fees to every town and open special race, best over a race's exits
-      const W = L.web; ride(S, W, q, src); const get = (h, j) => { const s = W.id[h] * 2 + 1; if (s < 0 || W.D[s] >= 1e9) return; if (W.mv[s] + W.fee[s] / 2 < out.mv[j] + out.fee[j] / 2) { out.mv[j] = W.mv[s]; out.fee[j] = W.fee[s]; out.cnt[j] = W.cnt[s]; } };
+      const W = L.web; ride(S, W, q, src); const get = (h, j) => { const s = W.id[h] * 2 + 1; if (s < 0 || W.D[s] === VOID) return; if (W.mv[s] + W.fee[s] / 2 < out.mv[j] + out.fee[j] / 2) { out.mv[j] = W.mv[s]; out.fee[j] = W.fee[s]; out.cnt[j] = W.cnt[s]; } };
       out.mv.fill(FAR); for (let j = 0; j < N; j++) get(T[j].at, j); open.forEach((x, k) => { for (const h of runs[x].to) get(h, N + k); }); return out;
     },
     table: q => tables[q] ||= (() => { // the same from every town; on boards with very many from some of them, others the next time
-      const t = { mv: new Int16Array(P * C).fill(FAR), fee: new Uint16Array(P * C), cnt: new Int32Array(P * C), has: new Uint8Array(P) }, W = L.web;
-      rows.forEach((i, r) => { const k = W.id[T[i].at], a = r * C, z = a + C; if (k >= 0) { t.has[r] = 1; L.row(q, [[k, 0, 0]], { mv: t.mv.subarray(a, z), fee: t.fee.subarray(a, z), cnt: t.cnt.subarray(a, z) }); } });
+      const W = L.web, all = V.tables ||= [], n = P * C, log = V.log; let t = all[q]; if (t?.mv.length !== n) t = all[q] = { mv: new Int16Array(n), fee: new Uint16Array(n), cnt: new Int32Array(n), has: new Uint8Array(P), n0: new Int32Array(P), low: [] };
+      const F = S.ferries || {}, old = t.key === kept && Object.keys(t.fleet).every(i => F[i] === t.fleet[i]), lines = []; const tolls = (a, b) => { const out = []; for (let e = W.at[a]; e < W.at[a + 1]; e++) if (W.toll[e] && W.to[e] === b) out.push(e); return out; };
+      if (old) for (const i in F) if (!(i in t.fleet)) { const { path } = m.ferries[i], a = W.id[path[0]], b = W.id[path.at(-1)]; for (const e of tolls(a, b)) for (const f of tolls(b, a)) lines.push([F[i], a, b, e, f]); }
+      if (old) for (let i = t.at; i < log.length; i += 3) { const a = W.id[log[i]], b = W.id[log[i + 1]], find = (a, b) => { let e = W.at[a]; while (W.to[e] !== b || W.toll[e]) e++; return e; }; lines.push([log[i + 2], a, b, find(a, b), find(b, a)]); }
+      t.key = kept; t.at = log.length; t.fleet = { ...F };
+      rows.forEach((i, r) => {
+        const k = W.id[T[i].at], a = r * C, z = a + C; if (old && t.has[r] && holds(W, q, t.low[r], t.n0[r], W.stop, lines, S.rules.runFee)) return;
+        const mv = t.mv.subarray(a, z), fee = t.fee.subarray(a, z).fill(0), cnt = t.cnt.subarray(a, z).fill(0); t.has[r] = k >= 0 && W.here[k] >> q & 1; if (!t.has[r]) { mv.fill(FAR); return; } // no way without own track
+        L.row(q, [[k, 0, 0]], { mv, fee, cnt }); const m = W.N * 2, D = W.D; let low = t.low[r]; if (!(low?.length >= m)) low = t.low[r] = new Uint16Array(m + 400); low.fill(NO, m); low.set(D); t.n0[r] = W.far < 65000 ? W.N : -1; // no way is NO there too: its lower half
+      });
       return t;
     })(),
     get odds() { return memo('odds', () => { // how often each pair may still be called
