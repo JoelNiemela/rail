@@ -23,7 +23,7 @@ for (const p of Object.values(P)) for (const u of p.up) P[u].kids.push(p.id);
 const live = id => P[id].maps.length > 0 || P[id].kids.some(live);
 const count = id => { const seen = new Set(), go = i => { P[i].maps.forEach(c => seen.add(c.value)); P[i].kids.forEach(go); }; go(id); return seen.size; };
 const kids = id => P[id].kids.filter(live);
-const small = ids => ids.sort((a, b) => area(P[a].box) - area(P[b].box))[0];
+const small = ids => ids.sort((a, b) => P[a].iso.length - P[b].iso.length || area(P[a].box) - area(P[b].box))[0];
 const placeOf = c => Object.keys(P).find(id => P[id].maps.includes(c));
 const pathTo = id => { const a = []; for (let p = P[id]; p; p = P[p.up[0]]) a.unshift(p.id); return a; };
 // a click on a country opens the smallest place here that has it, or else the smallest anywhere
@@ -88,9 +88,14 @@ function labels(ids) { // names that would cover another move up or down a line 
   }
   return h;
 }
+function tints(ids) { // 1 to 5: each group of countries takes the tint whose nearest use is farthest off; single countries keep the plain one
+  const mid = k => [(P[k].box[0] + P[k].box[2]) / 2, (P[k].box[1] + P[k].box[3]) / 2], out = {};
+  for (const k of ids.sort((a, b) => P[a].box[0] - P[b].box[0])) { const far = t => Math.min(1e9, ...Object.keys(out).filter(o => out[o] === t).map(o => Math.hypot(mid(o)[0] - mid(k)[0], mid(o)[1] - mid(k)[1]))); out[k] = [1, 2, 3, 4, 5].reduce((a, b) => far(b) > far(a) ? b : a); }
+  return out;
+}
 function draw() {
-  const p = P[here], ks = kids(here), open = new Set(ks.flatMap(k => P[k].iso)), inside = new Set(p.iso);
-  dlg.querySelectorAll('#lands path').forEach(n => { const k = n.dataset.iso; n.setAttribute('class', open.has(k) ? 'open' : inside.has(k) ? 'in' : ''); });
+  const p = P[here], ks = kids(here), open = new Set(ks.flatMap(k => P[k].iso)), inside = new Set(p.iso), group = [...new Set([...open].map(byCountry))].filter(k => k && P[k].iso.length > 1), tint = tints(group); // places of several countries each get a tint
+  dlg.querySelectorAll('#lands path').forEach(n => { const k = n.dataset.iso; const to = open.has(k) && byCountry(k); n.setAttribute('class', open.has(k) ? 'open' + (to && P[to].iso.length > 1 ? ' t' + tint[to] : '') : inside.has(k) ? 'in' : ''); });
   const wide = ks.filter(k => ks.some(o => o !== k && P[o].iso.length && P[o].iso.every(c => P[k].iso.includes(c)) && P[o].iso.length < P[k].iso.length)); // named in the list only, as smaller places share its ground
   $('#marks').innerHTML = (p.shape.length ? `<path class="self" d="${p.shape.map(line).join('')}"/>` : '') + [...ks].sort((a, b) => area(P[b].box) - area(P[a].box)).map((k, n) => { const q = P[k], b = q.box; return (q.iso.length ? '' : q.shape.length ? `<path data-place="${k}" class="${q.shape.length > 1 ? 't' + n % 4 : ''}" d="${q.shape.map(line).join('')}"/>` : `<rect data-place="${k}" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/>`); }).join('')
     + labels(ks.filter(k => !wide.includes(k)));
