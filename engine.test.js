@@ -2,7 +2,7 @@
 // node engine.test.js rules    only the rules
 // node engine.test.js 2|3|4    only bot games with that many players, to run side by side
 
-require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); if (require('fs').existsSync(__dirname + '/local-maps.js')) require('./local-maps.js'); require('./real-maps.js'); require('./solo.js');
+require('./engine.js'); require('./maps.js'); require('./fan-maps.js'); require('./real-maps.js'); require('./solo.js');
 if (process.argv[2] === 'rules') require('./wip-maps.js'); // maps in progress must be sound, but play no test games
 const assert = require('assert'), R = globalThis.Rail, P = R.PRESETS[0], arg = process.argv[2];
 function rules() {

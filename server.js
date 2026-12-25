@@ -4,8 +4,7 @@
 // engine as the browser, and sends the new state to everyone watching. Bots play here, not in the browser.
 // The random seed never leaves the server, so nobody can work out the dice in advance.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
-// The maps, in the order index.html loads them: a browser asks for a map by its place in the list. Maps kept on one machine only are neither loaded nor served.
-const PRIVATE = 'local-maps.js';
+// The maps, in the order index.html loads them: a browser asks for a map by its place in the list. Private maps, in ../rail-maps, come after these: they are not loaded here, and are served to this computer only.
 for (const f of ['engine', 'maps', 'fan-maps', 'real-maps', 'wip-maps']) require('./' + f + '.js');
 const R = globalThis.Rail;
 
@@ -106,11 +105,13 @@ function act(room, { token, action, args }) {
 // ---------- http ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 const json = (res, code, d) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(d)); };
+const PRIVATE = '/rail-maps/rail-maps.js', here = req => /^(::ffff:)?127\.|^::1$/.test(req.socket.remoteAddress || '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '') && !req.headers['x-forwarded-for'] && !req.headers.forwarded; // a tunnel or proxy also calls from this computer
 function file(name, req, res) { // only the game's own pages, scripts and styles, from this folder
+  const own = name === PRIVATE && here(req);
   name = name === '/' ? 'index.html' : name.slice(1);
   const type = TYPES[path.extname(name)];
-  if (req.method !== 'GET' || !type || name === PRIVATE || !/^[\w-][\w.-]*$/.test(name)) { res.writeHead(404); return res.end('Not found'); }
-  fs.readFile(path.join(__dirname, name), (e, d) => {
+  if (req.method !== 'GET' || !type || !own && !/^[\w-][\w.-]*$/.test(name)) { res.writeHead(404); return res.end('Not found'); }
+  fs.readFile(path.join(__dirname, own ? '..' : '', name), (e, d) => {
     if (e) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(d);
   });

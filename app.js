@@ -135,7 +135,7 @@ async function take(i) { // sit down in an open seat, or come back to one this b
 }
 async function hostGame() {
   setSeats(); const v = newMap ?? inPlay();
-  const map = v === 'r' ? 'r' : v.startsWith('p:') ? +v.slice(2) : v.startsWith('s:') ? R.checkMap(MAPS()[v.slice(2)]) : S.map;
+  const own = v.startsWith('p:') && R.PRESETS[v.slice(2)], map = v === 'r' ? 'r' : own ? own.kind === 'private' ? own.map : +v.slice(2) /* the server has no private maps, so it is sent one */ : v.startsWith('s:') ? R.checkMap(MAPS()[v.slice(2)]) : S.map;
   const d = await api('rooms', { seats: setup.seats, map, mapName: Number.isInteger(map) ? R.PRESETS[map].name : '', rules: setup.rules, ruleset: setup.ruleset });
   keepKey(d.room, d.seat, d.token); connect(d.room, d.seat);
 }
@@ -293,7 +293,7 @@ const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') &
 let newMap = null; // null until chosen, then follows the map in play
 const layouts = new WeakMap(), layout = m => { let t = layouts.get(m); if (!t) layouts.set(m, t = JSON.stringify({ ...R.checkMap(m), name: '' })); return t; }; // worked out once for each map, as the panel asks at every move
 const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
-const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress']]; // a preset with no kind is official
+const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress'], ['private', 'Private maps']]; // a preset with no kind is official
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
   return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
     + `<optgroup label="Other">${opts([['r', 'Random map'], ...saved.map(n => ['s:' + n, 'Saved: ' + n])], v)}</optgroup>`; };

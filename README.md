@@ -91,7 +91,7 @@ The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `
 | `solo.js` | Single player: its rules and scoring |
 | `maps.js` | Maps based on the published boards |
 | `fan-maps.js` | Fan-made maps, each with its designer's credit and licence |
-| `local-maps.js` | Optional and not in the repository: further maps of your own, in the same form, loaded if the file exists |
+| `../rail-maps/rail-maps.js` | Optional and not in the repository: private maps in a folder beside this one, loaded if it exists and listed as "Private maps". The server hands it only to the computer it runs on |
 | `real-maps.js` | Generated maps, computed from real geographical data |
 | `REAL-MAPS.md` | Sources, rules and coordinates for those maps |
 | `picker.js` | The map picker: the zooming world map |

@@ -1,4 +1,2 @@
 # Third-party photos and rules text, kept locally only
 reference/
-# Extra maps kept on this machine only (no licence to share them); loaded by index.html when present
-local-maps.js

@@ -2,7 +2,7 @@
 (root => {
 const { PLACES, MAPS } = root.ATLAS, OUT = root.OUTLINE, $ = q => dlg.querySelector(q);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KIND = { official: 'official', fan: 'fan-made', made: 'generated', wip: 'work in progress' };
+const KIND = { official: 'official', fan: 'fan-made', made: 'generated', wip: 'work in progress', private: 'private' };
 const MX = lon => lon, MY = lat => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI; // Mercator, so shapes hold at every zoom
 const P = {}; // id -> { id, name, up: [ids], iso: [codes], box, kids: [ids], maps: [choices] }
 const still = matchMedia('(prefers-reduced-motion: reduce)');

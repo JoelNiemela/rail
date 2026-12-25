@@ -17,7 +17,8 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
   assert.equal((await post('rooms', { seats: ['human', 'bot'], map: 'r', rules: { races: 99, first: 30, nonsense: 1 } })).seat, 0);
   // the browser and the server must have the same maps in the same order
   const page = await (await fetch(base + '/')).text(), scripts = [...page.matchAll(/<script src="([\w-]*maps\.js)"/g)].map(x => x[1]);
-  assert.deepEqual(scripts.filter(f => f !== 'local-maps.js'), ['maps.js', 'fan-maps.js', 'real-maps.js', 'wip-maps.js']); assert.equal(await status('/local-maps.js'), 404);
+  assert.deepEqual(scripts, ['maps.js', 'fan-maps.js', 'real-maps.js', 'wip-maps.js']); assert.match(page, /\.\.\/rail-maps\/rail-maps\.js/); assert.equal(await status('/rail-maps/rail-maps.js'), require('fs').existsSync(__dirname + '/../rail-maps/rail-maps.js') ? 200 : 404); assert.equal(await status('/rail-maps/README.md'), 404);
+  assert.equal((await fetch(base + '/rail-maps/rail-maps.js', { headers: { 'x-forwarded-for': '192.0.2.1' } })).status, 404);
   assert.match((await post('rooms', { seats: ['human', 'bot'], map: 1, mapName: R.PRESETS[0].name })).error, /another list of maps/);
   assert(!(await post('rooms', { seats: ['human', 'bot'], map: R.PRESETS.length - 1, mapName: R.PRESETS.at(-1).name })).error);
   // both rulebooks, six players, and maps with ferries
