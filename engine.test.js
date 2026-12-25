@@ -177,7 +177,7 @@ function rules() {
       const half = tree(T >> 1), whole = tree(T); assert.equal(whole.joined, T, name); assert(whole.length <= whole.par * 1.05, name); assert(whole.score > 1.5 * half.score && whole.score > 2 * full.score && half.score > 0, name);
     }
   }
-  console.log('rules ok');
+  huge(); console.log('rules ok');
 }
 function huge() { // boards of 300 cities and more: two dice, more rounds and races; a ferry may cross the board's edge
   const m = R.PRESETS.find(p => p.map.wrap).map, S = R.newGame(m, { bots: [true, true], seed: 4 }), w = m.w;
