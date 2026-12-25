@@ -81,6 +81,7 @@ function rules() {
   // broad rivers cost more to bridge
   fm = R.checkMap({ ...sea(), desert: [[4, 5], [9, 3], 'x'] }); assert.deepEqual(fm.desert, [[4, 5]]); assert.deepEqual([R.trackCost(fm, 4, 5) - R.trackCost(sea(), 4, 5), R.trackCost(fm, 5, 6) - R.trackCost(sea(), 5, 6), R.trackCost(R.cloneMap(fm), 4, 5) - R.trackCost(sea(), 4, 5)], [2, 1, 2]); // desert: one more for each half hex
   fm = R.checkMap({ ...sea(), rivers: ['4_5', '5_6'], wide: ['5_6', '6_7'] }); assert.deepEqual(fm.wide, ['5_6']); assert.deepEqual([R.trackCost(fm, 4, 5), R.trackCost(fm, 5, 6), R.trackCost(fm, 6, 7)], [3, 5, 1]);
+  fm = R.checkMap({ ...fm, costs: { river: 1, wide: 3, other: 9 } }); assert.deepEqual(fm.costs, { river: 1, wide: 3 }); assert.deepEqual([R.trackCost(fm, 4, 5), R.trackCost(R.cloneMap(fm), 5, 6)], [2, 4]); // a map may set its own river prices
   // where two ferry routes meet at sea nobody changes ship, and only the owner of the ferry used is paid
   { // A (0) and B (16) in the west, C (7) in the east; the ferries A-C and B-C share hexes 1 to 6. D (40) has track to B
     const x = R.checkMap({ name: 'Crossing', w: 8, h: 6, t: '.~~~~~~.' + '~~~~~~~~' + '.~~~~~~~' + '........'.repeat(3), rivers: [], towns: [{ at: 0, name: 'A', nos: [11] }, { at: 7, name: 'C', nos: [12] }, { at: 16, name: 'B', nos: [13] }, { at: 40, name: 'D', nos: [14] }], ferries: [{ name: 'A - C', path: [0, 1, 2, 3, 4, 5, 6, 7] }, { name: 'B - C', path: [16, 8, 1, 2, 3, 4, 5, 6, 7] }] });

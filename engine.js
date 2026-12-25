@@ -56,14 +56,14 @@ const LAND = '.M';
 function trackCost(m, a, b, R = RULES) {
   const f = x => m.t[x] === '.' ? R.plain : m.t[x] === 'M' ? R.mountain : Infinity;
   if (m.blocked?.length && blockedSet(m).has(key(a, b))) return Infinity; // an estuary too wide to bridge
-  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * (m.wide?.length && wideSet(m).has(key(a, b)) ? R.wideRiver ?? 4 : R.river) + (m.desert ? (isDesert(m, a) + isDesert(m, b)) * (R.desert ?? 1) : 0);
+  return Math.max(f(a), f(b)) + (m.t[a] === 'M' && m.t[b] === 'M' ? R.ridge : 0) + (m.riverSet || riverSet(m)).has(key(a, b)) * (m.wide?.length && wideSet(m).has(key(a, b)) ? m.costs?.wide ?? R.wideRiver ?? 4 : m.costs?.river ?? R.river) + (m.desert ? (isDesert(m, a) + isDesert(m, b)) * (R.desert ?? 1) : 0);
 }
 const blocks = new WeakMap(), blockedSet = m => { let s = blocks.get(m); if (!s) { s = new Set(m.blocked); blocks.set(m, s); } return s; };
 const wides = new WeakMap(), wideSet = m => { let s = wides.get(m); if (!s) { s = new Set(m.wide); wides.set(m, s); } return s; }; // river sides that are broad and cost more to bridge
 const sands = new WeakMap(), isDesert = (m, i) => { if (!m.desert) return false; let s = sands.get(m); if (!s) { s = new Set(m.desert.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))); sands.set(m, s); } return s.has(i) && m.t[i] === '.'; }; // desert or swamp: dearer to build on, no slower to cross
 const rivers = new WeakMap();
 function riverSet(m) { let s = rivers.get(m); if (!s || s.src !== m.rivers) { s = new Set(m.rivers); s.src = m.rivers; rivers.set(m, s); } return s; }
-const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked', 'ferryBuildOn', 'wide', 'desert'];
+const EXTRA = ['ports', 'ferries', 'specials', 'soloStart', 'notes', 'pairs', 'blocked', 'ferryBuildOn', 'wide', 'desert', 'costs'];
 const cloneMap = m => ({ name: m.name, ...Object.fromEntries(EXTRA.filter(k => m[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(m[k]))])), ...(m.starts && { starts: [...m.starts] }), ...(m.abroad && { abroad: m.abroad.map(r => [...r]) }), w: m.w, h: m.h, t: m.t, rivers: [...m.rivers], towns: m.towns.map(t => ({ ...t, ...(t.nos && { nos: [...t.nos] }) })) });
 
 function checkMap(x) {
@@ -87,6 +87,7 @@ function checkMap(x) {
   if (townAt(m, x.soloStart)) m.soloStart = x.soloStart;
   if (Array.isArray(x.blocked)) { m.blocked = []; for (const k of x.blocked) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b)) m.blocked.push(key(a, b)); } }
   if (Array.isArray(x.wide)) { m.wide = []; for (const k of x.wide) { const [a, b] = String(k).split('_').map(Number); if (adjacent(m, a, b) && m.rivers.includes(key(a, b))) m.wide.push(key(a, b)); } if (!m.wide.length) delete m.wide; }
+  if (x.costs && typeof x.costs === 'object') { const c = Object.fromEntries(['river', 'wide'].filter(k => Number.isInteger(x.costs[k]) && x.costs[k] >= 0 && x.costs[k] <= 20).map(k => [k, x.costs[k]])); if (Object.keys(c).length) m.costs = c; } // the sheet's own extra for a river and a broad river
   if (Array.isArray(x.desert)) { m.desert = x.desert.filter(r => Array.isArray(r) && r.length === 2 && r.every(i => Number.isInteger(i) && i >= 0 && i < w * h) && r[0] <= r[1]).map(r => [r[0], r[1]]); if (!m.desert.length) delete m.desert; } // runs of hexes, first to last
   if (x.pairs) m.pairs = true;
   if (x.ferryBuildOn && m.ferries?.length) m.ferryBuildOn = true; // a ferry's owner may build on from its far port // minor towns share a station number, two by two

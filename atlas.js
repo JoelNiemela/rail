@@ -109,6 +109,7 @@ MAPS: {
   'Queensland': 'australia',
   'Central Asia (Whyte)': 'centralAsia',
   'East Africa (Whyte)': 'eastAfrica',
-  'Nigeria (Whyte)': 'nigeria'
+  'Nigeria (Whyte)': 'nigeria',
+  'Afghani-Paki-Stan': 'southAsia'
 }
 };
