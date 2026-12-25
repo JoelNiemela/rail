@@ -236,16 +236,11 @@ function soloDrag(h) { // one stroke is one step of undo
 const soloHints = () => { const i = tool !== 'draw' ? -1 : down ? from : hover ? hover.i : -1; return i < 0 ? [] : R.neighbours(S.map)[i].filter(j => j >= 0 && !S.lines[R.key(i, j)] && !Solo.allowed(S.map, i, j)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j), ok: true })); };
 
 // ---------- Passengers (called trade here): a prototype of a game about money. Rules in trade.js, panel in trade-ui.js ----------
-const trade = () => !!S.trade, TU = globalThis.TradeUI({ S: () => S, tip: () => hist.at(-1), hist: () => hist, act: (f, hard) => act(f, hard), snap: () => snap(), push: h => { hist.push(h); if (hist.length > 400) hist.shift(); redo = []; }, say: (t, bad) => say(t, bad), esc, btn: (...x) => btn(...x), render: () => render(), paint: () => paint(), pct: x => pct(x) });
-let tradeT = 0;
+const trade = () => !!S.trade, TU = globalThis.TradeUI({ S: () => S, tip: () => hist.at(-1), hist: () => hist, act: (f, hard) => act(f, hard), snap: () => snap(), push: h => { hist.push(h); if (hist.length > 400) hist.shift(); redo = []; }, say: (t, bad) => say(t, bad), esc, btn: (...x) => btn(...x), render: () => render(), paint: () => paint(), pct: x => pct(x), keep: () => { fresh = true; render(); }, ideas: then => Think.ideas.ask('ideas', snap().j, S.map, (j, err) => then(err ? [] : JSON.parse(j).found)) });
 function startTrade(map) {
   leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
   S = Trade.newTrade(R.cloneMap(map), { bots: setup.seats.map(x => x !== 'human'), seed: setup.seed | 0, rounds: setup.tradeRounds | 0 });
   hist = []; redo = []; from = last = -1; tab = 'play'; TU.reset(); if (newMap !== 'r') newMap = null; render();
-}
-function tradeLoop() { // a bot plays its whole turn at once
-  clearTimeout(tradeT); if (net || !trade() || Trade.over(S) || !S.players[S.turn].bot || tab === 'map' || document.hidden) return;
-  const s = S, tip = hist.at(-1); tradeT = setTimeout(() => { if (S !== s || hist.at(-1) !== tip) return tradeLoop(); act(() => Trade.botTurn(S), true); render(); }, Math.max(60, opt.delay * 6 / Math.max(3, S.players.length)));
 }
 
 const newSeed = () => 1 + Math.floor(Math.random() * 999999); let seedSet = false; // a seed typed in counts for the next game; otherwise each game gets a new one
@@ -280,11 +275,10 @@ function think(kind, now) { // now: by a button, whatever is on hold
 }
 function botLoop() {
   clearTimeout(timer);
-  if (S.trade) { if (ask) { ask = null; Think.bots.stop(); } return tradeLoop(); }
-  const off = net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden;
+  const off = net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots && !S.trade || tab === 'map' || document.hidden;
   if (ask && (net || !asked() || off && !ask.now)) { ask = null; Think.bots.stop(); }
-  if (!ask) { if (off) return; think('step'); }
-  if (ask.j) timer = setTimeout(answer, ask.now ? 0 : ask.at + opt.delay * Math.min(1, 6 / S.players.length) - performance.now()); // quicker at a crowded table
+  if (!ask) { if (off) return; think(S.trade ? 'trade' : 'step'); } // in Passengers a bot plays its whole turn at once
+  if (ask.j) timer = setTimeout(answer, ask.now ? 0 : ask.at + opt.delay * Math.min(S.trade ? 2 : 1, 6 / S.players.length) - performance.now()); // quicker at a crowded table
 }
 function answer() {
   if (!ask || !asked()) return botLoop();

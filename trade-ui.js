@@ -3,13 +3,18 @@
 const T = root.Trade, R = root.Rail, Solo = root.Solo;
 root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say, esc, btn, opts, render, paint, pct }
   const { esc, btn, say } = a, S = () => a.S(), city = c => esc(S().map.towns[c].name), arrow = (x, y) => city(x) + ' – ' + city(y);
-  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, port = -1, asked = null, memo = { tip: 0 };
+  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, port = -1, asked = null, shade = null, memo = { tip: 0 };
   const mine = () => !T.over(S()) && !S().players[S().turn].bot;
   const once = (k, fn) => { const s = S(), tip = a.tip(); if (memo.s !== s || memo.tip !== tip || memo.turn !== s.turn || memo.lap !== s.trade.lap) memo = { s, tip, turn: s.turn, lap: s.trade.lap }; return k in memo ? memo[k] : (memo[k] = fn()); }; // worked out once until something changes
-  const flows = () => once('flows', () => T.flows(S())), ideas = () => once('ideas', () => T.ideas(S(), 10)), net = (F, i) => F.income[i] - F.upkeep[i];
+  const flows = () => once('flows', () => T.flows(S())), net = (F, i) => F.income[i] - F.upkeep[i];
   function chosen() { // what is picked, with the way there and what it would change
     if (!sel || sel.to < 0) return null;
     return once('plan' + [sel.from, sel.to, +!!sel.direct], () => { const s = S(), f = T.facts(s.map), D = f.best[sel.from * f.n + sel.to], w = T.plan(s, s.turn, sel.from, sel.to, !!sel.direct), q = { ...sel, way: w, felt: flows().feel(sel.from, sel.to) / D }; if (w) { const G = T.flows(T.withWay(s, w)); q.more = net(G, s.turn) - net(flows(), s.turn); q.then = G.feel(sel.from, sel.to) / D; } return q; });
+  }
+  let late = null; // ideas come from the worker (think.js); until they do, those before stand, if it is still the same turn
+  function ideas() {
+    once('asked', () => { const m = memo; a.ideas(x => { if (memo !== m) return; m.ideas = x; late = { s: m.s, turn: m.turn, x }; a.keep(); }); return true; }); // keep: the message stays
+    return memo.ideas || (late && late.s.players === S().players && late.turn === S().turn ? late.x : null);
   }
   const crowded = () => flows().full.filter(x => x.p === S().turn && x.full >= .8).slice(0, 4);
 
@@ -44,7 +49,7 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   const end = h => { const c = T.facts(S().map).city[h]; return c >= 0 ? city(c) : 'junction'; };
   function list() {
     const s = S(), I = ideas(), is = x => sel && sel.from === x.from && sel.to === x.to && !!sel.direct === !!x.direct, full = crowded();
-    return [`<section><h2>Lines worth a look</h2>${I.filter(x => x.each >= .05).slice(0, 8).map(x => row([x.from, x.to, x.direct ? 1 : 0], arrow(x.from, x.to), '+' + x.each.toFixed(1), `a round, roughly; ${x.direct ? 'direct; ' : ''}new track ${x.way.build}`, is(x))).join('') || '<p class="soft">Nothing worth it is in reach.</p>'}<p class="soft">Tap any two cities on the board to plan another.</p></section>`, full.length ? `<section><h2>Your fullest lines</h2>${full.map((x, i) => `<button class="offer" data-do="tDouble" data-v="${i}" ${x.cost > s.players[s.turn].coins ? 'disabled' : ''}><span>${end(x.a)} – ${end(x.b)}</span><b>${a.pct(x.full)}</b><span class="soft">full; tap to lay a second track for ${x.cost}</span></button>`).join('')}</section>` : '', ferries()]; // each its own part: the page updates one box for each
+    return [`<section><h2>Lines worth a look</h2>${!I ? '<p class="soft">Looking…</p>' : I.filter(x => x.each >= .05).slice(0, 8).map(x => row([x.from, x.to, x.direct ? 1 : 0], arrow(x.from, x.to), '+' + x.each.toFixed(1), `a round, roughly; ${x.direct ? 'direct; ' : ''}new track ${x.way.build}`, is(x))).join('') || '<p class="soft">Nothing worth it is in reach.</p>'}<p class="soft">Tap any two cities on the board to plan another.</p></section>`, full.length ? `<section><h2>Your fullest lines</h2>${full.map((x, i) => `<button class="offer" data-do="tDouble" data-v="${i}" ${x.cost > s.players[s.turn].coins ? 'disabled' : ''}><span>${end(x.a)} – ${end(x.b)}</span><b>${a.pct(x.full)}</b><span class="soft">full; tap to lay a second track for ${x.cost}</span></button>`).join('')}</section>` : '', ferries()]; // each its own part: the page updates one box for each
   }
   const chart = () => { const s = S(), n = s.players[0].worth.length; if (n < 2) return ''; const all = s.players.flatMap(p => p.worth), lo = Math.min(0, ...all), hi = Math.max(1, ...all), x = i => 4 + i / (n - 1) * 292, y = v => 96 - (v - lo) / (hi - lo) * 90;
     return `<section><details id="tMoney" ${T.over(s) ? 'open' : ''}><summary>Money over time</summary><svg viewBox="0 0 300 100" role="img" aria-label="Coins less debt after each round, up to ${hi}" style="width:100%"><path d="M4 ${y(0)}H296" stroke="var(--rule)"/>${s.players.map((p, i) => `<polyline points="${p.worth.map((v, k) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--p${i})" stroke-width="2.5"/>`).join('')}</svg><p class="soft">Coins less debt, after each round. The top is ${hi}.</p></details></section>`; };
@@ -72,7 +77,8 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   const paint = v => {
     const s = S(), q = mine() && chosen(), t = {}; if (sel && mine()) { t[s.map.towns[sel.from].at] = 1; if (sel.to >= 0) t[s.map.towns[sel.to].at] = 1; }
     const x = { ...v, targets: t, routes: q?.way ? [[s.turn, q.way.path]] : null };
-    if (traffic) x.traffic = flows().use; x.twice = s.trade.twice;
+    if (traffic) { if (!drew || !shade) shade = flows().use; x.traffic = shade; } // not counted anew at every step of a stroke
+    x.twice = s.trade.twice;
     if (mine() && v.hover >= 0 && s.map.t[v.hover] !== '~' && !erasing) x.hints = R.neighbours(s.map)[v.hover].filter(j => j >= 0 && !Solo.allowed(s.map, v.hover, j) && !s.lines[R.key(v.hover, j)]?.includes(s.turn) && !(s.lines[R.key(v.hover, j)]?.length >= T.lanes(s))).map(j => { const c = R.trackCost(s.map, v.hover, j); return { a: v.hover, b: j, c, ok: c <= s.players[s.turn].coins }; });
     return x;
   };
@@ -96,7 +102,7 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
     if (err) say(err, true); else if (done) say('You have ' + s.players[s.turn].coins + ' coins left.'); if (done && !drew) { drew = true; a.push(before); } a.paint();
   }
   function lift() {
-    const s = S(), h = first >= 0 && !drew && last === first && port < 0 ? first : -1, c = h < 0 ? -1 : T.facts(s.map).city[h]; first = last = -1; before = null; if (c < 0) { if (h >= 0 && mine() && from(h).length) { asked = from(h); sel = null; } return; }
+    const s = S(), h = first >= 0 && !drew && last === first && port < 0 ? first : -1, c = h < 0 ? -1 : T.facts(s.map).city[h]; if (drew) { drew = false; memo = { tip: 0 }; } first = last = -1; before = null; if (c < 0) { if (h >= 0 && mine() && from(h).length) { asked = from(h); sel = null; } return; }
     sel = !sel || sel.to >= 0 ? { from: c, to: -1 } : sel.from === c ? null : { from: sel.from, to: c };
   }
 

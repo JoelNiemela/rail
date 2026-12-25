@@ -1,10 +1,12 @@
 // Bots think in a worker beside the page, so that the page never waits for them. This file is both sides: the page asks, the worker answers.
-// It holds no rules: a job only calls R.botStep. Load it before engine.js (see `source`). Where there is no worker, the same jobs run on the page, in pieces.
+// It holds no rules: a job only calls R.botStep, or in Passengers what trade.js has for it. Load it before engine.js (see `source`). Where there is no worker, the same jobs run on the page, in pieces.
 (function think(root) {
-const now = () => performance.now(), FILES = ['engine.js', 'bot-styles.js', 'bots.js'];
+const now = () => performance.now(), FILES = ['engine.js', 'bot-styles.js', 'bots.js', 'solo.js', 'trade.js'];
 
 // ---------- jobs: each is a function that goes on until a time, and says whether it is done ----------
 const JOBS = {
+  trade: S => () => { root.Trade.botTurn(S); return true; }, // a whole turn in Passengers
+  ideas: S => () => { S.found = root.Trade.ideas(S, 10); return true; }, // lines worth a look, for a person
   step: S => () => { root.Rail.botStep(S); return true; },
   turn: S => { const t = S.turn, r = S.round, home = S.phase === 'home'; let k = 0;
     return end => { for (;;) { root.Rail.botStep(S); if (k++ >= 400 || S.phase === 'over' || S.turn !== t || S.round !== r || (S.phase === 'home') !== home) return true; if (now() > end) return false; } }; },
@@ -62,7 +64,7 @@ function listen(o, name, then) {
 }
 function hire() {
   if (root.location.protocol !== 'file:') return new Worker('think.js');
-  const s = [source.Rail, source.STYLES, source.botStep]; if (!s.every(x => /^\(?root\)? *=>/.test(x))) return null;
+  const s = [source.Rail, source.STYLES, source.botStep, source.Solo, source.Trade]; if (!s.every(x => /^\(?root\)? *=>/.test(x))) return null;
   return new Worker(URL.createObjectURL(new Blob([...s, think].map(f => '(' + f + ')(globalThis);\n'), { type: 'text/javascript' })));
 }
 function desk() { // one worker, hired at the first question, and the question it is at
@@ -82,7 +84,7 @@ function desk() { // one worker, hired at the first question, and the question i
   };
 }
 
-if (root.document) { root.Think = { bots: desk(), sims: desk() }; if (root.location.protocol === 'file:') listen(root, 'Rail', R => { listen(R, 'STYLES'); listen(R, 'botStep'); }); }
+if (root.document) { root.Think = { bots: desk(), sims: desk(), ideas: desk() }; if (root.location.protocol === 'file:') listen(root, 'Rail', R => { listen(R, 'STYLES'); listen(R, 'botStep'); }), listen(root, 'Solo'), listen(root, 'Trade'); }
 else if (root.importScripts) { if (!root.Rail) root.importScripts(...FILES); root.onmessage = (f => e => f(e.data))(side(a => root.postMessage(a))); }
 else root.Think = { side };
 })(globalThis);
