@@ -193,6 +193,13 @@ function huge() { // boards of 300 cities and more: two dice, more rounds and ra
   assert(m.ferries.some(f => f.path.some((h, k) => k && f.path[k - 1] % w === 0 && h === f.path[k - 1] + w - 1 || k && h % w === 0 && f.path[k - 1] === h + w - 1)));
   assert.equal(R.checkMap({ ...m, wrap: undefined }).ferries.length < m.ferries.length, true);
   while (S.phase !== 'act') R.botStep(S); assert.equal(S.dice.length, 2); assert.equal(R.me(S).ink, S.dice[0] + S.dice[1]);
+  // three dice for a train, and higher prizes and fees, unless the caller has numbers of its own; elsewhere as ever
+  const of = (map, o) => { const r = R.newGame(map, { bots: [true, true], ...o }).rules; return [r.raceDice, r.runFeeCap, r.first, r.second, r.ferryCost].join(); }, small = R.PRESETS[0].map;
+  for (const ruleset of ['laurin', 'schmidt', 'basic']) { assert.equal(of(m, { ruleset }), '3,30,40,20,10'); assert.equal(of(small, { ruleset }), '1,10,20,10,6'); }
+  assert.equal(of(m, { rules: { first: 25, raceDice: 2 } }), '2,30,25,20,10'); assert.equal(of(m, { rules: { dice: 1 } }), '1,10,20,10,6'); assert.equal(of(small, { rules: { dice: 2 } }), '1,10,20,10,6');
+  const way = Array.from({ length: 30 }, (_, i) => 41 + i), L = R.newGame({ ...R.blankMap(40, 6), towns: [41, 70, 150].map((at, i) => ({ at, name: 'ABC'[i] })) }, { bots: [false, false], rules: { raceDice: 3 } });
+  const go = f => { L.players[0].at = way[0]; L.force = [f]; L.phase = 'run'; L.turn = 0; L.race = { from: way[0], to: way.at(-1), nos: [11, 12], order: [0, 1], i: 0, round: 1, fin: [], run: [0, 1].map(p => ({ p, path: way, k: 0, half: 0, left: -1 })) }; assert.equal(R.runRoll(L), ''); };
+  go(4); assert.deepEqual(L.dice, [4, 4, 4]); assert.equal(L.race.run[0].k, 12); go(0); assert.equal(L.dice.length, 3); assert.equal(L.race.run[0].k, L.dice[0] + L.dice[1] + L.dice[2]);
 }
 function basic(seed, n, m) { // the basic game: numbers repeat, and a balance ends it
   const S = R.newGame(m, { bots: Array(n).fill(true), seed, ruleset: 'basic' }); let k = 0; while (S.phase !== 'over') { assert(++k < 20000, 'stuck'); R.botStep(S); }

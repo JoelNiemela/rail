@@ -4,19 +4,19 @@
 const RULES = {
   startCoins: 20, linkBonus: 6, plain: 1, mountain: 3, ridge: 2, river: 2,
   joinFee: 1, sideFee: 2, cityFee: 3, leave: 3,
-  races: 18, dice: 1, rounds: 90, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10,
+  races: 18, dice: 1, raceDice: 1, rounds: 90, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10,
   ferryCost: 6, ferryFee: 5, seaTurn: 1, wideRiver: 4, desert: 1, specialEvery: 3.5, minorBonus: 3,
   ownDie: 0, lastCity: 0, buildIncome: 0, winAt: 0, repeat: 0
 };
 // The two rulebooks on offer. Laurin's (1993) is the base; Schmidt's (1984) is the one Alga's Rail was made from.
 const RULESETS = { laurin: {}, schmidt: { leave: 0, lastCity: 2, minRun: 6, buildEvery: 1, buildIncome: 1, ownDie: 1, ferryFee: 3, seaTurn: 0, specialEvery: 4 } };
 RULESETS.basic = { ...RULESETS.schmidt, races: 200, repeat: 1, winAt: -1 }; // the same rulebook's basic game: no fixed number of races, so any station can come up again
-const goalFor = (n, towns) => (n < 4 ? 250 : n === 4 ? 225 : 200) + 5 * Math.ceil(9 * Math.max(0, towns - 36) / n / 5); // its balance to reach; more on boards larger than any it was made for, where linking cities alone would reach it
+const goalFor = (n, towns, prizes = 1) => (n < 4 ? 250 : n === 4 ? 225 : 200) * prizes + 5 * Math.ceil(9 * Math.max(0, towns - 36) / n / 5); // its balance to reach; more on boards larger than any it was made for, where linking cities alone would reach it, and where prizes are higher
 const RULESET_NAMES = { laurin: 'Laurin (1993)', schmidt: 'Schmidt and Alga (1984)', basic: 'Schmidt, basic game (1984)' };
 const RULE_TEXT = {
   startCoins: 'Starting money', linkBonus: 'First to a city', plain: 'Track: plain', mountain: 'Track: into or out of mountains', ridge: 'Extra: mountain to mountain', river: 'Extra: river',
   joinFee: 'Fee: joining a rival', sideFee: 'Fee: alongside, per half hex', cityFee: 'Fee: alongside, city to city', leave: 'Cities left when building ends',
-  dice: 'Dice for building', rounds: 'Last building round', races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then',
+  dice: 'Dice for building', raceDice: 'Dice for a train', rounds: 'Last building round', races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then',
   wideRiver: 'Extra: broad river', desert: 'Extra: each half hex of desert or swamp', ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
   ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)', repeat: 'Station numbers can come up again (1 = yes)'
 };
@@ -257,8 +257,10 @@ function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, rulese
   rules = { ...RULESETS[ruleset], ...rules };
   const r = { ...RULES, ...rules }, sp = map.specials, size = map.towns.length;
   if (!('dice' in rules)) r.dice = Math.max(1, Math.round(size / 200)); // boards of 300 cities and more: two dice to build with, more races, and time for two players to finish
-  if (!('rounds' in rules)) r.rounds = Math.max(RULES.rounds, Math.ceil(1.3 * size / r.dice / bots.length));
-  if (r.winAt < 0) r.winAt = goalFor(bots.length, map.towns.length);
+  const huge = Math.round(size / 200) > 1 && r.dice > 1, set = (k, v) => { if (huge && !(k in rules)) r[k] = v; }; // ways are long there: trains go by more dice, and more may be paid and won
+  set('raceDice', r.dice + 1); set('runFeeCap', 30); set('first', 40); set('second', 20); set('ferryCost', 10); // dearer ferries, so that nobody buys them all
+  if (!('rounds' in rules)) r.rounds = Math.max(RULES.rounds, Math.ceil((huge && bots.length < 3 ? 1.5 : 1.3) * size / r.dice / bots.length));
+  if (r.winAt < 0) r.winAt = goalFor(bots.length, size, huge ? (r.first + r.second) / (RULES.first + RULES.second) : 1);
   if (sp && !('races' in rules)) r.races = RULES.races + Math.ceil(Math.min(6, sp.runs.length) / 2) + Math.round(Math.max(0, size - 200) / 9); // a special race uses one station number, not two: 15 usual races and 6 special ones
   const S = {
     mode: 'rail', ruleset, map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
@@ -536,15 +538,15 @@ function enter(S, path) { // path from routes(), or null to sit out
 }
 function prize(S, pi, n, why) { S.players[pi].coins += n; S.players[pi].won += why !== 'comes second'; say(S, pi, why + ', +' + n + ' coins'); }
 function settle(S) { S.race = null; S.dice = null; S.phase = 'enter'; afterRace(S); }
-function runRoll(S) { // one die moves the train along its declared route
+function runRoll(S) { // one die, or several on very large boards, moves the train along its declared route
   if (S.phase !== 'run') return 'No race is running.';
-  const q = S.race, x = q.run.find(y => y.p === S.turn), v = d6(S), p = me(S); let n = v - (sea(S, x.path[x.k]) ? S.rules.seaTurn || 0 : 0); // a turn begun at sea loses one
+  const q = S.race, x = q.run.find(y => y.p === S.turn), dice = Array.from({ length: S.rules.raceDice || 1 }, () => d6(S)), v = dice.reduce((a, b) => a + b, 0), p = me(S); let n = v - (sea(S, x.path[x.k]) ? S.rules.seaTurn || 0 : 0); // a turn begun at sea loses one
   while (n > 0 && x.k < x.path.length - 1) {
     const c = step(S, x.path[x.k], x.path[x.k + 1]) - x.half;
     if (n < c) { x.half += Math.max(0, n); n = 0; break; } // waits on the hex border
     n -= c; x.half = 0; x.k++; const e = key(x.path[x.k - 1], x.path[x.k]); S.use[e] = (S.use[e] || 0) + 1;
   }
-  p.at = x.path[x.k]; S.dice = [v];
+  p.at = x.path[x.k]; S.dice = dice;
   if (x.k === x.path.length - 1) { n = Math.max(0, n); x.left = n; q.fin.push({ p: S.turn, round: q.round, left: n }); }
   say(S, S.turn, 'rolled ' + v + (x.left >= 0 ? ' and arrives in ' + (q.name || townName(S.map, x.path.at(-1))) + ' with ' + n + ' to spare' : ''));
   const next = q.run.slice(q.i + 1).findIndex(y => y.left < 0);
