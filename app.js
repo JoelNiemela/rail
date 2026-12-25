@@ -1,6 +1,6 @@
 // Inkrail interface: play controls, test tools and the map editor.
 {
-const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv');
+const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, Think = globalThis.Think, $ = s => document.querySelector(s), cv = $('#cv');
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
@@ -243,10 +243,25 @@ function prompt_() {
   return { home: n + ': pick a starting city. Several players may share one.', roll: n + (S.rules.ownDie ? ': roll the die to build.' : ': roll the die. Everyone builds with the same number.'), act: n + ': drag from hex to hex to build track.',
     enter: n + ': choose a route, or click track to go a different way.', run: n + ': roll to move your train.' }[S.phase];
 }
+// Bots think beside the page (think.js). `ask` is the question on its way: what comes of this state. Whatever changes the game meanwhile, or pushes to `hist`, makes the answer void.
+let ask = null;
+const asked = () => ask.S === S && ask.tip === hist.at(-1);
+function think(kind, now) { // now: by a button, whatever is on hold
+  if (ask && asked() && ask.kind === kind) { if (ask.now) ask.more++; else ask.now = now; return; }
+  const h = snap(), a = ask = { kind, now, more: 0, S, h, tip: hist.at(-1), at: performance.now(), j: '' };
+  Think.bots.ask(kind, h.j, S.map, (j, err) => { if (ask !== a) return; if (err) { ask = null; return say(err, true); } a.j = j; botLoop(); });
+}
 function botLoop() {
   clearTimeout(timer);
-  if (net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden) return;
-  timer = setTimeout(() => { act(() => { R.botStep(S); return ''; }, true); render(); }, opt.delay * Math.min(1, 6 / S.players.length)); // quicker at a crowded table
+  const off = net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden;
+  if (ask && (net || !asked() || off && !ask.now)) { ask = null; Think.bots.stop(); }
+  if (!ask) { if (off) return; think('step'); }
+  if (ask.j) timer = setTimeout(answer, ask.now ? 0 : ask.at + opt.delay * Math.min(1, 6 / S.players.length) - performance.now()); // quicker at a crowded table
+}
+function answer() {
+  if (!ask || !asked()) return botLoop();
+  const { kind, more, h, j } = ask; ask = null; h.hard = true; hist.push(h); if (hist.length > 400) hist.shift(); redo = [];
+  S = { ...JSON.parse(j), map: h.map }; if (more) { think(kind, true); ask.more = more - 1; } render();
 }
 // ---------- templates ----------
 const pips = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -533,29 +548,12 @@ cv.addEventListener('pointerleave', () => { if (!down) { hover = null; paint(); 
 function runSim() {
   const n = Math.min(500, Math.max(1, $('#sn').value | 0)), p = Math.min(R.NAMES.length, Math.max(2, $('#sp').value | 0)), bad = R.mapProblems(S.map, p);
   if (bad.length) return say(bad[0], true);
-  sim = { on: true, n, p, done: 0, rounds: 0, del: 0, fees: 0, wins: Array(p).fill(0), kinds: R.BOTS.map(() => [0, 0]) }; simHeat = {};
-  const o = sim, map = S.map, rules = { ...S.rules };
-  const K = R.BOTS.length, gcd = (a, b) => b ? gcd(b, a % b) : a, steps = R.BOTS.map((_, i) => i).filter(i => gcd(i, K) === 1);
-  const kind = seat => (o.done + seat * steps[Math.floor(o.done / K) % steps.length]) % K; // every kind of bot takes every seat equally often, and meets every other
-  let g = null, drawn = 0;
-  const work = () => {
-    if (!o.on || sim !== o) return;
-    const end = performance.now() + 40;
-    while (performance.now() < end && o.done < n) {
-      g ||= R.newGame(map, { bots: o.wins.map((_, i) => R.BOTS[kind(i)].id), seed: 1000 + o.done, rules });
-      do R.botStep(g); while (g.phase !== 'over' && performance.now() < end);
-      if (g.phase !== 'over') continue;
-      for (let i = 0; i < p; i++) { const w = o.kinds[kind(i)]; w[0]++; if (i === g.winner) w[1]++; }
-      o.done++; o.rounds += g.round; o.wins[g.winner]++;
-      for (const q of g.players) { o.del += q.won; o.fees += q.fees; }
-      for (const k in g.use) simHeat[k] = (simHeat[k] || 0) + g.use[k];
-      g = null;
-    }
-    if (o.done >= n) o.on = false;
-    if (!o.on || performance.now() - drawn > 600) { drawn = performance.now(); if (tab === 'test' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) panel(); paint(); }
-    if (o.on) setTimeout(work, 0); else if (tab === 'test') panel();
-  };
-  panel(); work();
+  const o = sim = { on: true, n, p, done: 0, rounds: 0, del: 0, fees: 0, wins: Array(p).fill(0), kinds: R.BOTS.map(() => [0, 0]), heat: {}, rules: { ...S.rules } }; simHeat = {};
+  Think.sims.ask('sim', JSON.stringify(o), S.map, (j, err) => { // news now and then, and at the end
+    if (sim !== o || !o.on) return; if (err) { o.on = false; say(err, true); } else { Object.assign(o, JSON.parse(j)); simHeat = o.heat; }
+    if (tab === 'test' && (!o.on || !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))) panel(); paint();
+  });
+  panel();
 }
 
 // ---------- buttons ----------
@@ -584,10 +582,8 @@ const DO = {
   raceRoll: () => go('runRoll'), route: v => { choice = +v; }, viaOff: () => { via = -1; choice = 0; },
   enter: () => { const o = R.routes(S, S.turn, via)[choice]; via = -1; choice = 0; if (o) go('enter', [o.path]); else say('Pick a route first.', true); }, sitOut: () => { via = -1; choice = 0; go('enter', [null]); },
   atlas: openAtlas, release: () => { opt.holdBots = false; },
-  botStep: () => { act(() => { R.botStep(S); return ''; }, true); }, 
-  botTurn: () => { act(() => { const t = S.turn, r = S.round, ph = S.phase === 'home'; let k = 0; do R.botStep(S); while (k++ < 400 && S.phase !== 'over' && S.turn === t && S.round === r && (S.phase === 'home') === ph); return ''; }, true); },
-  botGame: () => { act(() => { const to = S.extra ? S.ran + S.rules.buildEvery : Infinity; let k = 0; while (S.phase !== 'over' && S.ran < to && k++ < 40000) R.botStep(S); return ''; }, true); },
-  ruleReset: () => { act(() => { S.rules = { ...R.RULES }; return ''; }); setup.rules = {}; }, sim: runSim, simStop: () => { sim.on = false; },
+  botStep: () => think('step', true), botTurn: () => think('turn', true), botGame: () => { think('game', true); say('Bots are playing to the end.'); },
+  ruleReset: () => { act(() => { S.rules = { ...R.RULES }; return ''; }); setup.rules = {}; }, sim: runSim, simStop: () => { sim.on = false; Think.sims.stop(); },
   stateOut: () => copy(JSON.stringify({ S: pack().S, map: S.map }), '#sj'),
   stateIn: () => { const h = snap(); unpack(JSON.parse($('#sj').value)); hist.push(h); redo = []; opt.holdBots = true; say('Loaded. Bots are on hold.'); },
   brush: v => { brush = v; }, mapUndo: () => { draft = mapHist.pop() || draft; }, blank: () => { markMap(); draft = R.blankMap(gen.w, gen.h); say('Cleared. Undo brings the old map back.'); },
