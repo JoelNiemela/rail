@@ -121,7 +121,7 @@ function thumb(cv, m, W, H0) { // a small picture of a map, at most W by H0
   cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = col('sea'); g.fillRect(0, 0, w, h);
   const xy = i => { const r = Math.floor(i / m.w); return [s * Q * (i % m.w + .5 + (r & 1) / 2), s * (1 + 1.5 * r)]; }, abroad = new Set((m.abroad || []).flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)));
   const fill = { '.': col('sheet'), M: '#b5793a' }, grey = col('dot');
-  for (let i = 0; i < m.t.length; i++) if (m.t[i] !== '~') { const [x, y] = xy(i); g.fillStyle = abroad.has(i) ? grey : fill[m.t[i]]; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(Math.PI / 3 * k + Math.PI / 6) * s * 1.05, y + Math.sin(Math.PI / 3 * k + Math.PI / 6) * s * 1.05); g.fill(); }
+  for (let i = 0; i < m.t.length; i++) if (m.t[i] !== '~') { const [x, y] = xy(i); g.fillStyle = abroad.has(i) ? grey : root.Rail.isDesert(m, i) ? '#ecd48c' : fill[m.t[i]]; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(Math.PI / 3 * k + Math.PI / 6) * s * 1.05, y + Math.sin(Math.PI / 3 * k + Math.PI / 6) * s * 1.05); g.fill(); }
   g.strokeStyle = col('river'); g.lineWidth = Math.max(1, s * .3); g.beginPath();
   for (const k of m.rivers) { const [a, b] = k.split('_').map(Number), [x, y] = xy(a), [u, v] = xy(b), dx = (u - x) / Q / 2, dy = (v - y) / Q / 2; g.moveTo((x + u) / 2 - dy, (y + v) / 2 + dx); g.lineTo((x + u) / 2 + dy, (y + v) / 2 - dx); } g.stroke();
   g.strokeStyle = col('ink'); g.lineWidth = 1; for (const f of m.ferries || []) { g.beginPath(); f.path.forEach(i => g.lineTo(...xy(i))); g.stroke(); }

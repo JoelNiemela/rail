@@ -79,6 +79,7 @@ function rules() {
   R.enter(S, r[0].path); R.enter(S, R.routes(S)[0].path); assert.equal(S.phase, 'run');
   S.force = [3, 0]; R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 2)); R.runRoll(S); R.runRoll(S); assert(S.players.every(p => p.at === 3)); // embarking takes one, a turn begun at sea one, landing one
   // broad rivers cost more to bridge
+  fm = R.checkMap({ ...sea(), desert: [[4, 5], [9, 3], 'x'] }); assert.deepEqual(fm.desert, [[4, 5]]); assert.deepEqual([R.trackCost(fm, 4, 5) - R.trackCost(sea(), 4, 5), R.trackCost(fm, 5, 6) - R.trackCost(sea(), 5, 6), R.trackCost(R.cloneMap(fm), 4, 5) - R.trackCost(sea(), 4, 5)], [2, 1, 2]); // desert: one more for each half hex
   fm = R.checkMap({ ...sea(), rivers: ['4_5', '5_6'], wide: ['5_6', '6_7'] }); assert.deepEqual(fm.wide, ['5_6']); assert.deepEqual([R.trackCost(fm, 4, 5), R.trackCost(fm, 5, 6), R.trackCost(fm, 6, 7)], [3, 5, 1]);
   // where two ferry routes meet at sea nobody changes ship, and only the owner of the ferry used is paid
   { // A (0) and B (16) in the west, C (7) in the east; the ferries A-C and B-C share hexes 1 to 6. D (40) has track to B

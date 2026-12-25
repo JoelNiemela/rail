@@ -98,7 +98,7 @@ function toward(m, a, b) { // the neighbour of a that lies nearest to b, to fill
   return best;
 }
 function mapKey(m) { // the same for every map that plays the same, whatever it is called
-  const s = JSON.stringify([m.w, m.h, m.t, [...m.rivers].sort(), m.towns.map(t => t.at).sort((a, b) => a - b), (m.ferries || []).map((f, i) => [f.path[0], f.path.at(-1), ferryLength(m, i)]), [...(m.blocked || [])].sort(), [...(m.wide || [])].sort(), m.abroad || []]);
+  const s = JSON.stringify([m.w, m.h, m.t, [...m.rivers].sort(), m.towns.map(t => t.at).sort((a, b) => a - b), (m.ferries || []).map((f, i) => [f.path[0], f.path.at(-1), ferryLength(m, i)]), [...(m.blocked || [])].sort(), [...(m.wide || [])].sort(), m.abroad || [], ...(m.desert ? [m.desert] : [])]);
   let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }

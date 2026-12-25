@@ -28,7 +28,7 @@ function size(canvas, m, width, zoom) {
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; baseKey = '';
 }
 // The look of Rail: brown hatched mountains, wavy sea, black outlines, red city rings.
-const RAIL = { hill: '#b5793a', line: '#1b1a17', city: '#c8201c' };
+const RAIL = { hill: '#b5793a', sand: '#ecd48c', line: '#1b1a17', city: '#c8201c' };
 function railHex(c, m, i, nb) {
   const [x, y] = xy(m, i), t = m.t[i]; if (t !== 'M' && t !== '~') return;
   c.strokeStyle = RAIL.line;
@@ -43,7 +43,7 @@ function drawBase(m) {
   c.setTransform(d, 0, 0, d, 0, 0); c.fillStyle = C.sheet; c.fillRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
   for (let i = 0; i < m.t.length; i++) {
     const [x, y] = xy(m, i), t = m.t[i];
-    hexPath(c, x, y, 1.01); c.fillStyle = t === '~' ? C.sea : t === 'M' ? RAIL.hill : C.sheet; c.fill();
+    hexPath(c, x, y, 1.01); c.fillStyle = t === '~' ? C.sea : t === 'M' ? RAIL.hill : R.isDesert(m, i) ? RAIL.sand : C.sheet; c.fill();
     if (t !== '~') { hexPath(c, x, y); c.strokeStyle = grid ? C.soft : C.grid; c.lineWidth = grid ? Math.max(1.2, s * .06) : 1; c.stroke(); }
   }
   for (let i = 0; i < m.t.length; i++) { // coast, then relief

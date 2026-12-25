@@ -106,6 +106,9 @@ MAPS: {
   'Canterbury': 'newZealand',
   'Thailand': 'southEastAsia',
   'Victoria': 'southEastAustralia',
-  'Queensland': 'australia'
+  'Queensland': 'australia',
+  'Central Asia (Whyte)': 'centralAsia',
+  'East Africa (Whyte)': 'eastAfrica',
+  'Nigeria (Whyte)': 'nigeria'
 }
 };
