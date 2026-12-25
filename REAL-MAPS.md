@@ -4783,3 +4783,341 @@ Desert: the desert areas of Natural Earth, without town hexes, their neighbours 
 | Devonport | 2168943 | -41.17695 | 146.35152 | 18630 |
 | Picton | 6243776 | -41.29067 | 174.00801 | 18645 |
 | Bluff | 2206939 | -46.6 | 168.33333 | 19462 |
+
+## Ferries for enough players
+
+Added on 2026-12-25, so that there are enough ferries for 4 players on small maps (up to 50 cities), 5 on medium maps (up to 100) and 6 on larger ones: that many to every landmass with three cities or more, and on islands with one or two cities as many as real routes and room at the port allow. Every ferry is a real route, running or former. "Stands for" means that the ship used another port on the same small island or beside the town. "By" names ports between. Many of the routes said to run today are known from booking sites, not from the operators' own timetables.
+
+### Africa (large)
+
+- Mombasa–Mahajanga: former steamer route by Zanzibar and Mayotte, Messageries Maritimes, timetables of 1914, 1926, 1930. https://www.timetableimages.com/maritime/images/mm.htm
+- Djibouti–Antsiranana: former steamer route by Aden and Mahé, Messageries Maritimes, timetable of 1914. https://www.timetableimages.com/maritime/images/mm.htm
+- Maputo–Toamasina: container shipping route (MOZEX2 of CMA CGM and Maersk, from May 2012, Toamasina then Maputo). https://www.marinelink.com/news/reshuffles-mozambique343935
+- Durban–Toamasina: container shipping route, Safmarine and Maersk, 2004 (Toamasina then Durban). https://www.freightwaves.com/news/safmarine-maersk-add-indian-ocean-africa-midddle-east-link
+
+### Asia
+
+- Guangzhou–Tokyo: Hong Kong (stands on the board as Guangzhou)–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1961-1970. https://www.timetableimages.com/maritime/images/fesc.htm
+- Nakhodka–Tokyo: Nakhodka–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1969-1970 (line opened in 1961). https://www.timetableimages.com/maritime/images/fesc.htm
+- Taipei–Osaka: Keelung (port of Taipei)–Kobe (beside Osaka); former steamer or liner route, in sailing lists of 1965-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Guangzhou–Taipei: Hong Kong (stands on the board as Guangzhou)–Keelung (port of Taipei); former steamer or liner route, in sailing lists of 1922-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Shanghai–Taipei: Shanghai–Keelung (port of Taipei); former steamer or liner route, in sailing lists of 1922-1938. https://www.timetableimages.com/maritime/images/nyk.htm
+- Guangzhou–Manila: Hong Kong (stands on the board as Guangzhou)–Manila; former steamer or liner route, in sailing lists of 1912-1972. https://www.timetableimages.com/maritime/images/apl.htm
+- Singapore–Manila: Manila–Singapore; former steamer or liner route, in sailing lists of 1924-1966. https://www.timetableimages.com/maritime/images/apl.htm
+- Manila–Tokyo: Manila–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1949-1960. https://www.timetableimages.com/maritime/images/apl.htm
+- Jakarta–Pontianak: Jakarta–Pontianak; passenger ship by Belitung, running. https://www.detik.com/kalimantan/bisnis/d-8083067/jadwal-km-kelimutu-september-2025-lintas-kalimantan-sumatera-dan-jawa
+- Balikpapan–Makassar: Balikpapan–Makassar; former steamer or liner route (and passenger ships of Pelni today), in sailing lists of 1929-1938. https://www.timetableimages.com/maritime/images/jcjl.htm
+- Jakarta–Makassar: Jakarta–Makassar; passenger ship of Pelni (Ciremai, Labobar and others) by Surabaya, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Denpasar–Makassar: Denpasar–Makassar; passenger ship of Pelni (Tilongkabila) by Bima and Labuan Bajo, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Singapore–Kuching: Singapore–Kuching; former steamer route, the Vyner Brooke, 1928-1942. https://en.wikipedia.org/wiki/SS_Vyner_Brooke
+New ports (GeoNames positions, nearest coastal land hex): Nakhodka 262, Pontianak 1474, Balikpapan 1477, Denpasar 1656, Kuching 1428
+
+### Asia (large)
+
+- Hong Kong–Tokyo: Hong Kong–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1961-1970. https://www.timetableimages.com/maritime/images/fesc.htm
+- Nakhodka–Tokyo: Nakhodka–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1969-1970 (line opened in 1961). https://www.timetableimages.com/maritime/images/fesc.htm
+- Taipei–Osaka: Keelung (port of Taipei)–Kobe (beside Osaka); former steamer or liner route, in sailing lists of 1965-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Shanghai–Nagasaki: Shanghai–Nagasaki; former steamer or liner route, in sailing lists of 1928-1938. https://www.timetableimages.com/maritime/images/cp.htm
+- Donghae–Sakaiminato: Donghae–Sakaiminato; former ferry (Eastern Dream), from 2009 until the pandemic. https://koreakonsult.com/easternDreamCruise_eng.html
+- Manado–Davao: Manado–Davao; former steamer or liner route, in sailing lists of 1930. https://www.timetableimages.com/maritime/images/nyk.htm
+- Manila–Sandakan: Sandakan–Manila; former steamer or liner route, in sailing lists of 1927. https://www.timetableimages.com/maritime/images/ea.htm
+- Taipei–Manila: Keelung (port of Taipei)–Manila; former steamer or liner route, in sailing lists of 1923-1966. https://www.timetableimages.com/maritime/images/toyo.htm
+- Singapore–Kuching: Singapore–Kuching; former steamer route, the Vyner Brooke, 1928-1942. https://en.wikipedia.org/wiki/SS_Vyner_Brooke
+- Singapore–Kota Kinabalu: Singapore–Kota Kinabalu; former passenger and cargo route, the Kimanis of the Straits Steamship Company, 1980. https://www.csmonitor.com/1980/0303/030361.html (the page itself could not be opened by the reviewers, only quoted in a search result)
+- Balikpapan–Makassar: Balikpapan–Makassar; former steamer or liner route (and passenger ships of Pelni today), in sailing lists of 1929-1938. https://www.timetableimages.com/maritime/images/jcjl.htm
+- Jakarta–Makassar: Jakarta–Makassar; passenger ship of Pelni (Ciremai, Labobar and others) by Surabaya, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Cebu City–Makassar: Cebu–Makassar; former steamer or liner route by Davao or Manado, in sailing lists of 1932-1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Hong Kong–Taipei: Hong Kong–Keelung (port of Taipei); former steamer or liner route, in sailing lists of 1922-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Shanghai–Taipei: Shanghai–Keelung (port of Taipei); former steamer or liner route, in sailing lists of 1922-1938. https://www.timetableimages.com/maritime/images/nyk.htm
+- Xiamen–Kaohsiung: Xiamen–Kaohsiung; ferry Cosco Star, opened again in April 2019. https://xiamen.chinadaily.com.cn/2019-05/06/c_369164.htm
+- Cebu City–Singapore: Cebu–Singapore; former steamer or liner route by Iloilo, in sailing lists of 1932-1957. https://www.timetableimages.com/maritime/images/aml.htm
+New ports (GeoNames positions, nearest coastal land hex): Nakhodka 659, Nagasaki 1264, Sakaiminato 1064, Davao 2807, Kuching 3266, Kota Kinabalu 2935
+
+### Australia
+
+- Sydney–Hobart: ferry Empress of Australia, from 1965 to 1972. https://en.wikipedia.org/wiki/Bass_Strait_ferries
+- Sydney–Burnie: the same ship and years; three crossings a fortnight from Sydney to Hobart, Bell Bay and Burnie together. https://en.wikipedia.org/wiki/Bass_Strait_ferries
+- Port Welshpool–George Town: fast ferry Devil Cat, summers 1998-2002. https://en.wikipedia.org/wiki/Bass_Strait_ferries
+
+### British Isles
+
+- Swansea–Ringaskiddy: Swansea–Cork ferry (Ringaskiddy is the port of Cork), ran 1987–2006 and 2010–2011. https://en.wikipedia.org/wiki/Swansea_Cork_ferry
+- Liverpool–Douglas: runs today. https://www.steam-packet.com/media/jwbfyben/2026-2027-timetable-summary-leaflet.pdf
+- Douglas–Larne: runs today, seasonal; same leaflet.
+- Douglas–Dublin: runs today, seasonal; same leaflet, and https://www.steam-packet.com/media/wrvmurej/all-sailings-iom-to-dublin-dublin-to-iom-nov-2024-may-2026.pdf
+
+### Canada
+
+- Sydney–Argentia: ferry North Sydney-Argentia, running in summer. https://en.wikipedia.org/wiki/Marine_Atlantic
+- Halifax–St. John's: container ships of Oceanex, running weekly. https://sjpa-apsj.com/industries/container-shipping/
+- Blanc-Sablon–St. Barbe: ferry, running. https://www.gov.nl.ca/ti/ferryservices/schedules/j-pollo/
+- Cartwright–Lewisporte: ferry Sir Robert Bond, given up after the season of 2010. https://www.releases.gov.nl.ca/releases/2010/tw/1026n05.htm
+
+### China and Taiwan
+
+- Shanghai–Taipei: Shanghai-Keelung (the port of Taipei), former steamer route, the Taiping, 1948-1949. https://en.wikipedia.org/wiki/Taiping_(steamer) ; https://m.thepaper.cn/newsDetail_forward_1281209
+- Hong Kong–Kaohsiung: former steamer route by Swatow and Amoy, Deli Maru of the OSK Line, 1933; container ships today. https://www.timetableimages.com/maritime/images/osk.htm ; https://fluentcargo.com/routes/kaohsiung-tw/hong-kong-hk
+
+### Earth
+
+- Hong Kong–Tokyo: Hong Kong–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1961-1970. https://www.timetableimages.com/maritime/images/fesc.htm
+- Nakhodka–Tokyo: Nakhodka–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1969-1970 (line opened in 1961). https://www.timetableimages.com/maritime/images/fesc.htm
+- Shanghai–Nagasaki: Shanghai–Nagasaki; former steamer or liner route, in sailing lists of 1928-1938. https://www.timetableimages.com/maritime/images/cp.htm
+- Port Moresby–Manila: Port Moresby–Manila; former steamer or liner route, in sailing lists of 1965-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Cebu City–Makassar: Cebu–Makassar; former steamer or liner route by Davao or Manado, in sailing lists of 1932-1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Jakarta–Makassar: Jakarta–Makassar; passenger ship of Pelni by Surabaya, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Jakarta–Pontianak: Jakarta–Pontianak; passenger ship by Belitung, running. https://www.detik.com/kalimantan/bisnis/d-8083067/jadwal-km-kelimutu-september-2025-lintas-kalimantan-sumatera-dan-jawa
+- Singapore–Kota Kinabalu: Singapore–Kota Kinabalu; former passenger and cargo route, the Kimanis of the Straits Steamship Company, 1980. https://www.csmonitor.com/1980/0303/030361.html (the page itself could not be opened by the reviewers, only quoted in a search result)
+- Sydney–Wellington: Sydney–Wellington; former steamer or liner route, in sailing lists of 1913-1970. https://www.timetableimages.com/maritime/images/union.htm
+- Melbourne–Wellington: Melbourne–Wellington; former steamer or liner route, in sailing lists of 1926-1970. https://www.timetableimages.com/maritime/images/union.htm
+- Hobart–Wellington: Hobart–Wellington; former steamer or liner route, in sailing lists of 1971. https://www.timetableimages.com/maritime/images/chand.htm
+- Port Moresby–Auckland: Port Moresby–Auckland; former steamer or liner route by Port Vila and Nouméa, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Port Moresby–Brisbane: Port Moresby–Brisbane; former steamer or liner route, in sailing lists of 1965-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Durban–Antananarivo: Durban–Toamasina (port of Antananarivo); former steamer or liner route, in sailing lists of 1935. https://www.timetableimages.com/maritime/images/kpm.htm
+- Mombasa–Antananarivo: Mombasa–Toamasina (port of Antananarivo); former steamer or liner route by Zanzibar, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Aden–Antsiranana: Aden–Antsiranana; former steamer or liner route by Mahé, in sailing lists of 1914. https://www.timetableimages.com/maritime/images/mm.htm
+- New Orleans–Santo Domingo: New Orleans–Santo Domingo; former steamer or liner route, in sailing lists of 1949-1956. https://www.timetableimages.com/maritime/images/alcoa.htm
+- Veracruz–Santo Domingo: Veracruz–Santo Domingo; former steamer or liner route, both in the list of ports of 1967. https://www.timetableimages.com/maritime/images/cte.htm
+- Vigo–Santo Domingo: Vigo–Santo Domingo; former steamer or liner route by San Juan, in sailing lists of 1963. https://www.timetableimages.com/maritime/images/cgt.htm
+- Manila–Singapore: Manila–Singapore; former steamer or liner route, in sailing lists of 1924-1951. https://www.timetableimages.com/maritime/images/apl.htm
+- Port Moresby–Jakarta: Port Moresby–Jakarta (Batavia); former steamer or liner route by Surabaya and Semarang, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- New York City–Port-au-Prince: New York–Port-au-Prince; former steamer or liner route, in sailing lists of 1962-1965. https://www.timetableimages.com/maritime/images/grace.htm
+New ports (GeoNames positions, nearest coastal land hex): Nakhodka 1003, Nagasaki 1411, Wellington 4483, Aden 2304, New Orleans 1450, Veracruz 1958, Pontianak 2731, Kota Kinabalu 2529, Port-au-Prince 1965
+
+### Earth (huge)
+
+- Port Moresby–Honiara: Port Moresby–Honiara; former steamer or liner route (cargo ships with passengers), in sailing lists of 1966. https://www.timetableimages.com/maritime/images/vnsm.htm
+- Surabaya–Jayapura: Surabaya–Jayapura; passenger ship of Pelni (Gunung Dempo and others) by Makassar and Sorong, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Singapore–Kuching: Singapore–Kuching; former steamer route, the Vyner Brooke, 1928-1942. https://en.wikipedia.org/wiki/SS_Vyner_Brooke
+- Durban–Toamasina: Durban–Toamasina; former steamer or liner route, in sailing lists of 1935. https://www.timetableimages.com/maritime/images/kpm.htm
+- Medan–Jakarta: Medan (Belawan)–Jakarta; passenger ship of Pelni (Kelud) by Batam, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Colombo–Medan: Medan (Belawan)–Colombo; former steamer or liner route, in sailing lists of 1950-1954. https://www.timetableimages.com/maritime/images/rrl.htm
+- Padang–Jakarta: Padang–Jakarta; passenger ship of Pelni, in timetables of about 1980-2000. https://www.trains-worldexpresses.com/webships/600/628.htm
+- Heraklion–Alexandria: Heraklion–Alexandria; former steamer or liner route, in sailing lists of 1980. https://www.timetableimages.com/maritime/images/dfds.htm
+- Heraklion–Tel Aviv: Heraklion–Haifa (for Tel Aviv); former steamer or liner route, in sailing lists of 1974. https://www.timetableimages.com/maritime/images/adria.htm
+- Heraklion–Izmir: Heraklion–Izmir; former steamer or liner route, in sailing lists of 1974. https://www.timetableimages.com/maritime/images/adria.htm
+- Naples–Heraklion: Heraklion–Naples; former steamer or liner route, in sailing lists of 1974. https://www.timetableimages.com/maritime/images/adria.htm
+- Auckland–Nouméa: Nouméa–Auckland; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Wellington–Papeete: Papeete–Wellington; former steamer or liner route by Rarotonga, in sailing lists of 1913-1932. https://www.timetableimages.com/maritime/images/union.htm
+- Hobart–Bluff: Hobart–Bluff; former steamer route, Union Steam Ship Company, sailings of 1910. https://paperspast.natlib.govt.nz/newspapers/DOM19100919.2.84 (page not readable; other 1910 advertisements of the company, seen in search results, give Dunedin, Bluff and Hobart)
+- Melbourne–Christchurch: Melbourne–Lyttelton (port of Christchurch); former steamer or liner route, in sailing lists of 1970. https://www.timetableimages.com/maritime/images/shaw.htm
+- Dunedin–Wellington: Dunedin–Wellington; former steamer or liner route by Lyttelton, in sailing lists of 1926-1937. https://www.timetableimages.com/maritime/images/union.htm
+- Reykjavík–Bergen: Reykjavík–Bergen; former steamer or liner route by Tórshavn, in sailing lists of 1936. https://www.timetableimages.com/maritime/images/bergen.htm
+- Reykjavík–Hamburg: Reykjavík–Hamburg; former steamer or liner route by Tórshavn (cargo line), in sailing lists of 1990. https://www.timetableimages.com/maritime/images/eimskip.htm
+- Boston–Cobh: former liner route, Cunard, in sailing lists of 1880-1934. https://www.timetableimages.com/maritime/images/cun.htm
+- Liverpool–Dublin: Liverpool–Dublin; ferry, listed for booking. https://www.ferryhopper.com/en/ferry-routes/direct/liverpool-dublin
+- Dublin–Roscoff: stands for Rosslare–Roscoff (Rosslare's nearest land hex is Dublin's); Irish Ferries until 2018, Brittany Ferries from 2020. https://fleet.ie/brittany-ferries-re-opens-the-rosslare-roscoff-link/
+- Vladivostok–Korsakov: Vladivostok–Korsakov; former Soviet passenger line, in a timetable of 1971. https://www.trains-worldexpresses.com/webships/600/631.htm
+- St. John's–Halifax: St. John's–Halifax; former steamer or liner route, in sailing lists of 1929-1958. https://www.timetableimages.com/maritime/images/fur.htm
+- St. John's–Liverpool: St. John's–Liverpool; former steamer or liner route, in sailing lists of 1936-1958. https://www.timetableimages.com/maritime/images/fur.htm
+- Naples–Cagliari: Naples–Cagliari; ferry, listed for booking. https://www.ferryhopper.com/en/ferry-routes/direct/naples-cagliari
+- Barcelona–Porto Torres: Barcelona–Porto Torres; ferry, listed for booking. https://www.ferryhopper.com/en/ferry-routes/direct/barcelona-porto-torres
+- Naples–Siracusa: stands for Naples–Catania, TTT Lines until April 2018. https://www.aferry.com/es-es/ttt-lines/
+- Palermo–Tunis: Palermo–Tunis; ferry, listed for booking. https://www.ferryhopper.com/en/ferry-routes/direct/palermo-tunis
+- Barcelona–Palermo: Barcelona–Palermo; former steamer or liner route, in sailing lists of 1952-1954. https://www.timetableimages.com/maritime/images/italia.htm
+- Adana–Nicosia: Mersin–Famagusta (for Nicosia); ferry, timetable for April to October 2026. https://www.feribotseferleri.com.tr/en/mersin-gazimagusa
+- Beirut–Nicosia: Beirut–Larnaca (port of Nicosia); former steamer or liner route, in sailing lists of 1914-1951. https://www.timetableimages.com/maritime/images/tml.htm
+- Izmir–Nicosia: Izmir–Larnaca (port of Nicosia); former steamer or liner route, in sailing lists of 1962. https://www.timetableimages.com/maritime/images/tml.htm
+- Cádiz–Las Palmas: Cádiz–Las Palmas; ferry, listed for booking. https://www.ferryhopper.com/en/ferry-routes/direct/cadiz-gran-canaria
+- Lisbon–Las Palmas: Lisbon–Las Palmas; former steamer or liner route, in sailing lists of 1933-1964. https://www.timetableimages.com/maritime/images/ccn.htm
+- Dakar–Las Palmas: Dakar–Las Palmas; former steamer or liner route, in sailing lists of 1938-1966. https://www.timetableimages.com/maritime/images/ncp.htm
+- Osaka–Naha: Osaka–Naha; ferry, in timetables from the 1970s to 2008. https://www.trains-worldexpresses.com/webships/600/629.htm
+- Fukuoka–Naha: Kagoshima–Naha (stands on the board as Fukuoka); ferry, running. https://en.japantravel.com/kagoshima/kagoshima-to-okinawa-ferry-services/1857
+- Shanghai–Taipei: Shanghai–Keelung (port of Taipei); former steamer or liner route, in sailing lists of 1922-1938. https://www.timetableimages.com/maritime/images/nyk.htm
+- Taipei–Fukuoka: Keelung (port of Taipei)–Moji (beside Fukuoka); former steamer route, OSK Line, 1933. https://www.timetableimages.com/maritime/images/osk.htm
+- Hong Kong–Haikou: Haikou–Guangzhou (stands on the board as Hong Kong); former passenger ship, seen in the 1980s. https://www.trains-worldexpresses.com/webships/600/629.htm
+- New Orleans–Santo Domingo: New Orleans–Santo Domingo; former steamer or liner route, in sailing lists of 1949-1956. https://www.timetableimages.com/maritime/images/alcoa.htm
+- Veracruz–Santo Domingo: Veracruz–Santo Domingo; former steamer or liner route, both in the list of ports of 1967. https://www.timetableimages.com/maritime/images/cte.htm
+- Havana–Kingston: Havana–Kingston; former steamer or liner route, in sailing lists of 1928-1938. https://www.timetableimages.com/maritime/images/psn.htm
+- Cartagena–Kingston: Cartagena–Kingston; former steamer or liner route, in sailing lists of 1952-1967. https://www.timetableimages.com/maritime/images/cte.htm
+- Caracas–Kingston: La Guaira (port of Caracas)–Kingston; former steamer or liner route, in sailing lists of 1947-1962. https://www.timetableimages.com/maritime/images/alcoa.htm
+- San Juan–Caracas: San Juan–La Guaira (port of Caracas); former steamer or liner route, in sailing lists of 1953. https://www.timetableimages.com/maritime/images/cte.htm
+- San Juan–Vigo: San Juan–Vigo; former steamer or liner route, in sailing lists of 1963. https://www.timetableimages.com/maritime/images/cte.htm
+- San Juan–Veracruz: San Juan–Veracruz; former steamer or liner route, in sailing lists of 1963-1967. https://www.timetableimages.com/maritime/images/cte.htm
+- Fort-de-France–Bordeaux: Fort-de-France–Bordeaux; former steamer or liner route by Guadeloupe, in sailing lists of 1926-1933. https://www.timetableimages.com/maritime/images/cgt.htm
+- Cebu–Davao: Cebu–Davao; former steamer or liner route, in sailing lists of 1932. https://www.timetableimages.com/maritime/images/fur.htm
+- Manado–Ambon: Manado (Bitung)–Ambon; passenger ship of Pelni (Nggapulu, Sangiang) by Ternate, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Ambon–Kupang: Ambon–Kupang; passenger ship of Pelni (Sirimau) by Bau-Bau and Maumere, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Darwin–Dili: cargo ships of Swire, Singapore–Dili–Darwin–Surabaya, from April 2023. https://www.swireshipping.com/information/?p=20520
+- Brisbane–Kokopo: Brisbane–Rabaul (beside Kokopo); former steamer or liner route, in sailing lists of 1936-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Brisbane–Honiara: Brisbane–Tulagi (the old capital, across the strait from Honiara); former steamer route, the Mindini of Burns Philp, from 1911. https://collections.sea.museum/objects/171492/ss-mindini-burns-philp--company
+- Los Angeles–Papeete: Papeete–Los Angeles; former steamer or liner route, in sailing lists of 1963-1970. https://www.timetableimages.com/maritime/images/matson.htm
+- Port Moresby–Port Vila: Port Moresby–Port Vila; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Nouméa–Suva: Nouméa–Suva; former steamer or liner route, in sailing lists of 1914. https://www.timetableimages.com/maritime/images/mm.htm
+- Townsville–Nouméa: Nouméa–Townsville; former steamer or liner route (cargo line), in sailing lists of no date. https://www.timetableimages.com/maritime/images/pitl.htm
+- Melbourne–Hobart: Melbourne–Hobart; former steamer or liner route, in sailing lists of 1936-1960. https://www.timetableimages.com/maritime/images/orient.htm
+- Singapore–Kota Kinabalu: Singapore–Kota Kinabalu; former passenger and cargo route, the Kimanis of the Straits Steamship Company, 1980. https://www.csmonitor.com/1980/0303/030361.html (the page itself could not be opened by the reviewers, only quoted in a search result)
+- Kingston–Port-au-Prince: former steamer route, Grace Line, 1965. https://www.timetableimages.com/maritime/images/grace.htm
+- Boston–St. John's: Boston–St. John's; former steamer or liner route by Halifax, in sailing lists of 1936-1958. https://www.timetableimages.com/maritime/images/fur.htm
+- Vigo–Fort-de-France: Vigo–Fort-de-France; former steamer or liner route by Guadeloupe, in sailing lists of 1937-1952. https://www.timetableimages.com/maritime/images/cgt.htm
+- Auckland–Kokopo: Rabaul (beside Kokopo)–Auckland; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Port Vila–Auckland: Port Vila–Auckland; former steamer or liner route by Nouméa, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- New Orleans–Port of Spain: New Orleans–Port of Spain; former steamer or liner route, in sailing lists of 1937. https://www.timetableimages.com/maritime/images/farrell.htm
+- New York–Port of Spain: New York–Port of Spain; former steamer or liner route, in sailing lists of 1938-1949. https://www.timetableimages.com/maritime/images/mml.htm
+- Manado–Cebu: Manado–Cebu; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Mombasa–Antsiranana: Antsiranana–Mombasa; former steamer or liner route by Mahajanga and Zanzibar, in sailing lists of 1914-1933. https://www.timetableimages.com/maritime/images/mm.htm
+- Toamasina–Maputo: Toamasina–Maputo (Lourenço Marques); former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Port Louis–Medan: Port Louis (Mauritius)–Medan (Belawan); former steamer or liner route, in sailing lists of 1938-1956. https://www.timetableimages.com/maritime/images/ril.htm
+New ports (GeoNames positions, nearest coastal land hex): Kuching 11639, Cádiz 5423, Porto Torres 5022, Liverpool 2759, Cartagena 10098, Veracruz 8446, Hamburg 2766, Beirut 6267, Port-au-Prince 8666, Dili 13288
+
+### Earth (small)
+
+- Halifax–Glasgow: Halifax–Greenock/Glasgow; former steamer or liner route, in sailing lists of 1929-1964. https://www.timetableimages.com/maritime/images/cun.htm
+- Miami–Lisbon: Port Everglades (beside Miami)–Lisbon; former steamer or liner route by Bermuda, in sailing lists of 1964-1972. https://www.timetableimages.com/maritime/images/po.htm
+- Caracas–Bordeaux: La Guaira (port of Caracas)–Bordeaux; former steamer or liner route by Trinidad, Martinique and Guadeloupe, in sailing lists of 1926-1933. https://www.timetableimages.com/maritime/images/cgt.htm
+- Belém–Lisbon: Belém–Lisbon; former steamer or liner route by Madeira, in sailing lists of 1926. https://www.timetableimages.com/maritime/images/booth.htm
+- Buenos Aires–Cape Town: Buenos Aires–Cape Town; former steamer or liner route, in sailing lists of 1937-1938. https://www.timetableimages.com/maritime/images/osk.htm
+- Hong Kong–Tokyo: Hong Kong–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1961-1970. https://www.timetableimages.com/maritime/images/fesc.htm
+- Nakhodka–Tokyo: Nakhodka–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1969-1970 (line opened in 1961). https://www.timetableimages.com/maritime/images/fesc.htm
+- Manila–Tokyo: Manila–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1949-1960. https://www.timetableimages.com/maritime/images/apl.htm
+- Port Moresby–Manila: Port Moresby–Manila; former steamer or liner route, in sailing lists of 1965-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Port Moresby–Sydney: Port Moresby–Sydney; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Port Moresby–Auckland: Port Moresby–Auckland; former steamer or liner route by Port Vila and Nouméa, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Melbourne–Wellington: Melbourne–Wellington; former steamer or liner route, in sailing lists of 1926-1970. https://www.timetableimages.com/maritime/images/union.htm
+- Sydney–Wellington: Sydney–Wellington; former steamer or liner route, in sailing lists of 1913-1970. https://www.timetableimages.com/maritime/images/union.htm
+- Cairns–Auckland: Cairns–Auckland; former steamer or liner route, on the voyage from Auckland, Cairns optional, in sailing lists of 1968. https://www.timetableimages.com/maritime/images/ril.htm
+- Dar es Salaam–Antsiranana: Dar es Salaam–Antsiranana; former steamer or liner route by the Comoros and Mahajanga, in sailing lists of 1930. https://www.timetableimages.com/maritime/images/mm.htm
+- Durban–Antananarivo: Durban–Toamasina (port of Antananarivo); former steamer or liner route, in sailing lists of 1935. https://www.timetableimages.com/maritime/images/kpm.htm
+- Mombasa–Antananarivo: Mombasa–Toamasina (port of Antananarivo); former steamer or liner route by Zanzibar, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Aden–Antsiranana: Aden–Antsiranana; former steamer or liner route by Mahé, in sailing lists of 1914. https://www.timetableimages.com/maritime/images/mm.htm
+- Cebu City–Singapore: Cebu–Singapore; former steamer or liner route by Iloilo, in sailing lists of 1932-1957. https://www.timetableimages.com/maritime/images/aml.htm
+- Jakarta–Jayapura: Jakarta–Jayapura; passenger ship of Pelni (Gunung Dempo, Dobonsolo, Ciremai) by Surabaya, Makassar and Sorong, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Shanghai–Tokyo: Shanghai–Yokohama (port of Tokyo); former steamer or liner route, in sailing lists of 1929-1937. https://www.timetableimages.com/maritime/images/bi.htm
+New ports (GeoNames positions, nearest coastal land hex): Halifax 359, Glasgow 235, Lisbon 506, Bordeaux 440, Belém 1247, Nakhodka 465, Wellington 2036, Melbourne 1963, Dar es Salaam 1399, Durban 1805, Mombasa 1330, Aden 992, Cebu City 1075, Jayapura 1350
+
+### Europe
+
+- Livorno–Palermo: runs today (Grimaldi). https://www.directferries.co.uk/ferry_to_palermo.htm
+- Naples–Catania: ran until April 2018 (TTT Lines). https://www.aferry.com/es-es/ttt-lines/
+- Palermo–Cagliari: runs today, weekly (Grimaldi). https://www.ferryscanner.com/en/ferry-schedules/italy/palermo
+- Marseille–Porto Torres: ran, direct on summer weekends of 2016 (Corsica Linea); listings disagree on later years, no service now. https://www.aferry.com/en-gb/marseille-porto-torres/
+- Barcelona–Porto Torres: runs today (Grimaldi). https://www.ferryhopper.com/en/ferries/italy/porto-torres
+
+### Europe (large)
+
+- Nice–Ajaccio: runs today (Corsica Ferries). https://openferry.com/fr/operators/corsica-ferries
+- Livorno–Ajaccio: stands for Livorno–Bastia, runs today; Corsica is one hex. https://www.directferries.com/corsica_ferries.htm
+- Ajaccio–Porto Torres: runs today (Corsica Ferries). https://www.visit-corsica.com/en/Plan-my-holiday/Transport/Travelling-by-ferry
+- Livorno–Olbia: runs today (Moby, Grimaldi). https://www.ferryhopper.com/en/ferry-routes/direct/ferry-livorno-olbia-traghetti
+- Barcelona–Porto Torres: as on Europe.
+- Naples–Cagliari: runs today (Grimaldi). https://www.directferries.co.uk/naples_cagliari_ferry.htm
+- Valencia–Palma: runs today (Baleària, GNV, Trasmed). https://www.ferryhopper.com/en/ferries/spain/palma-de-mallorca
+- Dénia–Palma: runs today (Baleària). https://www.ferryhopper.com/en/ferries/spain/palma-de-mallorca
+- Toulon–Palma: stands for Toulon–Alcúdia, runs today (Corsica Ferries); Mallorca is one hex. https://ferrygogo.com/destinations/mallorca/
+- Gythio–Heraklion: stands for Gythio–Kissamos, runs today (Seajets); Crete is one hex. https://www.ferryhopper.com/en/ferry-routes/direct/kissamos-gythio
+- Thessaloniki–Heraklion: ran in summer 2018 (Seajets), by Skiathos and the Cyclades. https://news.gtp.gr/2018/07/03/thessaloniki-ferry-link-sporades-cyclades-crete-takes-off/
+- Bari–Heraklion: ran from the early 1980s to 1994 (Adriatica), Venice–Bari–Piraeus–Heraklion–Alexandria. https://www.adriaticandaegeanferries.com/adriatica/adeng.html
+
+### Italy
+
+- Livorno–Olbia, Naples–Cagliari: as on Europe (large).
+- Genoa–Sassari: stands for Genoa–Porto Torres, the port of Sassari, same hex; runs today (GNV, Tirrenia). https://www.ferryhopper.com/en/ferry-routes/direct/ferry-genoa-porto-torres-traghetti
+
+### Japan and Korea
+
+- Busan–Shimonoseki: ferry, running daily. https://kampuferry.co.jp/yoyaku/en/index.html
+- Otaru–Niigata: ferry of Shin Nihonkai Ferry, running. https://hokkaido-labo.com/en/hokkaido-ferry-otaru-hakodate-31060
+- Kushiro–Tokyo: container ship once a week, in the list of the Port of Tokyo of 1 July 2024. https://www.kouwan.metro.tokyo.lg.jp/documents/d/kouwan/-6
+- Wando–Jeju City: ferry, running. https://www.directferries.com/wando_jeju_ferry.htm
+- Yeosu–Jeju City: ferry Gold Stella; in 2024 reported to end that March. https://m.seoul.co.kr/news/2024/02/09/20240209500015
+- Busan–Jeju City: ferry New Star, ran until December 2022. https://news.knn.co.kr/news/article/150792
+
+### Mexico and the Caribbean
+
+- Havana–Veracruz: former steamer route, Ward Line, direct in the timetable of 1940-1941, by Progreso before. https://www.timetableimages.com/maritime/images/cml.htm
+- Santiago de Cuba–Puerto Barrios: former steamer route, United Fruit, timetables of 1934-1939. https://www.timetableimages.com/maritime/images/ufc.htm
+- Santiago de Cuba–Kingston: former steamer route, United Fruit, 1922. https://www.timetableimages.com/maritime/images/ufc.htm
+- Kingston–Puerto Barrios: former steamer route, United Fruit, 1922. https://www.timetableimages.com/maritime/images/ufc.htm
+- San Juan–Puerto Plata: former steamer route, Compañía Trasatlántica, 1953. https://www.timetableimages.com/maritime/images/cte.htm
+- Havana–San Juan: former steamer route by Puerto Plata, Compañía Trasatlántica, 1953. https://www.timetableimages.com/maritime/images/cte.htm
+- Veracruz–San Juan: former steamer route, Compañía Trasatlántica, 1963-1964. https://www.timetableimages.com/maritime/images/cte.htm
+
+### New Zealand
+
+- Wellington–Christchurch: Wellington-Lyttelton (the port of Christchurch), steamer express, 1895-1976. https://en.wikipedia.org/wiki/Union_Company
+- Whanganui–Nelson: both ports served by the steamers of the Anchor Line of Nelson, 1880s and later; its notices of 1901 in the Grey River Argus list a sailing "Westport, Nelson and Wanganui" (seen in search results only, page not opened: Papers Past did not answer). https://en.wikipedia.org/wiki/Anchor_Shipping_and_Foundry_Company
+- Napier–Dunedin: shipping route by Wellington and Lyttelton, Royal Interocean Lines, timetable of 1968-1969. https://www.timetableimages.com/maritime/images/ril.htm
+
+### Nordic Countries
+
+- Umeå–Vaasa: runs today (Wasaline). https://www.stenalinetravel.com/routes/umea-vasa
+- Nynäshamn–Hanko: ran 1 February 2022 to 20 October 2023 (Stena Line). https://stenaline.com/media/stories/stena-line-sets-sail-to-finland/ ; end: https://en.portnews.ru/news/354596
+
+### North America
+
+- New Orleans–Havana: former steamer route, United Fruit, 1916-1952. https://www.timetableimages.com/maritime/images/ufc.htm
+- Havana–Mérida: Havana-Progreso (the port of Mérida), former steamer route, Ward Line, 1911-1940. https://www.timetableimages.com/maritime/images/cml.htm
+- Santiago de Cuba–Puerto Barrios: former steamer route, United Fruit, 1934-1939. https://www.timetableimages.com/maritime/images/ufc.htm
+
+### North America (large)
+
+- New Orleans–Havana: former steamer route, United Fruit, 1916-1952. https://www.timetableimages.com/maritime/images/ufc.htm
+- Santiago de Cuba–Puerto Barrios: former steamer route, United Fruit, 1934-1939. https://www.timetableimages.com/maritime/images/ufc.htm
+- Kingston–Port-au-Prince: former steamer route, Colombian Line, 1934. https://timetableimages.com/maritime/images/col.htm
+- San Juan–Puerto Plata: former steamer route, Compañía Trasatlántica, 1953. https://www.timetableimages.com/maritime/images/cte.htm
+- Jacksonville–San Juan: cargo ships, running, several a week. https://www.jaxport.com/ocean-carriers-investments-and-partnerships-keep-jacksonville-puerto-rico-trade-lane-strong/
+- New Orleans–San Juan: former steamer route, Porto Rico Line, 1916; Alcoa, 1962. https://www.timetableimages.com/maritime/images/porto.htm ; https://www.timetableimages.com/maritime/images/alcoa.htm
+- New York City–Cap-Haïtien: former steamer route, the Martinique of the Colombian Line, 1934-1935, direct homeward. https://timetableimages.com/maritime/images/col.htm
+- New Orleans–Santo Domingo: former steamer route, Alcoa, 1949-1957. https://www.timetableimages.com/maritime/images/alcoa.htm
+- New York City–Kingston: former steamer route, United Fruit, 1913-1941. https://www.timetableimages.com/maritime/images/ufc.htm
+
+### Oceania
+
+- Port Moresby–Honiara: Port Moresby–Honiara; former steamer or liner route (cargo ships with passengers), in sailing lists of 1966. https://www.timetableimages.com/maritime/images/vnsm.htm
+- Port Moresby–Port Vila: Port Moresby–Port Vila; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Wellington–Picton: Wellington–Picton; ferry, running. https://www.interislander.co.nz/
+- Nouméa–Auckland: Nouméa–Auckland; former steamer or liner route, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Melbourne–Bluff: Melbourne–Bluff; former steamer or liner route, in sailing lists of 1926. https://www.timetableimages.com/maritime/images/union.htm
+- Hobart–Bluff: Hobart–Bluff; former steamer route, Union Steam Ship Company, sailings of 1910. https://paperspast.natlib.govt.nz/newspapers/DOM19100919.2.84 (page not readable; other 1910 advertisements of the company, seen in search results, give Dunedin, Bluff and Hobart)
+- Brisbane–Kokopo: Brisbane–Rabaul (beside Kokopo); former steamer or liner route, in sailing lists of 1936-1972. https://www.timetableimages.com/maritime/images/ea.htm
+- Townsville–Kokopo: Townsville–Rabaul (beside Kokopo); former steamer or liner route, in sailing lists of 1936. https://www.timetableimages.com/maritime/images/ea.htm
+- Sydney–Honiara: Sydney–Tulagi (the old capital, across the strait from Honiara); former steamer route, 1900 and 1910s. https://www.solomonencyclopaedia.net/biogs/E000321b.htm
+- Brisbane–Honiara: Brisbane–Tulagi (the old capital, across the strait from Honiara); former steamer route, the Mindini of Burns Philp, from 1911. https://collections.sea.museum/objects/171492/ss-mindini-burns-philp--company
+- Port Vila–Suva: Port Vila–Suva; former steamer or liner route, in sailing lists of 1930. https://www.timetableimages.com/maritime/images/mm.htm
+- Sydney–Hobart: Sydney–Hobart; former steamer or liner route, in sailing lists of 1959-1971. https://www.timetableimages.com/maritime/images/orient.htm
+- Hobart–Wellington: Hobart–Wellington; former steamer or liner route, in sailing lists of 1971. https://www.timetableimages.com/maritime/images/chand.htm
+- Wellington–Suva: Wellington–Suva; former steamer or liner route, in sailing lists of 1962-1967. https://www.timetableimages.com/maritime/images/shaw.htm
+- Port Vila–Auckland: Port Vila–Auckland; former steamer or liner route by Nouméa, in sailing lists of 1938. https://www.timetableimages.com/maritime/images/kpm.htm
+New ports (GeoNames positions, nearest coastal land hex): Picton 2465, Bluff 2757
+
+### South Asia
+
+- Rameswaram–Talaimannar: ferry from Dhanushkodi until the cyclone of 1964, then from Rameswaram until about 1984. https://en.wikipedia.org/wiki/Boat_Mail_Express ; https://www.orfonline.org/expert-speak/india-lanka-ferry-service-is-still-on-rocky-seas
+- Mumbai–Colombo: former steamer route, P&O, timetables of 1929-1955. https://www.timetableimages.com/maritime/images/bi.htm
+
+### South-East Asia
+
+- Singapore–Kuching: Singapore–Kuching; former steamer route, the Vyner Brooke, 1928-1942. https://en.wikipedia.org/wiki/SS_Vyner_Brooke
+- Manila–Davao: Manila–Davao; former steamer or liner route (and ferries of 2GO today), in sailing lists of 1926-1932. https://www.timetableimages.com/maritime/images/nyk.htm
+- Manila–Zamboanga: Manila–Zamboanga; former steamer or liner route (and ferries of 2GO today), in sailing lists of 1922-1935. https://www.timetableimages.com/maritime/images/nyk.htm
+- Medan–Jakarta: Medan (Belawan)–Jakarta; passenger ship of Pelni (Kelud) by Batam, running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Surabaya–Makassar: Surabaya–Makassar; passenger ship of Pelni (Ciremai, Labobar and others), running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Semarang–Kumai: Semarang–Kumai; passenger ship of Pelni (Awu, Kelimutu), running, route list of January 2025. https://en.wikipedia.org/wiki/Pelni
+- Balikpapan–Makassar: Balikpapan–Makassar; former steamer or liner route (and passenger ships of Pelni today), in sailing lists of 1929-1938. https://www.timetableimages.com/maritime/images/jcjl.htm
+- Manado–Davao: Manado–Davao; former steamer or liner route, in sailing lists of 1930. https://www.timetableimages.com/maritime/images/nyk.htm
+- Cebu City–Makassar: Cebu–Makassar; former steamer or liner route by Davao or Manado, in sailing lists of 1932-1938. https://www.timetableimages.com/maritime/images/kpm.htm
+- Cebu City–Singapore: Cebu–Singapore; former steamer or liner route by Iloilo, in sailing lists of 1932-1957. https://www.timetableimages.com/maritime/images/aml.htm
+New ports (GeoNames positions, nearest coastal land hex): Kuching 907, Kumai 1040
+
+### Sweden (small)
+
+- Västervik–Visby: runs today, summer (Destination Gotland). https://en.wikipedia.org/wiki/Destination_Gotland
+- Grankullavik–Klintehamn: ran in 1973 (Gotlandia: Västervik, Klintehamn, Grankullavik). https://www.timetableimages.com/maritime/images/gotland.htm . Grankullavik is not in cities500; position from https://en.wikipedia.org/wiki/Grankullavik
+
+### The Balkans
+
+- Gythio–Kissamos: runs today (Seajets). https://www.ferryhopper.com/en/ferry-routes/direct/kissamos-gythio
+- Athens–Chania: Piraeus–Chania, runs today. https://www.ferryhopper.com/en/ferry-routes/direct/chania-to-athens
+
+### The Middle East (Cyprus is one hex, Nicosia)
+
+- Alanya–Nicosia: stands for Alanya–Girne, ran in summer, last in 2019. https://www.aferry.com/en-ca/alanya/
+- Haifa–Nicosia: stands for Haifa–Limassol; ships of ZIM 1954–1962. https://www.timetableimages.com/maritime/images/zim.htm
+- Alexandria–Nicosia: stands for Alexandria–Limassol, ran 1948–1972 (Hellenic Mediterranean Lines). https://timetableimages.com/maritime/images/hml.htm
+
+### Western Europe
+
+- Nice–Ajaccio: as on Europe (large).
+- Livorno–Bastia: runs today. https://www.directferries.com/corsica_ferries.htm
+- Barcelona–Sassari: stands for Barcelona–Porto Torres, the port of Sassari, same hex; runs today. https://www.ferryhopper.com/en/ferries/italy/porto-torres
+- Rome–Olbia: Civitavecchia–Olbia, runs today according to REAL-MAPS.md (Italy); not searched again.
