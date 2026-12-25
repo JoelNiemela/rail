@@ -1,6 +1,6 @@
-// The map picker: a globe laid flat, zoomed from Earth to continent, country, region and city. Places come from atlas.js, outlines from outline.js.
+// The map picker: a globe laid flat, zoomed from Earth to continent, country, region and city. Places come from atlas.js, outlines from outline.js and regions.js.
 (root => {
-const { PLACES, MAPS } = root.ATLAS, OUT = root.OUTLINE, $ = q => dlg.querySelector(q);
+const { PLACES, MAPS } = root.ATLAS, OUT = root.OUTLINE, REG = root.REGIONS, $ = q => dlg.querySelector(q);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const KIND = { official: 'official', fan: 'fan-made', made: 'generated', wip: 'work in progress', private: 'private' };
 const STYLES = [['official', 'Official'], ['fan', 'Fan-made'], ['made', 'Generated'], ['wip', 'Work in progress'], ['private', 'Private'], ['', 'Random and saved']], styleOf = c => KIND[c.kind] ? c.kind : '';
@@ -9,15 +9,16 @@ const P = {}; // id -> { id, name, up: [ids], iso: [codes], box, kids: [ids], ma
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let dlg, here = 'earth', trail = [], pick = '', every = [], all = [], off = new Set(), done = null, view = null, frame = 0, wheelAt = 0, find = '';
 
-const rings = {}; // code -> [[[x, y], ...], ...] in map units
-for (const k in OUT) rings[k] = OUT[k][1].map(r => { const n = r.match(/-?\d+/g).map(Number); let x = 0, y = 0; const a = []; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; a.push([MX(x / 20), MY(y / 20)]); } return a; });
+const rings = {}; // code of a country or a state -> [[[x, y], ...], ...] in map units
+for (const [from, per] of [[OUT, 20], [REG, 50]]) for (const k in from) rings[k] = from[k][1].map(r => { const n = r.match(/-?\d+/g).map(Number); let x = 0, y = 0; const a = []; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; a.push([MX(x / per), MY(y / per)]); } return a; });
+const line = k => rings[k].map(r => 'M' + r.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z').join('');
 const boxOf = pts => pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
 const area = b => (b[2] - b[0]) * (b[3] - b[1]), join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 function landBox(iso) { // the main land of the countries and what lies near it, not their far islands
   const bs = iso.flatMap(k => rings[k] || []).map(boxOf).sort((a, b) => area(b) - area(a)), m = bs[0], w = (m[2] - m[0]) * .6, h = (m[3] - m[1]) * .6;
   return bs.filter(b => b[0] > m[0] - w && b[2] < m[2] + w && b[1] > m[1] - h && b[3] < m[3] + h).reduce(join);
 }
-for (const id in PLACES) { const [name, up, o] = PLACES[id], iso = (o.iso || '').split(' ').filter(Boolean), b = o.box; P[id] = { id, name, iso, up: up.split(' ').filter(Boolean), box: b ? [MX(b[0]), MY(b[3]), MX(b[2]), MY(b[1])] : landBox(iso), kids: [], maps: [] }; }
+for (const id in PLACES) { const [name, up, o] = PLACES[id], iso = (o.iso || '').split(' ').filter(Boolean), shape = (o.shape || '').split(' ').filter(Boolean), b = o.box; P[id] = { id, name, iso, shape, up: up.split(' ').filter(Boolean), box: b ? [MX(b[0]), MY(b[3]), MX(b[2]), MY(b[1])] : landBox([...iso, ...shape]), kids: [], maps: [] }; }
 for (const p of Object.values(P)) for (const u of p.up) P[u].kids.push(p.id);
 const live = id => P[id].maps.length > 0 || P[id].kids.some(live);
 const count = id => { const seen = new Set(), go = i => { P[i].maps.forEach(c => seen.add(c.value)); P[i].kids.forEach(go); }; go(id); return seen.size; };
@@ -32,7 +33,7 @@ function build() {
   dlg = document.createElement('dialog'); dlg.id = 'picker'; dlg.setAttribute('aria-label', 'Choose a map');
   dlg.innerHTML = `<div class="top"><nav aria-label="Where you are" id="crumbs"></nav><input id="mapFind" type="search" placeholder="Find a map or place" aria-label="Find a map or place"><button data-pk="close" aria-label="Close">✕</button></div>
     <fieldset id="styles"><legend>Show</legend><span id="boxes"></span><button data-pk="every" hidden>Show all</button></fieldset>
-    <div class="two"><div class="globe"><svg preserveAspectRatio="xMidYMid slice" role="group" aria-label="World map. The same places are in the list."><g id="lands">${Object.keys(rings).map(k => `<path data-iso="${k}" d="${rings[k].map(r => 'M' + r.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L') + 'Z').join('')}"/>`).join('')}</g><g id="marks"></g></svg>
+    <div class="two"><div class="globe"><svg preserveAspectRatio="xMidYMid slice" role="group" aria-label="World map. The same places are in the list."><g id="lands">${Object.keys(OUT).map(k => `<path data-iso="${k}" d="${line(k)}"/>`).join('')}</g><g id="marks"></g></svg>
       <canvas id="near" hidden aria-hidden="true"></canvas><button id="up" data-pk="up"></button><p id="tip" role="status"></p></div><div class="info"></div></div>`;
   document.body.append(dlg);
   dlg.addEventListener('click', e => {
@@ -82,7 +83,7 @@ function go(id, move = true, keep = false) { // keep: do not swap the chosen map
 function labels(ids) { // names that would cover another move up or down a line or two, or are left to the list
   const { u } = fit(P[here].box), put = []; let h = '';
   for (const k of ids.sort((a, b) => area(P[b].box) - area(P[a].box))) {
-    const b = P[k].iso.length === 1 ? boxOf(rings[P[k].iso[0]].reduce((a, r) => area(boxOf(r)) > area(boxOf(a)) ? r : a)) : P[k].box, x = (b[0] + b[2]) / 2, w = P[k].name.length * 7.6 * u / 2;
+    const one = [...P[k].iso, ...P[k].shape], b = one.length === 1 ? boxOf(rings[one[0]].reduce((a, r) => area(boxOf(r)) > area(boxOf(a)) ? r : a)) : P[k].box, x = (b[0] + b[2]) / 2, w = P[k].name.length * 7.6 * u / 2;
     for (const d of [0, 1, -1, 2, -2]) { const y = (b[1] + b[3]) / 2 + d * 14 * u; if (put.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < 16 * u)) continue; put.push([x, y, w]); h += `<text data-place="${k}" x="${x}" y="${y}">${esc(P[k].name)}</text>`; break; }
   }
   return h;
@@ -91,7 +92,7 @@ function draw() {
   const p = P[here], ks = kids(here), open = new Set(ks.flatMap(k => P[k].iso)), inside = new Set(p.iso);
   dlg.querySelectorAll('#lands path').forEach(n => { const k = n.dataset.iso; n.setAttribute('class', open.has(k) ? 'open' : inside.has(k) ? 'in' : ''); });
   const wide = ks.filter(k => ks.some(o => o !== k && P[o].iso.length && P[o].iso.every(c => P[k].iso.includes(c)) && P[o].iso.length < P[k].iso.length)); // named in the list only, as smaller places share its ground
-  $('#marks').innerHTML = [...ks].sort((a, b) => area(P[b].box) - area(P[a].box)).map(k => { const q = P[k], b = q.box; return (q.iso.length ? '' : `<rect data-place="${k}" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/>`); }).join('')
+  $('#marks').innerHTML = (p.shape.length ? `<path class="self" d="${p.shape.map(line).join('')}"/>` : '') + [...ks].sort((a, b) => area(P[b].box) - area(P[a].box)).map(k => { const q = P[k], b = q.box; return (q.iso.length ? '' : q.shape.length ? `<path data-place="${k}" d="${q.shape.map(line).join('')}"/>` : `<rect data-place="${k}" x="${b[0]}" y="${b[1]}" width="${b[2] - b[0]}" height="${b[3] - b[1]}"/>`); }).join('')
     + labels(ks.filter(k => !wide.includes(k)));
   $('#crumbs').innerHTML = trail.map((t, i) => `<button data-pk="go" data-v="${t}" ${i === trail.length - 1 ? 'aria-current="location"' : ''}>${esc(P[t].name)}</button>`).join('<span aria-hidden="true">›</span>');
   const u = trail.at(-2); $('#up').hidden = !u; $('#up').textContent = u ? '− Out to ' + P[u].name : ''; info();

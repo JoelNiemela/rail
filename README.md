@@ -96,7 +96,7 @@ The first takes under a minute. Add `rules` for only the rules, or `2`, `3` or `
 | `REAL-MAPS.md` | Sources, rules and coordinates for those maps |
 | `picker.js` | The map picker: the zooming world map |
 | `atlas.js` | The places in the picker, and which map belongs to which place |
-| `outline.js` | Country outlines for the picker, simplified from Natural Earth (public domain) |
+| `outline.js`, `regions.js` | Outlines of countries, and of states and provinces, for the picker, simplified from Natural Earth (public domain) |
 | `board.js` | Draws the board |
 | `app.js` | Interface, online play, test tools and map editor |
 | `server.js` | Serves the game and holds online games |

@@ -60,6 +60,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}details ul{padding-left:2
 #picker .globe{position:relative;background:var(--sea);overflow:hidden}#picker svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
 #lands path{fill:light-dark(#e6e2d6,#34383a);stroke:light-dark(#a9a493,#575c5e);stroke-width:.7;vector-effect:non-scaling-stroke}
 #lands .in{fill:light-dark(#fbf9f1,#4a4f51)}#lands .open{fill:light-dark(#fbe79b,#6b6030);cursor:pointer}#lands .hot{fill:light-dark(#f7c948,#a08a35)}
+#marks path{fill:light-dark(#fbe79b,#6b6030);stroke:light-dark(#a9a493,#575c5e);stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer}#marks path.hot{fill:light-dark(#f7c948,#a08a35)}#marks path.self{fill:light-dark(#fbf9f1,#4a4f51);pointer-events:none}
 #marks rect{fill:light-dark(#5b239118,#c79bf222);stroke:var(--title);stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;cursor:pointer}#marks rect.hot{fill:light-dark(#5b239155,#c79bf255)}
 #marks text{font-size:calc(var(--u)*13px);font-weight:800;text-anchor:middle;dominant-baseline:middle;fill:var(--ink);stroke:var(--sheet);stroke-width:calc(var(--u)*4px);paint-order:stroke;stroke-linejoin:round;cursor:pointer}
 #near{position:absolute;inset:0;margin:auto;border-radius:6px;box-shadow:0 0 0 100vmax var(--sea)}#near[hidden]{display:none}#up{position:absolute;left:12px;top:12px}#tip{position:absolute;left:12px;bottom:12px;margin:0;padding:4px 10px;border-radius:8px;background:var(--sheet);font-weight:600}#tip:empty{display:none}
