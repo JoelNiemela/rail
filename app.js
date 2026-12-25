@@ -1,6 +1,6 @@
 // Inkrail interface: play controls, test tools and the map editor.
 {
-const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, Think = globalThis.Think, $ = s => document.querySelector(s), cv = $('#cv'), sheet = $('#sheet');
+const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, Think = globalThis.Think, Trade = globalThis.Trade, $ = s => document.querySelector(s), cv = $('#cv'), sheet = $('#sheet');
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
@@ -22,6 +22,7 @@ function unpack(d) {
   const okAt = i => i === -1 || LANDAT(map, i);
   if (!g.players.every(p => okAt(p.at) && okAt(p.home)) || !Object.keys(g.lines).every(k => R.adjacent(map, ...k.split('_').map(Number)))) throw Error('The game does not fit its map.');
   g.players.forEach((p, i) => { p.name = R.NAMES[i]; p.won ??= p.delivered || 0; }); g.log = (g.log || []).filter(l => g.players[l.who]);
+  if ((g.trade || g.phase === 'trade') && !Trade.check({ ...g, map })) throw Error('That is not a saved trade game.');
   S = { ...g, map }; if (S.phase === 'solo') Solo.lay(S, Solo.network({ lines: S.lines, ferries: S.ferries || {} }));
   if (d.draft) draft = R.checkMap(d.draft);
   if (d.setup) setup = { ruleset: 'schmidt', ...d.setup }; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
@@ -234,11 +235,24 @@ function soloDrag(h) { // one stroke is one step of undo
 }
 const soloHints = () => { const i = tool !== 'draw' ? -1 : down ? from : hover ? hover.i : -1; return i < 0 ? [] : R.neighbours(S.map)[i].filter(j => j >= 0 && !S.lines[R.key(i, j)] && !Solo.allowed(S.map, i, j)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j), ok: true })); };
 
+// ---------- trade: prototypes of games about money. Rules in trade.js, panel in trade-ui.js ----------
+const trade = () => !!S.trade, TU = globalThis.TradeUI({ S: () => S, tip: () => hist.at(-1), hist: () => hist, act: (f, hard) => act(f, hard), snap: () => snap(), push: h => { hist.push(h); if (hist.length > 400) hist.shift(); redo = []; }, say: (t, bad) => say(t, bad), esc, btn: (...x) => btn(...x), render: () => render(), paint: () => paint(), pct: x => pct(x) });
+let tradeT = 0;
+function startTrade(map, mode = setup.trade) {
+  leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
+  S = Trade.newTrade(R.cloneMap(map), { mode, bots: setup.seats.map(x => x !== 'human'), seed: setup.seed | 0, rounds: setup.tradeRounds | 0 });
+  hist = []; redo = []; from = last = -1; tab = 'play'; TU.reset(); if (newMap !== 'r') newMap = null; render();
+}
+function tradeLoop() { // a bot plays its whole turn at once
+  clearTimeout(tradeT); if (net || !trade() || Trade.over(S) || !S.players[S.turn].bot || tab === 'map' || document.hidden) return;
+  const s = S, tip = hist.at(-1); tradeT = setTimeout(() => { if (S !== s || hist.at(-1) !== tip) return tradeLoop(); act(() => Trade.botTurn(S), true); render(); }, Math.max(60, opt.delay * 6 / Math.max(3, S.players.length)));
+}
+
 const newSeed = () => 1 + Math.floor(Math.random() * 999999); let seedSet = false; // a seed typed in counts for the next game; otherwise each game gets a new one
 function start(map, alone = setup.solo) {
   const bad = R.mapProblems(map, alone ? 1 : setup.seats.length);
   if (bad.length) { say(bad[0], true); return; }
-  if (alone) return startSolo(map);
+  if (alone) return startSolo(map); if (setup.trade) return startTrade(map);
   leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
   S = R.newGame(R.cloneMap(map), { bots: botSeats(), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
   hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render(); ahead();
@@ -246,6 +260,7 @@ function start(map, alone = setup.solo) {
 const botSeats = () => setup.seats.map(x => x !== 'human' && x);
 const human = () => S.phase !== 'over' && (net ? net.v >= 0 && S.turn === net.seat : !S.players[S.turn].bot);
 function prompt_() {
+  if (trade()) return TU.prompt();
   const p = R.me(S), n = p.name;
   if (solo()) return { draw: 'Drag from hex to hex to draw track.' + (S.map.ferries?.length ? ' Tap a dashed line at sea to take that ferry.' : ''), erase: 'Drag along your track to take it up.', move: 'Drag to move the map.' }[tool];
   if (net && net.v < 0) return 'Joining the online game…';
@@ -265,6 +280,7 @@ function think(kind, now) { // now: by a button, whatever is on hold
 }
 function botLoop() {
   clearTimeout(timer);
+  if (S.trade) { if (ask) { ask = null; Think.bots.stop(); } return tradeLoop(); }
   const off = net || S.phase === 'over' || !S.players[S.turn].bot || opt.holdBots || tab === 'map' || document.hidden;
   if (ask && (net || !asked() || off && !ask.now)) { ask = null; Think.bots.stop(); }
   if (!ask) { if (off) return; think('step'); }
@@ -295,7 +311,7 @@ const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0;
 let sum, sumT = 0; // everybody's track as one network: every piece laid changes it, so where it takes long it waits up to a second
 function together(k) {
   if (k === sum.k) return sum.v; if (!/\d/.test(k)) return NONE;
-  if (sum.ms > 5) sumT ||= setTimeout(() => { sumT = 0; sum.ms = 0; if (S.phase !== 'solo') panel(); }, 1000);
+  if (sum.ms > 5) sumT ||= setTimeout(() => { sumT = 0; sum.ms = 0; if (S.phase !== 'solo' && !S.trade) panel(); }, 1000);
   else { const t = performance.now(); sum = { k, v: Solo.score(S, -1) }; sum.ms = performance.now() - t; }
   return sum.v;
 }
@@ -357,14 +373,15 @@ function seatCount(n) { // so many players: new ones are random bots, and the la
   const a = setup.seats; while (a.length < n) a.push('random'); a.length = n;
 }
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
-  <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}</div>
+  <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo && !setup.trade}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}${btn('alone', 'Trade <span class="soft">prototype</span>', `data-v="trade" aria-pressed="${!!setup.trade}"`)}</div>
+  ${setup.trade ? `<label>Game<select id="tradeMode" data-in="tradeMode">${opts(Object.entries(Trade.MODES).map(([k, m]) => [k, m.name]), setup.trade)}</select></label><p class="soft">${esc(Trade.MODES[setup.trade].text)}</p><label>Rounds${num('tradeRounds', setup.tradeRounds || Trade.TUNE.rounds[setup.trade], 4, 60).replace('<input', '<input data-in="tradeRounds"')}</label>` : ''}
   ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `<label>Players${num('nPlayers', setup.seats.length, 2, R.NAMES.length).replace('<input', '<input data-in="count"')}</label>
-  <div id="seats">${setup.seats.map((x, i) => `<label style="--c:var(--p${i})"><span><i></i>${R.NAMES[i]}</span><select id="seat${i}" data-in="seat" data-v="${i}" aria-describedby="kinds">${opts([['human', 'Person'], ['random', 'Random bot'], ...botList()], x)}</select></label>`).join('')}</div>${botTexts()}
-  <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
-  <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}
+  <div id="seats">${setup.seats.map((x, i) => `<label style="--c:var(--p${i})"><span><i></i>${R.NAMES[i]}</span><select id="seat${i}" data-in="seat" data-v="${i}" aria-describedby="kinds">${setup.trade ? opts([['human', 'Person'], ['random', 'Bot']], x === 'human' ? x : 'random') : opts([['human', 'Person'], ['random', 'Random bot'], ...botList()], x)}</select></label>`).join('')}</div>${setup.trade ? '' : botTexts()}
+  <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>${setup.trade ? '' : `
+  <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}`}
   <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
-  <div class="row">${btn('newGame', setup.solo ? 'Start single player' : 'Start new game', 'class="go"')}${setup.solo ? '' : btn('host', 'Host online game')}</div>
-  ${setup.solo ? '' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
+  <div class="row">${btn('newGame', setup.solo ? 'Start single player' : setup.trade ? 'Start trade game' : 'Start new game', 'class="go"')}${setup.solo || setup.trade ? '' : btn('host', 'Host online game')}</div>
+  ${setup.solo ? '' : setup.trade ? '<p class="soft">Trade is played on this screen: people take turns at it. It cannot be played online yet.</p>' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
 
 const kindBars = o => { const a = o.kinds.map(([n, w]) => n ? w / n : 0), top = Math.max(...a) || 1; return a.map((x, i) => `<div class="bar kind"><span>${esc(R.BOTS[i].name)}</span><i style="width:${x / top * 100}%"></i><span>${o.kinds[i][0] ? pct(x) : ''}</span></div>`).join(''); };
 function testPanel() {
@@ -448,7 +465,7 @@ function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
   if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  const parts = (tab === 'play' && solo() ? [`<section id="soloBox">${soloInfo()}</section>`, soloFerries(), setupBox(), onlineBox(), lookBox(), soloHow()] : tab === 'play' ? [scores(), turnBox(), raceBox(), netBox(), onlineBox(), net ? '' : setupBox(), lookBox(), rulesText(), log()] : tab === 'test' ? [scores(), turnBox(), raceBox(), testPanel()] : [mapPanel(), lookBox()]).filter(Boolean);
+  const parts = (tab === 'play' && solo() ? [`<section id="soloBox">${soloInfo()}</section>`, soloFerries(), setupBox(), onlineBox(), lookBox(), soloHow()] : tab === 'play' && trade() ? [...TU.parts(), setupBox(), onlineBox(), lookBox(), TU.how(), log()] : tab === 'play' ? [scores(), turnBox(), raceBox(), netBox(), onlineBox(), net ? '' : setupBox(), lookBox(), rulesText(), log()] : tab === 'test' ? [scores(), turnBox(), raceBox(), testPanel()] : [mapPanel(), lookBox()]).filter(Boolean);
   if (panelTab === tab && tab !== 'test' && tab !== 'map' && parts.length === shown.length) { const was = [...side.children]; parts.forEach((h, i) => { if (h !== shown[i]) was[i].outerHTML = h; }); } else side.innerHTML = parts.join('');
   shown = parts;
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
@@ -458,9 +475,9 @@ function panel() {
   panelTab = tab;
 }
 function render() {
-  if (solo()) { if (tab === 'test') tab = 'play'; measure(); }
+  if (solo()) { if (tab === 'test') tab = 'play'; measure(); } if (trade() && tab === 'test') tab = 'play';
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-  cv.style.touchAction = full && moving() ? 'none' : tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) || (solo() && tool !== 'move') ? 'none' : full ? 'pan-x pan-y' : 'auto';
+  cv.style.touchAction = full && moving() ? 'none' : tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) || trade() && TU.mine() || (solo() && tool !== 'move') ? 'none' : full ? 'pan-x pan-y' : 'auto';
   cv.style.cursor = moving() ? 'grab' : ''; soloTray(); if (full) fullLook();
   if (tab !== 'map' && !fresh) say(prompt_());
   fresh = false;
@@ -490,6 +507,7 @@ function paint() {
     if (hover) { if (brush === 'river') v.edge = hover.lean >= 0 ? [hover.i, hover.lean] : null; else v.brush = area(hover.i); }
     return B.paint(v);
   }
+  if (trade()) return B.paint(TU.paint({ map: S.map, S, turn: S.turn, hover: hover ? hover.i : -1 }));
   const p = R.me(S), mine = human() && S.phase === 'act', plain = tab === 'play' || opt.inspect === 'draw', targets = {};
   if (S.phase === 'home' && human()) for (const i of R.homes(S)) targets[i] = 1;
   if (S.race) for (const h of [...R.raceStarts(S.race), ...R.raceEnds(S.race)]) targets[h] = 1;
@@ -530,7 +548,7 @@ function press(h) {
   if (tab === 'test' && opt.inspect !== 'draw') {
     last = h.i; return;
   }
-  if (solo()) return soloPress(h);
+  if (solo()) return soloPress(h); if (trade()) return TU.press(h);
   if (!human()) return;
   if (S.phase === 'home') { if (go('chooseHome', [h.i], false)) say(''); return render(); }
   if (S.phase === 'enter') { via = h.i; choice = 0; return render(); }
@@ -541,6 +559,7 @@ function press(h) {
 }
 function dragTo(h) {
   if (tab === 'map') { const was = draft; paintMap(h, false); if (draft !== was) paint(); return; }
+  if (trade()) return h.near && TU.drag(h);
   if (!h.near || h.i === last || last < 0) return;
   if (solo()) return soloDrag(h);
   if (tab === 'test' && opt.inspect !== 'draw') { testStroke(last, h.i); last = h.i; return paint(); }
@@ -559,6 +578,7 @@ cv.addEventListener('pointermove', e => {
 });
 const lift = () => {
   pan = null; if (down && tab === 'play' && solo()) { down = false; from = last = -1; const drew = before && hist.at(-1) === before; before = null; return drew ? render() : paint(); }
+  if (down && tab === 'play' && trade()) { down = false; TU.lift(); return render(); }
   if (down && tab === 'map' && mapHist.at(-1) === draft) mapHist.pop(); // the stroke changed nothing
   if (down && (stroke || last >= 0 && tab === 'test' && opt.inspect !== 'draw')) { stroke = false; last = -1; down = false; render(); } down = false; };
 for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (!fingers.delete(e.pointerId)) lift(); });
@@ -591,8 +611,8 @@ const DO = {
   full: () => setFull(!full), fold: () => { folded = !folded; }, grip: () => { grip = !grip; from = last = -1; },
   ferry: v => go('buyFerry', [+v], false),
   oneMore: () => go('oneMoreTurn'),
-  again: () => { setSeats(); start(S.map, false); },
-  alone: v => { setup.solo = !!v; }, tool: v => { tool = v; from = last = -1; }, clear: () => { soloAsk = true; }, clearNo: () => { soloAsk = false; },
+  again: () => { setSeats(); if (trade()) startTrade(S.map, S.trade.mode); else { setup.trade = ''; start(S.map, false); } }, ...TU.DO,
+  alone: v => { setup.solo = v === '1'; setup.trade = v === 'trade' ? setup.trade || 'orders' : ''; }, tool: v => { tool = v; from = last = -1; }, clear: () => { soloAsk = true; }, clearNo: () => { soloAsk = false; },
   clearYes: () => { soloAct(() => Solo.lay(S, { lines: [], ferries: [] })); }, best: () => { if (best.net && soloAct(() => Solo.lay(S, best.net))) say('This is your best network on this map.'); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
@@ -609,7 +629,7 @@ const DO = {
   brush: v => { brush = v; }, mapUndo: () => { draft = mapHist.pop() || draft; }, blank: () => { markMap(); draft = R.blankMap(gen.w, gen.h); say('Cleared. Undo brings the old map back.'); },
   fromGame: () => { markMap(); draft = R.cloneMap(S.map); }, playMap: () => { setSeats(); start(draft); },
   push: () => {
-    if (net) return say('An online game keeps its map. Leave it first.', true);
+    if (net) return say('An online game keeps its map. Leave it first.', true); if (trade()) return say('A trade game keeps its map. Start a new game on this one instead.', true);
     const m = R.cloneMap(draft), at = i => R.townAt(m, i), bad = R.mapProblems(m, S.players.length);
     if (m.w !== S.map.w || m.h !== S.map.h) return say('The current game’s board is a different size.', true);
     if (bad.length) return say(bad[0], true);
@@ -628,7 +648,7 @@ const DO = {
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.tab) { if (net && b.dataset.tab === 'test') { say('Test tools are off in an online game.', true); return render(); } if (solo() && b.dataset.tab === 'test') { tab = 'play'; say('Test tools are off in single player.', true); return render(); } tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
+  if (b.dataset.tab) { if (net && b.dataset.tab === 'test') { say('Test tools are off in an online game.', true); return render(); } if (trade() && b.dataset.tab === 'test') { tab = 'play'; say('Test tools are for the usual game.', true); return render(); } if (solo() && b.dataset.tab === 'test') { tab = 'play'; say('Test tools are off in single player.', true); return render(); } tab = b.dataset.tab; from = last = -1; hover = null; say(tab === 'map' ? 'Editing ' + draft.name + '. The current game is untouched.' : ''); return render(); }
   const f = DO[b.dataset.do]; if (!f) return;
   $('#msg').className = '';
   try { f(b.dataset.v); } catch (x) { say(x instanceof SyntaxError ? 'That text is not valid JSON.' : x.message, true); }
@@ -638,6 +658,7 @@ const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinit
 const IN = {
   soloFerry: (e, v) => soloAct(() => Solo.ferry(S, +v, e.checked)),
   look: e => setLook({ grid: e.checked }),
+  tradeMode: e => { setup.trade = e.value; setup.tradeRounds = 0; }, tradeRounds: e => { setup.tradeRounds = clampN(e, 4, 60) | 0; },
   newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { setup.seats[v] = e.value; }, count: e => seatCount(clampN(e, 2, R.NAMES.length) | 0), gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; seedSet = true; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },

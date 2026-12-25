@@ -96,3 +96,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}details ul{padding-left:2
 #picker .info label{align-items:center}#variant{flex:1;max-width:250px}#shown canvas{display:block;max-width:100%;border-radius:6px;margin:8px 0}#shown .go{width:100%;margin-top:4px}
 #picker .list{display:grid;gap:4px}#picker .list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border-color:var(--rule)}#picker .list [aria-pressed=true] .soft{color:inherit}
 @media(max-width:760px){#picker{width:100vw;height:100dvh;border-radius:0}#picker .two{grid-template-columns:minmax(0,1fr);grid-template-rows:38% minmax(0,1fr)}#picker .info{border-left:0;border-top:1px solid var(--rule)}}
+
+.job{border:2px solid var(--ink);border-radius:8px;padding:8px 10px;margin:8px 0}.job p{margin:4px 0}
+.offer{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;margin:0 0 4px;padding:5px 9px;font-weight:600}.offer .soft{grid-column:1/-1;font-weight:400}
+.offer[aria-pressed=true] .soft,.row [aria-pressed=true] .soft{color:inherit}
+.offer.taken{opacity:.75;border-left:6px solid var(--c)}

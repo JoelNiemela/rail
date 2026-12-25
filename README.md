@@ -36,6 +36,16 @@ The game opens on the western USA map. To change players or map, open **New game
 
 South Sweden (cards), which is the designer's own later sheet, and Scotland name their stations by playing cards instead of dice numbers, and Large Stockholm by plain numbers. Any map with more than 36 cities can do that: boards may be up to 250 by 250 hexes, with as many cities as fit.
 
+### Trade games (prototypes)
+
+**Trade**, under **New game**, holds three games about money. They are separate from the usual game, use the same maps, and take 2 or more people or bots at one screen (not online yet). In all of them you build for coins, borrow from the bank, and win by having the most coins, less debt, after the last round.
+
+- **Orders**: an open list of loads to carry from city to city. Orders that wait pay more; orders you have taken pay less each round. Over a rival's track you pay rent.
+- **Market**: cities make one kind of goods and buy two. Prices fall as loads are sold and recover slowly, and a city that gets both goods grows. Who makes what is made up for the game.
+- **Passengers**: people travel by the cheapest way over everybody's track. You choose your fares, pay upkeep, and may buy faster trains.
+
+The rules and bots are in `trade.js`, with all the numbers to tune in `TUNE` at the top; the panel is in `trade-ui.js`. `node trade.test.js` plays every trade game on every map.
+
 Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, the same rulebook's basic game, or the Laurin rulebook of 1993. In the basic game station numbers can come up again, and the first to 250 coins wins (225 with four players, 200 with five or six, and more on maps with over 36 cities); the others play a fixed number of races and use each number once. The rulebooks are for up to six players; you can seat up to 30, as many as the map has towns. On boards of 300 cities or more two dice are rolled for building and three for a train, there are more races, prizes are 40 and 20, a ferry costs 10, and up to 30 coins may be paid to one rival in a race. The basic game's balance rises with them. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
 **Full screen**, beside the zoom buttons, gives the whole screen to the map, which helps on the larger boards; **Hide panel** folds the side panel down to the coins and the buttons for your turn, and the same button or Escape leaves. There, **Move map** lets you drag the map about (two fingers zoom), and Ctrl with the mouse wheel zooms.
