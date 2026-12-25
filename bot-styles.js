@@ -1,8 +1,8 @@
 // Styles of the computer players: what each one likes, how it starts, its habit and its moods. Loaded after engine.js, before bots.js, which does the thinking.
 //
 // A style: { id, name, text, w, start, habit, moods }
-//   w       weights, multiplied into the common base (1 = as the base has it): fresh = cities nobody is linked to; short = short cuts between own cities; late = building between races;
-//           fees = dislike of paying rivals; leader = extra dislike of paying whoever leads (0 = none); crowd = liking for new cities rivals are near too (- = avoids them);
+//   w       weights, multiplied into the common base (1 = as the base has it): fresh = cities nobody is linked to, and such cities beyond a goal; short = short cuts between own cities; late = building between races;
+//           fees = dislike of paying rivals, for track and in races; leader = extra dislike of paying whoever leads (0 = none); crowd = liking for new cities rivals are near too (- = avoids them);
 //           harm = coins of value per coin the goal adds to the leader's way; guard = the same for what the nearest rival could cost this player; centre = pull of the middle when choosing a start.
 //           Each game varies them by up to 15%.
 //   start   openings, one drawn by chance: { id, line, city, begin }. city(L, at) multiplies the value of starting in hex `at`. begin(L, M) runs once, on the first building turn, and may keep things in M. line goes to the log.
@@ -15,8 +15,8 @@
 // A goal: { kind: 'town' | 'exit' | 'cut' | 'boat', at: end hex, t: town's number in S.map.towns or -1, fresh, path: hexes from the own network, ink: track cost, pay: fees and ferries in coins, gain: coins of race income to come, score }.
 //
 // L = look(S), made once for a board and kept outside the state. Everything in it can be seen by a person at the table:
-//   L.S, L.pi (whose turn), L.n (players), L.me (the player), L.late (between races), L.rand()
-//   L.reach(q).D[hex]     what it would cost player q to build there (Infinity = no way); L.reach(q).path(hex) the way
+//   L.S, L.pi (whose turn), L.n (players), L.me (the player), L.late (building between races; false in a race: ask L.S.ran for whether the first building is over), L.rand()
+//   L.reach(q).D[hex]     what it would cost player q to build there (Infinity = no way; for rivals also when it is more than about 30, on very large boards for me too beyond 60); L.reach(q).path(hex) the way
 //   L.near(t)             { mine, foe, cost }: my cost to town number t, the rival nearest to it, and its cost
 //   L.heading(q, k = 3)   the k town numbers q is nearest to and nobody is linked to: where it is likely going
 //   L.fresh(t)            nobody is linked to it; L.on(t) = [players with track there]; L.open = how many cities can still be linked before building ends
@@ -24,6 +24,7 @@
 //   L.income(q)           coins q can expect from the races left with the network as it is
 //   L.leader              the rival with the most coins; L.lead = my coins less its coins; L.ahead() = the same with income counted
 //   L.dist(a, b)          hexes as the crow flies; L.centre(t) 0 (edge) to 1 (middle of the cities); L.xy(hex) = [x, y]
+//   L.pick(t)             on boards with more than 64 cities race money is worked out for some of them each round: is t one? Keep loops over pairs of cities out of habits there
 //   L.own                 town numbers on my track; L.way(i, j) moves by rail for me between two towns (Infinity = no legal way)
 //   L.hurt(q, path, by)   how many coins the best goals of q get dearer if player `by` (me, if left out) had track on that path; costs one search, so ask for few paths
 (root => {
@@ -33,10 +34,10 @@ const X = (L, i) => L.S.map.towns[i].at;
 const aim = (L, M) => { while (M.aims?.length && (L.own.includes(M.aims[0]) || !(L.reach(L.pi).D[X(L, M.aims[0])] < Infinity))) M.aims.shift(); return M.aims?.[0]; };
 const planner = {
   id: 'planner', name: 'Planner', text: 'Builds a straight main line, then short cuts between its cities',
-  w: { fresh: .9, short: 1.5, late: 1.25, guard: .2, harm: 0, fees: .8, leader: .2, crowd: 0, centre: 1 },
+  w: { fresh: .9, short: 2.2, late: 1.25, guard: .2, harm: 0, fees: .8, leader: .2, crowd: 0, centre: 1 },
   start: [
     { id: 'across', line: 'plans a line across the map', begin: (L, M) => { // the city whose way there passes the most others
-      const T = L.S.map.towns, h = L.me.home, far = Math.max(...T.map(t => L.dist(h, t.at))); let best = null;
+      const T = L.S.map.towns, h = L.me.home, far = Math.max(...T.filter(t => L.reach(L.pi).D[t.at] < Infinity).map(t => L.dist(h, t.at))); let best = null;
       T.forEach((t, i) => { const d = L.dist(h, t.at); if (d < far * .6 || !(L.reach(L.pi).D[t.at] < Infinity)) return; const v = T.reduce((s, u) => s + (L.dist(h, u.at) + L.dist(u.at, t.at) <= d + 3), 0) / (d + 6); if (!best || v > best.v) best = { v, i }; }); M.aims = best ? [best.i] : []; } },
     { id: 'around', line: 'plans a line around the map', begin: (L, M) => { // cities on the way round, away from the middle
       const T = L.S.map.towns, mid = [0, 1].map(k => T.reduce((s, t) => s + L.xy(t.at)[k], 0) / T.length), turn = at => { const [x, y] = L.xy(at); return Math.atan2(y - mid[1], x - mid[0]); }, a0 = turn(L.me.home), out = [];
@@ -48,7 +49,7 @@ const planner = {
   },
   moods: [
     { id: 'mending', turns: 4, mult: { short: 1.1, late: 1.15 }, line: 'sets out to fill a gap in its network', when: L => L.late && L.races > 4 && L.w.filter((w, t) => w > 0 && !L.own.includes(t)).length >= 3 && L.me.coins > 25, habit: (L, g) => g.t >= 0 && L.w[g.t] ? 1.2 : 1 },
-    { id: 'express', turns: 4, mult: { fees: .8 }, line: 'takes the straight way, whatever the hills cost', when: (L, M) => !L.late && M.open === 'across' && M.aims?.length > 0 && L.S.round > 2 && L.rand() < .12, habit: (L, g, M) => { const a = aim(L, M); return a === undefined || g.t < 0 ? 1 : g.t === a || L.dist(g.at, X(L, a)) < Math.min(...L.own.map(i => L.dist(X(L, i), X(L, a)))) - 2 ? 1.4 : .9; } }
+    { id: 'express', turns: 4, mult: { fees: .8 }, line: 'takes the straight way, whatever the hills cost', when: (L, M) => !L.S.ran && M.open === 'across' && M.aims?.length > 0 && L.S.round > 2 && L.rand() < .12, habit: (L, g, M) => { const a = aim(L, M); return a === undefined || g.t < 0 ? 1 : g.t === a || L.dist(g.at, X(L, a)) < Math.min(...L.own.map(i => L.dist(X(L, i), X(L, a)))) - 2 ? 1.4 : .9; } }
   ]
 };
 

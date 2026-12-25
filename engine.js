@@ -316,7 +316,7 @@ function canDraw(S, a, b, pi = S.turn) {
   return '';
 }
 function putLine(S, a, b, pi) {
-  (S.lines[key(a, b)] ||= []).push(pi); forget(S);
+  (S.lines[key(a, b)] ||= []).push(pi); add(S, a, b, pi);
   for (const i of [a, b]) if (townAt(S.map, i) && S.linked[i] === undefined) {
     const v = minor(S.map, i) ? S.rules.minorBonus ?? 3 : S.rules.linkBonus; S.linked[i] = pi; S.players[pi].coins += v;
     say(S, pi, 'is first to ' + townName(S.map, i) + ', +' + v + ' coins');
@@ -353,23 +353,27 @@ function closing(S) { // true once building is over; with one city left the play
   return false;
 }
 
-// ---------- the board as flat arrays: quicker for searches, made anew when a line is added ----------
+// ---------- the board as flat arrays: quicker for searches, kept up as lines are added ----------
 // Every hex has six sides; side e = hex * 6 + direction. After changing S.lines by hand, other than with putLine, call forget(S).
 const grounds = new WeakMap(), flats = new WeakMap(), PRICES = ['plain', 'mountain', 'ridge', 'river', 'wideRiver', 'desert', 'climb'];
 function ground(S) { // what the lines do not change: neighbours, prices, steps, towns
   const m = S.map, k = PRICES.map(x => S.rules[x]).join(); let g = grounds.get(m); if (g?.k === k) return g;
-  const n = m.t.length, N = neighbours(m), nb = new Int32Array(n * 6), cost = new Float64Array(n * 6), town = new Uint8Array(n), out = new Uint8Array(n), steps = new Uint8Array(n * 6);
-  for (const t of m.towns) town[t.at] = 1;
+  const n = m.t.length, N = neighbours(m), nb = new Int32Array(n * 6), cost = new Float64Array(n * 6), town = new Uint8Array(n), out = new Uint8Array(n), port = new Uint8Array(n), steps = new Uint8Array(n * 6);
+  for (const t of m.towns) town[t.at] = 1; for (const f of m.ferries || []) port[f.path[0]] = port[f.path.at(-1)] = 1;
   for (let i = 0; i < n; i++) { out[i] = isAbroad(m, i) ? 1 : 0; for (let d = 0; d < 6; d++) { const v = nb[i * 6 + d] = N[i][d]; cost[i * 6 + d] = v < 0 ? Infinity : trackCost(m, i, v, S.rules); if (v >= 0) steps[i * 6 + d] = step(S, i, v); } }
-  grounds.set(m, g = { k, n, nb, cost, town, abroad: out, step: steps }); return g;
+  grounds.set(m, g = { k, n, nb, cost, town, port, abroad: out, step: steps }); return g;
 }
 function flat(S) { // mask[side]: a bit per player with track there; net[hex]: a bit per player whose track touches it
   const g = ground(S); let v = flats.get(S.lines); if (v?.g === g) return v;
   const { n, nb } = g, mask = new Uint8Array(n * 6), net = new Uint8Array(n);
   for (const e in S.lines) { let b = 0; for (const q of S.lines[e]) b |= 1 << q; const [x, y] = e.split('_').map(Number); for (let d = 0; d < 6; d++) { if (nb[x * 6 + d] === y) mask[x * 6 + d] = b; if (nb[y * 6 + d] === x) mask[y * 6 + d] = b; } net[x] |= b; net[y] |= b; }
-  v = { ...g, g, mask, net, bk: null, memo: null }; flats.set(S.lines, v); return v;
+  v = { ...g, g, mask, net, bk: null, memo: null, look: null }; flats.set(S.lines, v); return v;
 }
 const forget = S => { flats.delete(S.lines); };
+function add(S, a, b, pi) { // one more line on a board already flat
+  const v = flats.get(S.lines); if (!v) return; const { nb, mask, net } = v, bit = 1 << pi; for (let d = 0; d < 6; d++) { if (nb[a * 6 + d] === b) mask[a * 6 + d] |= bit; if (nb[b * 6 + d] === a) mask[b * 6 + d] |= bit; }
+  net[a] |= bit; net[b] |= bit; v.bk = v.memo = v.look = null;
+}
 
 // ---------- races ----------
 const sea = (S, i) => S.map.t[i] === '~';
