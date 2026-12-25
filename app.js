@@ -290,11 +290,18 @@ const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
 // Just for fun: each network measured as in single player, by the player's own track and ferries. Counted again only when it has changed.
 const nets = []; let netMap = null;
-const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; } const k = S.players.map(() => ''); for (const e in S.lines) for (const i of S.lines[e]) k[i] += e + ' '; for (const f in S.ferries) k[S.ferries[f]] += f + ' ';
-  return k.map((k, i) => !k ? NONE : nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v); };
+const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; sum = { k: '', v: NONE, ms: 0 }; } const k = S.players.map(() => ''); for (const e in S.lines) for (const i of S.lines[e]) k[i] += e + ' '; for (const f in S.ferries) k[S.ferries[f]] += f + ' ';
+  return [...k.map((k, i) => !k ? NONE : nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v), together(k.join('|'))]; };
+let sum, sumT = 0; // everybody's track as one network: every piece laid changes it, so where it takes long it waits up to a second
+function together(k) {
+  if (k === sum.k) return sum.v; if (!/\d/.test(k)) return NONE;
+  if (sum.ms > 5) sumT ||= setTimeout(() => { sumT = 0; sum.ms = 0; if (S.phase !== 'solo') panel(); }, 1000);
+  else { const t = performance.now(); sum = { k, v: Solo.score(S, -1) }; sum.ms = performance.now() - t; }
+  return sum.v;
+}
 const NONE = { joined: 0, connectivity: 0, thrift: 1, score: 0 }, ahead = () => { const m = S.map; setTimeout(function more() { if (m === S.map && !Solo.survey(m, performance.now() + 8)) setTimeout(more, 8); }, 50); }; // the map is surveyed in small pieces, before anyone has track to measure
-const netBox = () => { const now = netsNow(); return `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${S.players.map((p, i) => { const n = now[i];
-  return `<tr style="--c:var(--p${i})"><th scope="row"><i></i>${p.name}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. It does not affect who wins.</p></section>`; };
+const netBox = () => { const now = netsNow(); return `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${now.map((n, i) => { const p = S.players[i];
+  return `<tr ${p ? `style="--c:var(--p${i})"` : 'class="all"'}><th scope="row">${p ? '<i></i>' + p.name : 'Combined'}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. Combined counts everybody’s as one network. It does not affect who wins.</p></section>`; };
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');

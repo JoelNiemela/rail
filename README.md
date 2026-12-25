@@ -71,7 +71,7 @@ Length is the usual cost of track: 1 on plains, 3 into or out of mountains, 5 fr
 
 Compare scores only on the same map. Your best score on each map is kept in your browser with its network, and **Bring back my best** puts it back on the board.
 
-In a game with others, **Networks** in the side panel shows the same counters for every player, by their own track and ferries. They are only for fun.
+In a game with others, **Networks** in the side panel shows the same counters for every player, by their own track and ferries, and in the row **Combined** for everybody's together, where two tracks side by side count twice. They are only for fun.
 
 ## Play online
 
