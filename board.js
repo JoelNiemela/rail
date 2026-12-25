@@ -57,6 +57,9 @@ function drawBase(m) {
     const [a, b] = k.split('_').map(Number), e = side(m, a, b), w = (hash(a, b) - .5) * s * .4; c.lineWidth = s * (R.isWide(m, a, b) ? .36 : .2);
     c.beginPath(); c.moveTo(e[0], e[1]); c.quadraticCurveTo((e[0] + e[2]) / 2 + (e[3] - e[1]) / s * w, (e[1] + e[3]) / 2 - (e[2] - e[0]) / s * w, e[2], e[3]); c.stroke();
   }
+  for (const [ink, w] of [[1, .44], [0, .2]]) for (const k of m.blocked || []) { // sides nobody can build across: a double line, blue inside where it is water
+    const [a, b] = k.split('_').map(Number), e = side(m, a, b); c.strokeStyle = ink ? C.ink : m.rivers.includes(k) ? C.river : C.sheet; c.lineWidth = s * w; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(e[2], e[3]); c.stroke();
+  }
   c.fillStyle = C.dot;
   for (let i = 0; i < m.t.length; i++) if (m.t[i] !== '~') { const [x, y] = xy(m, i); c.beginPath(); c.arc(x, y, s * .085, 0, 7); c.fill(); }
 }
@@ -78,6 +81,20 @@ function train(x, y, colour, on) { // a plain wooden block, as in the box
   const face = (pts, shade) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(a * z, b * z); g.closePath(); g.fillStyle = colour; g.fill(); g.fillStyle = shade; g.fill(); g.strokeStyle = C.sheet; g.lineWidth = s * .05; g.stroke(); };
   face([[-1, -.3], [.7, -.3], [.7, .55], [-1, .55]], '#0000'); face([[-1, -.3], [-.65, -.7], [1.05, -.7], [.7, -.3]], '#fff5'); face([[.7, -.3], [1.05, -.7], [1.05, .15], [.7, .55]], '#0004');
   g.restore();
+}
+function portNames(m, fs) { // where each port's name goes: below it, or above or beside it where a city or its name would cover it
+  const at = new Map(), taken = [], mid = (hw, x) => Math.min(W - hw, Math.max(hw, x)), wide = (t, size) => { g.font = size + 'px Overpass,sans-serif'; return g.measureText(t.name).width / 2 + 3; };
+  if (m.ports?.length) for (const t of m.towns) { const [x, y] = xy(m, t.at), hw = wide(t, '800 ' + fs), X = mid(hw, x), Y = y + s * .98; taken.push([X - hw, Y - fs * .5, X + hw, Y + fs * .5], [x - s * .8, y - s * .8, x + s * .8, y + s * .8]); }
+  for (const t of m.ports || []) {
+    const [x, y] = xy(m, t.at), hw = wide(t, '600 ' + fs * .85), h = fs * .42, o = s * .5 + hw; let best = null;
+    for (const [X, Y] of [[x, y + s * .8], [x, y - s * .8], [x + o, y], [x - o, y], [x + o * .8, y - s * .7], [x - o * .8, y - s * .7], [x + o * .8, y + s * .7], [x - o * .8, y + s * .7]]) {
+      const cx = mid(hw, X), b = [cx - hw, Y - h, cx + hw, Y + h], bad = taken.reduce((n, q) => n + Math.max(0, Math.min(b[2], q[2]) - Math.max(b[0], q[0])) * Math.max(0, Math.min(b[3], q[3]) - Math.max(b[1], q[1])), 0) / (4 * hw * h);
+      if (!best || bad < best.bad - .05) best = { bad, b, X: cx, Y };
+      if (best.bad < .05) break;
+    }
+    at.set(t, [best.X, best.Y]); taken.push(best.b);
+  }
+  return at;
 }
 // v: {map, S, routes, hover, hints, from, coords, costs, heat, targets, turn, hideGame}
 function paint(v) {
@@ -118,7 +135,8 @@ function paint(v) {
     for (const i of order) { const p = S.players[i]; if (p.at < 0) continue; const [x, y] = xy(m, p.at), k = n[p.at] = (n[p.at] || 0) + 1; train(x + (k - 1) * s * .35, y - (k - 1) * s * .4, C['p' + i], i === S.turn && S.phase !== 'over'); }
   }
   const fs = Math.max(m.towns.length > 80 ? 6.5 : 11, s * .66); // boards crowded with stations get smaller names g.font = '800 ' + fs + 'px Overpass,sans-serif'; g.lineJoin = 'round';
-  g.font = '600 ' + fs * .85 + 'px Overpass,sans-serif'; for (const t of m.ports || []) { const [x, y] = xy(m, t.at), hw = g.measureText(t.name).width / 2 + 3, X = Math.min(W - hw, Math.max(hw, x)), Y = y + s * .8; g.lineWidth = fs * .3; g.strokeStyle = C.sheet; g.strokeText(t.name, X, Y); g.fillStyle = C.ink; g.fillText(t.name, X, Y); }
+  const spots = portNames(m, fs);
+  g.font = '600 ' + fs * .85 + 'px Overpass,sans-serif'; for (const t of m.ports || []) { const [X, Y] = spots.get(t); g.lineWidth = fs * .3; g.strokeStyle = C.sheet; g.strokeText(t.name, X, Y); g.fillStyle = C.ink; g.fillText(t.name, X, Y); }
   g.font = '800 ' + fs + 'px Overpass,sans-serif';
   for (const t of m.towns) { const [x, y] = xy(m, t.at), hw = g.measureText(t.name).width / 2 + 3, X = Math.min(W - hw, Math.max(hw, x)), Y = y + s * .98; g.lineWidth = fs * .32; g.strokeStyle = C.sheet; g.strokeText(t.name, X, Y); g.fillStyle = C.ink; g.fillText(t.name, X, Y); }
   if (v.coords || v.costs) { g.font = '600 ' + s * .46 + 'px Overpass,sans-serif'; g.fillStyle = C.ink; for (let i = 0; i < m.t.length; i++) { const [x, y] = xy(m, i); g.fillText(v.costs ? ({ '.': v.costs.plain, M: v.costs.mountain }[m.t[i]] ?? '') : (i % m.w) + ',' + Math.floor(i / m.w), x, y - s * .55); } }
