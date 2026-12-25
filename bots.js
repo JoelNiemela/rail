@@ -4,7 +4,7 @@
 (root => {
 const R = root.Rail, I = R.inner, { rand, flat, step, nos, sail, ferryPrice } = I, { STYLES, neighbours, key } = R;
 const SET = R.BOT_SET = { // the base's numbers, found by playing it against the bot before it
-  fresh: 4, linked: 5, no: 2, base: 2, near: 3, lost: 7, build: 1.5, fee: .5, late: x => 1 + 3 / (x - 1), net: 2, keep: 5, less: 3, band: .15, moodBand: .25, kept: 1.1, spare: .75, cutsFrom: 4, start: .15, pay: 1, threat: 2, stage: 1, contest: 1, rush: 1, sight: 30, towns: 64, snipe: 1.5, close: 1.5, deny: .5, cluster: 3, main: 1, last: .5, far: 60, starts: 40
+  fresh: 4, linked: 5, no: 2, base: 2, near: 3, lost: 7, build: 1.5, fee: .5, late: x => 1.3 + 3.5 / (x - 1), net: 0, keep: 5, less: 3, band: .15, moodBand: .25, kept: 1.1, spare: .75, cutsFrom: 4, start: .15, pay: 1, threat: 2, stage: 1, contest: 1, rush: 1, sight: 30, towns: 64, snipe: 1.5, close: 1.5, deny: .5, cluster: 3, main: 1, last: .5, far: 60, starts: 40
 };
 const NONE = { id: '', w: {}, start: [], habit: null, moods: [] }, styleOf = p => STYLES.find(s => s.id === p.bot) || STYLES[0] || NONE;
 
@@ -194,7 +194,7 @@ function words(S, L, st, M, g) { // what the log says of the mood if the bot now
   const x = M.say && mood(st, M); if (!x || (M.told ||= []).length >= LINES || x.shows && !x.shows(L, g, M)) return ''; return [].concat(typeof x.line === 'function' ? x.line(L, M) : x.line).find(s => s && !M.told.includes(s)) || '';
 }
 const BASE = { fresh: 1, short: 1, late: 1, guard: 0, harm: 0, fees: 1, leader: 0, crowd: 0, centre: 0 };
-function weigh(L, st, M) { const x = mood(st, M)?.mult || {}, W = {}; for (const k in BASE) W[k] = (st.w[k] ?? BASE[k]) * (M.k?.[k] ?? 1) * (x[k] ?? 1); L.weights = W; const f = SET.fee * W.fees, top = L.leader, id = f + '/' + W.leader; if (L.fees !== id) L.redo(); L.fees = id; L.fw = q => (L.late ? 2 : 1) * f * (q === top && L.lead < 0 ? 1 + W.leader : 1); }
+function weigh(L, st, M) { const x = mood(st, M)?.mult || {}, W = {}; for (const k in BASE) W[k] = (L.n === 2 && st.two?.[k] || (st.w[k] ?? BASE[k])) * (M.k?.[k] ?? 1) * (x[k] ?? 1); L.weights = W; const f = SET.fee * W.fees, top = L.leader, id = f + '/' + W.leader; if (L.fees !== id) L.redo(); L.fees = id; L.fw = q => (L.late ? 2 : 1) * f * (q === top && L.lead < 0 ? 1 + W.leader : 1); }
 
 // ---------- one action ----------
 function next(S, path) { // the next missing piece of a path: '' if laid, 'done' if none, or why not
