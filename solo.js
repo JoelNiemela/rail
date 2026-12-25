@@ -10,7 +10,9 @@ const cost = (m, a, b) => R.trackCost(m, a, b, COST), ferryLength = (m, i) => m.
 
 // ---------- shortest ways ----------
 // A graph is a list of [a, b, length] between hexes. ways() gives the lengths between all cities as a flat table. Nobody travels on from a hex abroad.
-function ways(m, edges) {
+// It is worked out city by city, with a pause after each for who wants one.
+const finish = g => { let q; do q = g.next(); while (!q.done); return q.value; }, ways = (m, edges) => finish(waysBy(m, edges));
+function* waysBy(m, edges) {
   const T = m.towns.map(t => t.at), n = T.length, id = new Int32Array(m.t.length).fill(-1), hexes = [], node = h => id[h] < 0 ? (id[h] = hexes.push(h) - 1) : id[h];
   T.forEach(node); for (const e of edges) { node(e[0]); node(e[1]); }
   const N = hexes.length, first = new Int32Array(N + 1), to = new Int32Array(edges.length * 2), len = new Float64Array(edges.length * 2);
@@ -18,35 +20,39 @@ function ways(m, edges) {
   for (let i = 0, s = 0; i <= N; i++) { s += first[i]; first[i] = s; } // filled from the back below
   for (const [a, b, c] of edges) { let k = --first[id[a]]; to[k] = id[b]; len[k] = c; k = --first[id[b]]; to[k] = id[a]; len[k] = c; }
   const end = Uint8Array.from(hexes, h => isAbroad(m, h)), D = new Float64Array(n * n).fill(Infinity), d = new Float64Array(N);
-  let hv = new Int32Array(N * 6 + 9), hd = new Float64Array(N * 6 + 9);
-  if (to.length + 9 > hv.length) { hv = new Int32Array(to.length + 9); hd = new Float64Array(to.length + 9); }
-  for (let s = 0; s < n; s++) {
-    d.fill(Infinity); d[s] = 0; let size = 1; hv[0] = s; hd[0] = 0;
-    while (size) { // a binary heap
-      const u = hv[0], du = hd[0], lv = hv[--size], ld = hd[size]; let i = 0;
-      for (;;) { let c = 2 * i + 1; if (c >= size) break; if (c + 1 < size && hd[c + 1] < hd[c]) c++; if (hd[c] >= ld) break; hv[i] = hv[c]; hd[i] = hd[c]; i = c; }
-      hv[i] = lv; hd[i] = ld;
+  let longest = 1; for (const c of len) if (c > longest) longest = c;
+  const wide = Math.max(1, longest / 1000), B = 2 << Math.log2(longest / wide + 2), top = new Int32Array(B), next = [], hv = [], hd = []; // lists of hexes to go on from, by their length so far: lengths are small whole numbers, so this beats a heap
+  const from = s => {
+    if (first[s] === first[s + 1]) { D[s * n + s] = 0; return; }
+    d.fill(Infinity); d[s] = 0; let used = 1, left = 1; hv[0] = s; hd[0] = 0; next[0] = 0; top[0] = 1; // top and next: 1 more than a place in the lists, 0 for none
+    for (let b = 0; left; b = b + 1 & B - 1) while (top[b]) {
+      const e = top[b] - 1, u = hv[e], du = hd[e]; top[b] = next[e]; left--;
       if (du > d[u] || end[u] && u !== s) continue;
       for (let k = first[u]; k < first[u + 1]; k++) {
         const v = to[k], q = du + len[k]; if (q >= d[v]) continue; d[v] = q;
-        let j = size++; while (j) { const p = (j - 1) >> 1; if (hd[p] <= q) break; hv[j] = hv[p]; hd[j] = hd[p]; j = p; } hv[j] = v; hd[j] = q;
+        const c = q / wide & B - 1; hv[used] = v; hd[used] = q; next[used] = top[c]; top[c] = ++used; left++;
       }
     }
     for (let j = 0; j < n; j++) D[s * n + j] = d[j];
-  }
+  };
+  for (let s = 0; s < n; s++) { from(s); yield; }
   return D;
 }
 const surveys = new WeakMap();
-function survey(m) { // what the map allows: the shortest ways between its cities, how many trips there are, and par
-  let q = surveys.get(m); if (q) return q;
+function survey(m, until = Infinity) { // what the map allows: the shortest ways between its cities, how many trips there are, and par. With a time to stop at, null while it is not ready
+  let g = surveys.get(m); if (!g) surveys.set(m, g = { by: surveyBy(m) });
+  while (!g.q) { const s = g.by.next(); if (s.done) { g.q = s.value; g.by = null; } else if (performance.now() > until) return null; }
+  return g.q;
+}
+function* surveyBy(m) {
   const nb = neighbours(m), edges = [], n = m.towns.length;
   for (let a = 0; a < m.t.length; a++) for (const b of nb[a]) if (b > a && allowed(m, a, b) === '') edges.push([a, b, cost(m, a, b)]);
   (m.ferries || []).forEach((f, i) => edges.push([f.path[0], f.path.at(-1), ferryLength(m, i)]));
-  const best = ways(m, edges); let trips = 0, par = 0;
+  const best = yield* waysBy(m, edges); let trips = 0, par = 0;
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (best[i * n + j] < Infinity) trips++;
   const near = Array(n).fill(Infinity), left = new Set(near.keys()); near[0] = 0; // par: the shortest tree with lines from city to city
   while (left.size) { let u = -1; for (const i of left) if (u < 0 || near[i] < near[u]) u = i; left.delete(u); if (near[u] < Infinity) par += near[u]; for (const i of left) near[i] = Math.min(near[i], best[u * n + i]); }
-  surveys.set(m, q = { best, trips, par }); return q;
+  return { best, trips, par };
 }
 
 // ---------- the game ----------
