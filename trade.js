@@ -8,9 +8,9 @@ const R = root.Rail, Solo = root.Solo, { neighbours, key, isAbroad } = R, { rand
 const TUNE = {
   rounds: 14, start: 6, laps: 3, seats: 4, cities: 5, loan: 2, loans: 5, interest: .05, // start and loan: links. Before the first round everybody builds in so many laps, back and forth, with an equal part of the starting money for each.
   // seats: with fewer cities than this for each player, people travel more, so that a full table can live
-  pay: .06, fall: .8, most: 2.2, // what two ordinary cities bring in a round, how that falls with distance, and how long a trip may feel, times the straight way, before nobody goes
+  pay: .06, fall: .8, most: 2, // what two ordinary cities bring in a round, how that falls with distance, and how long a trip may feel, times the straight way, before nobody goes
   stop: .16, change: .5, // how much longer a trip feels for each city where the train stops, and for each change of company: links
-  fares: [.75, 1, 1.3], price: .5, upkeep: .025, cross: 1, // cross: coins to a rival for each half hex where a new line meets theirs outside a city
+  fares: [.75, 1, 1.3], price: .75, upkeep: .025, cross: 1, // cross: coins to a rival for each half hex where a new line meets theirs outside a city
   // price: how much of what a trip feels like is its fare; the rest is time
   regular: .04, years: 5, // a line feels this much shorter for each round it has run, for so many rounds
   room: .9, crowd: .5, worst: 2.5, double: 2.4, waves: 5, guess: 2, // how many fit, how much longer a full line feels, and how many times as many fit on double track. waves: travellers choose in so many waves, and in so many when looking ahead (guess)
