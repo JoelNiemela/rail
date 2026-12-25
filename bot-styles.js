@@ -53,22 +53,102 @@ const planner = {
   ]
 };
 
-// ---------- the others: weights only so far; habits and moods to come ----------
+// ---------- the others share a few looks at the table ----------
+const towns = L => L.S.map.towns, nameOf = (L, t) => towns(L)[t].name, who = (L, q) => L.S.players[q].name;
+const cost = (L, q, t) => L.reach(q).D[X(L, t)]; // what city t would cost player q
+const foes = L => L.S.players.map((_, q) => q).filter(q => q !== L.pi);
+const laying = L => !L.S.ran; // before the first race; L.late is only true while building between races
+const dice = L => L.S.rules.dice || 1; // thrown to build with
+const near = L => foes(L).map(q => L.S.players[q].home).filter(h => h >= 0); // where the others started
+const alone = (L, q) => towns(L).map((_, t) => t).filter(t => { const o = L.on(t); return o.length === 1 && o[0] === q; }); // cities only q has track to
+
+// ---------- Sprinter: whatever city it can be first in, those others want above all ----------
 const sprinter = {
   id: 'sprinter', name: 'Sprinter', text: 'Races you to every city',
-  w: { fresh: 1.4, short: .6, late: .9, guard: 0, harm: .2, fees: .7, leader: 0, crowd: .3, centre: .2 }, start: [], habit: null, moods: []
+  w: { fresh: 1.6, short: .6, late: .92, guard: 0, harm: .2, fees: .4, leader: 0, crowd: .3, centre: .2 },
+  start: [
+    { id: 'near', line: 'races for the nearest cities first', city: (L, at) => 1 + .02 * Math.min(6, towns(L).filter(t => t.at !== at && L.dist(t.at, at) <= 6).length) }, // where cities stand close
+    { id: 'far', line: 'races for the far cities first, and leaves the near ones for later', city: (L, at) => 1 + .04 * near(L).filter(h => L.dist(h, at) < 12).length }
+  ],
+  habit: (L, g, M) => {
+    if (g.kind !== 'town') return g.kind === 'cut' ? .8 : 1; if (!g.fresh) return L.late ? 1 : .7;
+    const { mine, cost } = L.near(g.t), r = L.S.round; if (laying(L) && mine <= 5 * dice(L) && M.eye?.r !== r) M.eye = { r, t: [] }; if (laying(L) && mine <= 5 * dice(L) && !M.eye.t.includes(g.t)) M.eye.t.push(g.t); // could be there next turn
+    let f = mine > cost + 1 ? .8 : cost < 9 ? 1.6 : cost < 14 ? 1.3 : cost > mine + 10 ? .8 : 1; if (M.mood === 'stung' && cost < 14) f *= 1.25;
+    if (M.open === 'far' && !L.late && r <= 5) f *= g.ink < 5 ? .8 : 1.2; return f;
+  },
+  moods: [
+    { id: 'stung', turns: 3, mult: { fresh: 1.2, fees: .7 }, when: (L, M) => { const t = laying(L) && M.eye && L.S.round - M.eye.r <= 1 ? M.eye.t.find(t => !L.fresh(t) && L.S.linked[X(L, t)] !== L.pi) : undefined; if (t === undefined) return false; M.lost = t; return true; }, line: (L, M) => 'lost ' + nameOf(L, M.lost) + ' by a turn and races for the next city' },
+    { id: 'closing', turns: 4, mult: { fresh: 1.4, fees: .5 }, when: L => laying(L) && L.open <= 5 && L.ahead() > 0, line: 'hurries to finish the building', habit: (L, g) => g.fresh ? 1.6 : .8 }
+  ]
 };
+
+// ---------- Homebody: a region of its own, with one way out ----------
+const settleIn = (L, M) => { // its region: the cities around its start that are nearer to it than to the others; its way out: the next city beyond, towards the most others
+  const T = towns(L), h = L.me.home, F = near(L), R = T.map((t, i) => ({ i, d: L.dist(h, t.at), f: Math.min(99, ...F.map(x => L.dist(x, t.at))) })).filter(x => L.reach(L.pi).D[T[x.i].at] < Infinity).sort((a, b) => a.d - Math.min(6, a.f - a.d) / 3 - (b.d - Math.min(6, b.f - b.d) / 3) || a.i - b.i), k = Math.max(4, Math.min(13, Math.round(T.length / L.n) + 1));
+  M.land = R.filter(x => x.d < x.f + 2).slice(0, k).map(x => x.i); if (M.land.length < 4) M.land = R.slice(0, 4).map(x => x.i); door(L, M);
+};
+const door = (L, M) => { const T = towns(L); let best = null; T.forEach((t, i) => { if (M.land.includes(i) || L.own.includes(i)) return; const d = Math.min(...M.land.map(j => L.dist(X(L, j), t.at))), n = T.reduce((s, u, j) => s + (!M.land.includes(j) && L.dist(u.at, t.at) <= 9), 0), v = n - d; if (d && (!best || v > best.v)) best = { v, i }; }); M.door = best ? best.i : -1; };
 const homebody = {
   id: 'homebody', name: 'Homebody', text: 'Settles one region, keeps a way out open and avoids fees',
-  w: { fresh: 1, short: .8, late: .9, guard: 1.2, harm: 0, fees: 1.5, leader: .2, crowd: -.2, centre: .2 }, start: [], habit: null, moods: []
+  w: { fresh: 1.2, short: 1.2, late: 1.3, guard: .4, harm: 0, fees: 1.6, leader: .2, crowd: .1, centre: .2 },
+  start: [
+    { id: 'open', line: 'settles the land around its first city', city: (L, at) => 1 + .012 * Math.min(12, ...near(L).map(h => L.dist(h, at))), begin: settleIn },
+    { id: 'corridor', line: 'wants a way out of its region first', city: (L, at) => 1 + .008 * Math.min(12, ...near(L).map(h => L.dist(h, at))), begin: settleIn }
+  ],
+  habit: (L, g, M) => {
+    if (!M.land) return 1; if (g.kind === 'cut') return L.late ? 1.2 : 2.5; if (g.t < 0) return .9; const inside = M.land.includes(g.t);
+    if (g.t === M.door) return !L.late && (M.open === 'corridor' || L.own.length >= 4) ? 1.6 : 1.1;
+    return inside ? 1.5 - .025 * Math.min(12, L.dist(L.me.home, g.at)) : L.late ? 1 : Math.max(L.n > 3 ? .55 : .75, .94 - .055 * Math.min(...M.land.map(j => L.dist(X(L, j), g.at))));
+  },
+  moods: [
+    { id: 'guard', turns: 3, line: (L, M) => 'secures its way out at ' + nameOf(L, M.door) + ', before ' + who(L, L.near(M.door).foe) + ' closes it', when: (L, M) => { if (!laying(L) || !M.land || L.own.length < 2) return false; if (M.door >= 0 && !L.own.includes(M.door) && !L.fresh(M.door)) door(L, M); if (!(M.door >= 0) || L.own.includes(M.door)) return false; const n = L.near(M.door); return n.foe >= 0 && n.cost <= 3 * dice(L) && n.mine < 14; }, habit: (L, g, M) => g.t === M.door ? 1.8 : 1 },
+    { id: 'sally', turns: 5, mult: { fees: .7, late: 1.2 }, line: 'leaves its region for new cities', when: (L, M) => M.land && (laying(L) ? M.land.every(t => !L.fresh(t)) : L.late && L.used >= .5 && L.me.coins > 30) && L.w.some((w, t) => w && !L.own.includes(t)), habit: (L, g, M) => g.t >= 0 && !M.land.includes(g.t) ? 1.25 : 1 }
+  ]
 };
+
+// ---------- Raider: into the leader's country ----------
+const beside = (L, at) => near(L).some(h => { const d = L.dist(h, at); return d > 3 && d < 11; }) ? 1.12 : 1; // close to somebody's start
+const prey = (L, M) => { const q = M.prey, P = L.S.players; return M.prey = q >= 0 && q !== L.pi && P[q] && P[L.leader].coins < P[q].coins + 6 ? q : L.leader; }; // whoever leads; it does not turn round for a coin or two
+const narrow = (L, path) => { // how much of a pass the line takes: cheap hexes with dear or closed ones around
+  const V = root.Rail.inner.flat(L.S); let top = 0; for (const h of path.slice(0, 14)) { if (V.town[h]) continue; let n = 0, c = 9; for (let e = h * 6; e < h * 6 + 6; e++) { if (!(V.cost[e] < 2)) n++; c = Math.min(c, V.cost[e]); } if (c < 2) top = Math.max(top, n); } return top >= 3 ? Math.min(1, (top - 2) / 2) : 0; };
 const raider = {
   id: 'raider', name: 'Raider', text: 'Pushes into the leader’s region and takes the hubs and passes',
-  w: { fresh: 1, short: .8, late: 1, guard: .2, harm: 1, fees: 1, leader: .6, crowd: .1, centre: .8 }, start: [], habit: null, moods: []
+  w: { fresh: 1, short: .8, late: 1, guard: 0, harm: 2, fees: .8, leader: .6, crowd: .1, centre: .8 },
+  start: [
+    { id: 'hub', line: 'heads for the hubs', city: (L, at) => { const t = towns(L).findIndex(t => t.at === at); return beside(L, at) * (t < 0 ? 1 : 1 + .1 * Math.min(3, L.w[t] - 1)); } },
+    { id: 'pass', line: 'heads for the passes and narrow places', city: beside }
+  ],
+  habit: (L, g, M) => {
+    const q = prey(L, M); if (q < 0 || g.t < 0) return 1; const d = cost(L, q, g.t); let f = d === 0 ? (L.late ? 1.25 : .9) : d <= g.ink + 6 ? .7 + 1.4 * Math.exp(-d / 9) : .6;
+    if (g.fresh && L.heading(q).includes(g.t) && g.ink <= d + 1) f *= 1.3; // the leader's next city
+    if (g.fresh && !L.late) { const n = L.near(g.t); if (n.foe >= 0 && n.foe !== q && n.cost <= 6) f *= .85; } // it is after the leader, not after everybody
+    if (!L.late) f *= M.open === 'hub' ? 1 + .08 * Math.min(3, L.w[g.t] - 1) + .1 * L.centre(g.t) : 1 + .15 * narrow(L, g.path); return f;
+  },
+  moods: [
+    { id: 'settled', turns: 3, mult: { short: 1.6 }, line: 'joins up what it has', when: L => L.late && L.lead > -8, habit: (L, g) => g.kind === 'cut' ? 1.4 : 1 },
+    { id: 'raiding', turns: 5, mult: { late: 1.2, harm: 1.3, fees: .7 }, line: (L, M) => 'heads into ' + who(L, M.prey) + '’s region', when: (L, M) => { const won = L.me.won > (M.won || 0); M.won = L.me.won; if (L.leader < 0) return false; if (!(L.lead <= -40 || !laying(L) && won && L.rand() < .1)) return false; M.prey = L.leader; return alone(L, M.prey).length > 0; }, habit: (L, g, M) => g.t < 0 ? .9 : L.on(g.t).includes(M.prey) ? 1.6 : cost(L, M.prey, g.t) <= 6 ? 1.3 : .8 }
+  ]
 };
+
+// ---------- Scout: where nobody is going, and where somebody stopped short ----------
+const short = (L, t) => { const n = L.near(t); return L.fresh(t) && n.foe >= 0 && n.cost > 0 && n.cost <= 6 * dice(L) && L.heading(n.foe, 2).includes(t); }; // a rival could be there next turn
+const block = (L, q) => { const A = alone(L, q).filter(t => L.w[t] > 0); for (const a of A) { const B = A.filter(b => L.dist(X(L, a), X(L, b)) <= 8); if (B.length >= 3) return B; } return null; };
 const scout = {
   id: 'scout', name: 'Scout', text: 'Watches where the others are going, then picks its place',
-  w: { fresh: 1, short: .8, late: 1.1, guard: 0, harm: .3, fees: 1, leader: .4, crowd: -.5, centre: 0 }, start: [], habit: null, moods: []
+  w: { fresh: 1.2, short: 1, late: 1.25, guard: 0, harm: 0, fees: 1, leader: .4, crowd: 0, centre: 0 },
+  start: [
+    { id: 'own', line: 'goes where nobody else is', city: (L, at) => 1 + .025 * Math.min(14, ...near(L).map(h => L.dist(h, at))) },
+    { id: 'shadow', line: 'watches the others, and keeps close enough to cut in', city: (L, at) => beside(L, at) }
+  ],
+  habit: (L, g, M) => {
+    if (g.t < 0 || !g.fresh) return 1; if (short(L, g.t) && g.ink <= L.me.ink) return 5; if (short(L, g.t) && g.ink <= L.me.ink + 4) return 1.5;
+    const H = foes(L).flatMap(q => L.heading(q, 3)), d = Math.min(12, ...H.map(t => L.dist(X(L, t), g.at))); const n = L.near(g.t); if (H.includes(g.t)) return n.cost < g.ink ? .6 : M.open === 'shadow' ? 1.25 : 1; return .9 + d * (M.open === 'own' ? .08 : .025);
+  },
+  moods: [
+    { id: 'sly', turns: 3, line: (L, M) => 'slips in ahead of ' + who(L, L.near(M.at).foe) + ' at ' + nameOf(L, M.at), when: (L, M) => { if (!laying(L)) return false; const t = towns(L).findIndex((_, t) => short(L, t) && L.near(t).cost <= 4 * dice(L) && L.near(t).mine <= L.me.ink); if (t < 0) return false; M.at = t; return true; }, habit: (L, g, M) => g.t === M.at && g.fresh ? 5 : scout.habit(L, g, M) },
+    { id: 'hunt', turns: 5, mult: { late: 1.2 }, line: (L, M) => 'goes after ' + who(L, M.prey) + ', who is well ahead', when: (L, M) => { M.prey = L.leader; return L.leader >= 0 && L.lead <= -35; }, habit: (L, g, M) => g.t >= 0 && (L.on(g.t).includes(M.prey) || L.heading(M.prey).includes(g.t)) ? 1.3 : 1 },
+    { id: 'spoiling', turns: 4, mult: { late: 1.15 }, line: (L, M) => 'moves in on ' + who(L, M.prey) + '’s region', when: (L, M) => { if (!L.late) return false; const q = foes(L).filter(q => block(L, q)).sort((a, b) => L.income(b) - L.income(a))[0]; if (q === undefined) return false; M.prey = q; return true; }, habit: (L, g, M) => g.t >= 0 && alone(L, M.prey).includes(g.t) ? 1.35 : 1 }
+  ]
 };
 root.Rail.STYLES = [planner, sprinter, homebody, raider, scout];
 })(globalThis);
