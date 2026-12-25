@@ -11,7 +11,7 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
 
   // rooms
   assert.match((await post('rooms', { seats: ['bot', 'bot'], map: 0 })).error, /at least one person/);
-  assert.match((await post('rooms', { seats: ['human'], map: 0 })).error, /2 to 6/);
+  assert.match((await post('rooms', { seats: ['human'], map: 0 })).error, /2 to 30/);
   // seats: a person, a bot by its name, or 'random', which older pages call 'bot'; and what others may see of them
   for (const x of ['planer', '', true, null, ['scout'], 'toString']) assert.match((await post('rooms', { seats: ['human', x], map: 0 })).error, /kind of player/);
   assert.match((await post('rooms', { seats: ['random', 'scout'], map: 0 })).error, /at least one person/);

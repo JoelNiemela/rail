@@ -2,7 +2,7 @@
 (root => {
 const Q = Math.sqrt(3), R = root.Rail;
 let cv, g, s = 20, W = 0, H = 0, pad = 0, C = {}, base = document.createElement('canvas'), baseKey = '', mapId = 0, lastMap = null;
-const vars = ['sheet', 'ink', 'soft', 'tint', 'p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'sea', 'river', 'dot', 'grid'];
+const vars = ['sheet', 'ink', 'soft', 'tint', ...root.Rail.NAMES.map((_, i) => 'p' + i), 'sea', 'river', 'dot', 'grid'];
 let grid = false; // stronger hex outlines
 const setGrid = on => { grid = !!on; baseKey = ''; };
 const probe = document.createElement('i'); probe.hidden = true;
@@ -103,7 +103,7 @@ function paint(v) {
   const k = mapId + '|' + W; if (k !== baseKey) { drawBase(m); baseKey = k; }
   g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(base, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); g.textAlign = 'center'; g.textBaseline = 'middle';
   const S = v.S;
-  if (S && !v.hideGame) for (const e in S.lines) { const [a, b] = e.split('_').map(Number), L = S.lines[e]; L.forEach((p, i) => marker(m, a, b, C['p' + p], L.length > 1 ? (i - (L.length - 1) / 2) * 1.5 : 0)); }
+  if (S && !v.hideGame) for (const e in S.lines) { const [a, b] = e.split('_').map(Number), L = S.lines[e]; L.forEach((p, i) => marker(m, a, b, C['p' + p], L.length > 1 ? (i - (L.length - 1) / 2) * Math.min(1.5, 7.5 / (L.length - 1)) : 0)); }
   if (m.ferries) m.ferries.forEach((f, i) => { // sea routes: dashed until bought, then in the owner's colour
     const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); trace(m, f.path);
     g.lineJoin = 'round'; g.lineWidth = s * .34; g.strokeStyle = C.sheet; g.globalAlpha = .8; g.stroke(); g.globalAlpha = 1;
@@ -112,7 +112,7 @@ function paint(v) {
   for (const p of m.ports || []) { const [x, y] = xy(m, p.at); g.beginPath(); g.arc(x, y, s * .34, 0, 7); g.fillStyle = C.sheet; g.fill(); g.lineWidth = s * .14; g.strokeStyle = RAIL.city; g.stroke(); g.beginPath(); g.arc(x, y, s * .1, 0, 7); g.fillStyle = RAIL.city; g.fill(); }
   for (const h in v.targets || {}) if (!R.townAt(m, +h)) { const [x, y] = xy(m, +h); g.beginPath(); g.arc(x, y, s * .6, 0, 7); g.lineWidth = s * .1; g.strokeStyle = C.ink; g.setLineDash([s * .22, s * .16]); g.stroke(); g.setLineDash([]); }
   for (const [p, path] of v.routes || []) { // declared or offered race routes
-    g.beginPath(); trace(m, path, (p - 1.5) * s * .12);
+    g.beginPath(); trace(m, path, (p % 6 - 1.5) * s * .12);
     g.lineWidth = s * .5; g.strokeStyle = C['p' + p]; g.globalAlpha = .3; g.stroke(); g.globalAlpha = 1; g.lineWidth = s * .1; g.strokeStyle = C.ink; g.setLineDash([s * .1, s * .35]); g.stroke(); g.setLineDash([]);
   }
   if (v.heat) { const top = Math.max(1, ...Object.values(v.heat)); g.strokeStyle = C.ink; for (const e in v.heat) { const [a, b] = e.split('_').map(Number), p = xy(m, a), q = xy(m, b); g.globalAlpha = .75; g.lineWidth = s * (.04 + .75 * v.heat[e] / top); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } g.globalAlpha = 1; }

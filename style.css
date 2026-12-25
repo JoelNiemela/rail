@@ -3,6 +3,7 @@
 --sheet:light-dark(#fff,#17191a);--ink:light-dark(#1b1a17,#f3f2ec);--soft:light-dark(#5d5a52,#b3b0a5);--rule:light-dark(#d9d6cc,#3b3d3d);
 --metal:light-dark(#2b93d1,#1f5f86);--metal2:light-dark(#2b93d1,#1f5f86);--tint:light-dark(#fdf3cc,#2b2814);
 --p0:light-dark(#d8232f,#ff6a6e);--p1:light-dark(#1560d4,#6aa8ff);--p2:light-dark(#0d8a45,#4fd486);--p3:light-dark(#8a2fc0,#d08cff);--p4:light-dark(#c9650a,#ffa64d);--p5:light-dark(#5b6168,#b9c0c7);
+--p6:light-dark(#f072b3,#ffbcda);--p7:light-dark(#098c8c,#5bc8c8);--p8:light-dark(#82b90e,#aee950);--p9:light-dark(#162f72,#5d7dc8);--p10:light-dark(#cfa508,#fdd252);--p11:light-dark(#72101f,#c86365);--p12:light-dark(#26b7d3,#75e5ff);--p13:light-dark(#6d6e1d,#abad60);--p14:light-dark(#c41cbe,#fe77f5);--p15:light-dark(#f1735c,#febcae);--p16:light-dark(#4a2dad,#8a7cfd);--p17:light-dark(#47c496,#7af2c2);--p18:light-dark(#722c6e,#bf73b8);--p19:light-dark(#ae936f,#e1c59f);--p20:light-dark(#3e5a67,#809ead);--p21:light-dark(#d44567,#fd95a6);--p22:light-dark(#154f27,#619a6d);--p23:light-dark(#97400d,#e18357);--p24:light-dark(#ae96da,#dac8ff);--p25:light-dark(#5c85a8,#93bee3);--p26:light-dark(#e3a072,#fed1b3);--p27:light-dark(#669649,#9bce7f);--p28:light-dark(#482f1a,#977a62);--p29:light-dark(#48a1db,#93d2ff);
 --sea:light-dark(#58aee0,#1d5878);--river:light-dark(#1f8fd6,#4aa5dc);--dot:light-dark(#8d897d,#77776f);--grid:light-dark(#eceae2,#26292a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,7 +33,7 @@ aside p{margin:0 0 8px}.soft{color:var(--soft);font-size:14px}
 .pl{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:7px 8px;border-radius:8px}
 .pl.on{background:var(--tint)}.pl i{width:20px;height:20px;border-radius:50% 50% 50% 4px;background:var(--c)}
 .pl b{font:400 24px/1 'Patrick Hand',cursive}
-#nets table{width:100%;border-collapse:collapse}#nets th,#nets td{padding:4px 0 4px 8px;text-align:right;font-weight:400}#nets th[scope=row]{text-align:left}#nets tr>:first-child{padding-left:8px}#nets i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets td:last-child{font-weight:700}
+#seats i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets table{width:100%;border-collapse:collapse}#nets th,#nets td{padding:4px 0 4px 8px;text-align:right;font-weight:400}#nets th[scope=row]{text-align:left}#nets tr>:first-child{padding-left:8px}#nets i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets td:last-child{font-weight:700}
 .dice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .die{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;line-height:1.2}.die svg{width:44px;flex:none}
 .stat{border:2px solid var(--rule);border-radius:8px;padding:6px 10px}.stat b{font:400 34px/1 'Patrick Hand',cursive;margin-right:6px}
