@@ -179,6 +179,13 @@ function rules() {
   }
   console.log('rules ok');
 }
+function huge() { // boards of 300 cities and more: two dice, more rounds and races; a ferry may cross the board's edge
+  const m = R.PRESETS.find(p => p.map.wrap).map, S = R.newGame(m, { bots: [true, true], seed: 4 }), w = m.w;
+  assert.equal(S.rules.dice, 2); assert(S.rules.rounds > 90 && S.rules.races > 21); assert.equal(R.newGame(R.PRESETS[0].map, { bots: [true, true] }).rules.dice, 1);
+  assert(m.ferries.some(f => f.path.some((h, k) => k && f.path[k - 1] % w === 0 && h === f.path[k - 1] + w - 1 || k && h % w === 0 && f.path[k - 1] === h + w - 1)));
+  assert.equal(R.checkMap({ ...m, wrap: undefined }).ferries.length < m.ferries.length, true);
+  while (S.phase !== 'act') R.botStep(S); assert.equal(S.dice.length, 2); assert.equal(R.me(S).ink, S.dice[0] + S.dice[1]);
+}
 function basic(seed, n, m) { // the basic game: numbers repeat, and a balance ends it
   const S = R.newGame(m, { bots: Array(n).fill(true), seed, ruleset: 'basic' }); let k = 0; while (S.phase !== 'over') { assert(++k < 20000, 'stuck'); R.botStep(S); }
   assert.equal(S.used.length, 0); assert(S.ran < 200 && S.ran > 2 && S.players[S.winner].coins >= S.rules.winAt, S.ran + ' races'); return S;

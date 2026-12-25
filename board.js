@@ -68,6 +68,10 @@ function marker(m, a, b, colour, off, live) { // a felt-tip stroke: slightly bow
   if (live) line(.22, .5, 0); else { line(.27, .72, 0); line(.13, .5, s * .05); }
   g.globalAlpha = 1;
 }
+function trace(m, path, o = 0) { // a line through hexes; one that leaves the board on one side comes in on the other
+  path.forEach((h, k) => { const [x, y] = xy(m, h), [u, v] = k ? xy(m, path[k - 1]) : [x, y], d = Math.abs(x - u) > 3 * s * Q ? Math.sign(u - x) * s * Q : 0;
+    if (!k) g.moveTo(x + o, y + o); else { if (d) { g.lineTo(u + d + o, v + o); g.moveTo(x - d + o, y + o); } g.lineTo(x + o, y + o); } });
+}
 function train(x, y, colour, on) { // a plain wooden block, as in the box
   const z = s * .62; g.save(); g.translate(x, y - s * .2); g.lineJoin = 'round';
   if (on) { g.strokeStyle = C.ink; g.lineWidth = s * .08; g.setLineDash([s * .2, s * .15]); g.beginPath(); g.arc(0, 0, z * 1.55, 0, 7); g.stroke(); g.setLineDash([]); }
@@ -84,14 +88,14 @@ function paint(v) {
   const S = v.S;
   if (S && !v.hideGame) for (const e in S.lines) { const [a, b] = e.split('_').map(Number), L = S.lines[e]; L.forEach((p, i) => marker(m, a, b, C['p' + p], L.length > 1 ? (i - (L.length - 1) / 2) * 1.5 : 0)); }
   if (m.ferries) m.ferries.forEach((f, i) => { // sea routes: dashed until bought, then in the owner's colour
-    const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); f.path.forEach((h, k) => { const [x, y] = xy(m, h); k ? g.lineTo(x, y) : g.moveTo(x, y); });
+    const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); trace(m, f.path);
     g.lineJoin = 'round'; g.lineWidth = s * .34; g.strokeStyle = C.sheet; g.globalAlpha = .8; g.stroke(); g.globalAlpha = 1;
     g.lineWidth = s * (o === undefined ? .1 : .2); g.strokeStyle = o === undefined ? C.ink : C['p' + o]; g.setLineDash(o === undefined ? [s * .28, s * .22] : []); g.stroke(); g.setLineDash([]);
   });
   for (const p of m.ports || []) { const [x, y] = xy(m, p.at); g.beginPath(); g.arc(x, y, s * .34, 0, 7); g.fillStyle = C.sheet; g.fill(); g.lineWidth = s * .14; g.strokeStyle = RAIL.city; g.stroke(); g.beginPath(); g.arc(x, y, s * .1, 0, 7); g.fillStyle = RAIL.city; g.fill(); }
   for (const h in v.targets || {}) if (!R.townAt(m, +h)) { const [x, y] = xy(m, +h); g.beginPath(); g.arc(x, y, s * .6, 0, 7); g.lineWidth = s * .1; g.strokeStyle = C.ink; g.setLineDash([s * .22, s * .16]); g.stroke(); g.setLineDash([]); }
   for (const [p, path] of v.routes || []) { // declared or offered race routes
-    g.beginPath(); path.forEach((i, k) => { const [x, y] = xy(m, i), o = (p - 1.5) * s * .12; k ? g.lineTo(x + o, y + o) : g.moveTo(x + o, y + o); });
+    g.beginPath(); trace(m, path, (p - 1.5) * s * .12);
     g.lineWidth = s * .5; g.strokeStyle = C['p' + p]; g.globalAlpha = .3; g.stroke(); g.globalAlpha = 1; g.lineWidth = s * .1; g.strokeStyle = C.ink; g.setLineDash([s * .1, s * .35]); g.stroke(); g.setLineDash([]);
   }
   if (v.heat) { const top = Math.max(1, ...Object.values(v.heat)); g.strokeStyle = C.ink; for (const e in v.heat) { const [a, b] = e.split('_').map(Number), p = xy(m, a), q = xy(m, b); g.globalAlpha = .75; g.lineWidth = s * (.04 + .75 * v.heat[e] / top); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.stroke(); } g.globalAlpha = 1; }
