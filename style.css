@@ -46,8 +46,33 @@ summary{cursor:pointer;font-weight:600;min-height:32px}details ul{padding-left:2
 .pe{display:grid;grid-template-columns:20px 1fr 1fr 1fr;gap:6px;align-items:center;margin:6px 0}.pe i{width:20px;height:20px;border-radius:50%;background:var(--c)}.pe input,.pe select{width:100%}
 .bar{display:grid;grid-template-columns:64px 1fr 48px;gap:8px;align-items:center;margin:4px 0}.bar i{display:block;height:20px;background:var(--c);border-radius:0 4px 4px 0}
 .win{font:400 30px/1.1 'Patrick Hand',cursive}.warn{color:var(--p0);font-weight:600}
+@media(max-width:1400px){#solo button{padding:6px 8px;font-size:15px}#soloNow{font-size:15px}}
 @media(max-width:600px){#solo,#soloNow{flex:1 0 100%}#solo button{padding:6px 9px;font-size:15px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#board{position:static}#scroll{max-height:70vh}}
+
+/* full screen: the map, a line of messages and buttons, and the side panel, whole or folded to a strip */
+#zoom #full,#zoom .only{width:auto;font-size:16px;padding:6px 12px}:root:not(.full) .only,.only[hidden]{display:none}
+.full{overflow:hidden}
+.full body{position:fixed;inset:0;display:grid;gap:0 8px;grid-template:"map map head" auto "map map side" minmax(0,1fr) "msg tray side" auto / minmax(180px,1fr) minmax(0,auto) 340px}
+.full main,.full #board,.full #frame{display:contents}.full h1{display:none}
+.full #scroll{grid-area:map;display:flex;max-height:none;border-radius:0}.full #scroll:focus-visible{outline-offset:-3px}.full canvas{flex:none}
+.full header{grid-area:head;padding:8px 8px 8px 0}.full nav button{padding:6px 10px}
+.full #side{grid-area:side;overflow:auto;border-radius:12px 0 0 0;padding:0 14px}
+.full #msg{grid-area:msg;margin:0;padding:6px 0 6px 12px;align-self:center;line-height:1.3}
+.full #tray{grid-area:tray;padding:6px 0;align-items:center}.full #soloNow{color:inherit}
+.full.alone body{grid-template:"map head" auto "map side" minmax(0,1fr) "msg side" auto "tray side" auto / minmax(0,1fr) 340px}.full.alone #tray{padding-left:12px}
+.folded body{grid-template:"map map" minmax(0,1fr) "msg msg" auto "side tray" auto / minmax(0,1fr) minmax(0,auto)}.folded #msg{padding-bottom:0}
+.folded.alone body{grid-template:"map" minmax(0,1fr) "msg" auto "tray" auto / minmax(0,1fr)}
+.folded header,.folded #side>section:not(.scores,.now),.folded #side h2,.folded #side p:not(.keep),.folded #side .soft,.folded .now>label{display:none}
+.folded #side{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;max-height:40vh;padding:6px 10px;border-radius:0;background:none;color:inherit}
+.folded #side>section{border:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.folded #side .pl{display:flex;gap:6px;padding:4px 8px}.folded #side .pl.on{color:var(--ink)}.folded #side .row{margin:0!important}
+.folded .unit{position:absolute;opacity:0;pointer-events:none}.folded .dice{display:flex;margin:0}.folded .stat{padding:0 8px}.folded .stat b{font-size:28px}
+.full #tray{padding-right:8px}.folded.alone #side{display:none}.full.alone:not(.folded) #solo{flex:1 0 100%}
+@media(max-width:900px) and (orientation:portrait){
+.full:root body{grid-template:"map" minmax(0,1fr) "msg" auto "tray" auto "head" auto "side" 38vh / minmax(0,1fr)}
+.folded:root body{grid-template:"map" minmax(0,1fr) "msg" auto "side" auto "tray" auto / minmax(0,1fr)}
+.full:root header,.full:root #tray{padding:4px 8px}.full #tray,.full #zoom{justify-content:flex-start}.full #side{border-radius:0}.folded #side{padding:4px 8px}.full #zoom button{padding:4px 9px;font-size:15px}
+}
 
 /* the map picker */
 #picker{width:min(1180px,96vw);height:min(760px,94vh);max-width:none;max-height:none;padding:0;border:2px solid var(--ink);border-radius:12px;background:var(--sheet);color:var(--ink);overflow:hidden}

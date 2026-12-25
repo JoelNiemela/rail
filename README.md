@@ -38,6 +38,8 @@ South Sweden (cards), which is the designer's own later sheet, and Scotland name
 
 Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, the same rulebook's basic game, or the Laurin rulebook of 1993. In the basic game station numbers can come up again, and the first to 250 coins wins (225 with four players, 200 with five or six, and more on maps with over 36 cities); the others play a fixed number of races and use each number once. Up to six can play. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
+**Full screen**, beside the zoom buttons, gives the whole screen to the map, which helps on the larger boards; **Hide panel** folds the side panel down to the coins and the buttons for your turn, and the same button or Escape leaves. There, **Move map** lets you drag the map about (two fingers zoom), and Ctrl with the mouse wheel zooms.
+
 When the game is over, **One More Turn** lets you keep playing just for fun.
 
 **How to play** in the side panel has the full rules.

@@ -253,15 +253,15 @@ const opts = (a, v) => a.map(([k, t]) => `<option value="${esc(k)}" ${String(k) 
 const btn = (d, t, x = '') => `<button data-do="${d}" ${x}>${t}</button>`;
 
 const seatTag = (p, i) => net ? i === net.seat ? 'you' : p.bot ? 'bot' : net.seats[i] === 'open' ? 'open seat' : '' : p.bot ? 'bot' : '';
-const scores = () => `<section><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : S.rules.winAt > 0 && S.rules.races >= 200 ? 'first to ' + S.rules.winAt + ' coins' : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
-  <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b> coins</span></div>`).join('')}</section>`;
+const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span class="soft">${S.extra ? `${S.players[S.winner].name} won, playing on` : S.rules.winAt > 0 && S.rules.races >= 200 ? 'first to ' + S.rules.winAt + ' coins' : 'of ' + S.rules.races}</span>` : `Building, round ${S.round} <span class="soft">${R.unlinked(S)} cities not linked, ends at ${S.rules.leave}${S.lastAt !== undefined ? ', or after round ' + S.lastAt : ''}</span>`}</h2>${S.players.map((p, i) => `
+  <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
   if (S.phase === 'act') return `<div class="dice">${S.dice ? die(S.dice[0]).replace('<svg', '<svg width="44"') : ''}<div class="stat"><b>${p.ink}</b>${S.late ? 'coins you may spend' : 'left to build'}</div></div>${R.ferriesOnOffer(S).map(i => btn('ferry', 'Buy the ferry ' + esc(S.map.ferries[i].name) + ' for ' + (S.map.ferries[i].cost ?? S.rules.ferryCost), `data-v="${i}"`)).join('')}${btn('end', 'Done building', 'class="go"')}`;
   if (S.phase === 'run') return btn('raceRoll', 'Roll and move', 'class="go"');
   const o = R.routes(S, S.turn, via); choice = Math.min(choice, Math.max(0, o.length - 1));
-  return `${o.length ? '<p>Your route:</p>' : '<p>No allowed route goes that way.</p>'}<div class="row">${o.map((x, i) => btn('route', `${x.moves} moves, ${x.fee ? 'pay ' + Object.entries(x.fees).map(([k, f]) => f + ' to ' + S.players[k].name).join(', ') : 'free'}`, `data-v="${i}" aria-pressed="${i === choice}"`)).join('')}</div>
+  return `${o.length ? '<p>Your route:</p>' : '<p class="keep">No allowed route goes that way.</p>'}<div class="row">${o.map((x, i) => btn('route', `${x.moves} moves, ${x.fee ? 'pay ' + Object.entries(x.fees).map(([k, f]) => f + ' to ' + S.players[k].name).join(', ') : 'free'}`, `data-v="${i}" aria-pressed="${i === choice}"`)).join('')}</div>
     ${via >= 0 ? btn('viaOff', 'Forget the detour') : ''}<div class="row" style="margin-top:8px">${o.length ? btn('enter', 'Enter the race', 'class="go"') : ''}${btn('sitOut', 'Sit out')}</div>`;
 }
 const raceBox = () => { const q = S.race; return !q ? '' : `<section><h2>${esc(R.raceName(S))}</h2><p class="soft">${q.name ? 'Special race. Finish on any marked hex. Station' : 'Stations'} ${q.nos.map(R.stationName).join(' and ')}. First gets ${S.rules.first}, second ${S.rules.second}.</p>${q.run.map(x => `<div class="ord"><span>${S.players[x.p].name}</span><b>${x.left >= 0 ? 'arrived' : x.path.length - 1 - x.k + ' hexes to go'}</b></div>`).join('') || '<p class="soft">Nobody has entered yet.</p>'}</section>`; };
@@ -272,7 +272,7 @@ function turnBox() {
   else if (net && !mine) h = `<p>${esc(prompt_())}</p>`;
   else if (!mine) h = `<p>${p.name} is ${opt.holdBots ? 'on hold' : 'playing'}.</p>${opt.holdBots ? btn('release', 'Let bots play', 'class="go"') : ''}`;
   else h = turnActions(p);
-  return `<section><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && (net ? net.undo : last_ && !last_.hard) ? btn('undo', 'Undo') : ''}</section>`;
+  return `<section class="now"><h2>${S.phase === 'over' ? 'Game over' : p.name + '’s turn'}</h2>${h} ${mine && (net ? net.undo : last_ && !last_.hard) ? btn('undo', 'Undo') : ''}</section>`;
 }
 const log = () => `<section><h2>Log</h2><ol class="log">${S.log.slice(-60).reverse().map(l => `<li style="--c:var(--p${l.who})"><em>${S.players[l.who].name}</em> ${esc(l.text)}</li>`).join('')}</ol></section>`;
 const rulesText = () => { const r = S.rules; return `<section><details id="how"><summary>How to play</summary><p class="soft">Rules: ${esc(R.RULESET_NAMES[S.ruleset] || 'your own numbers')}. Choose the rulebook under New game.</p><ul>
@@ -335,7 +335,7 @@ function testPanel() {
 const BR = [['.', 'Plain'], ['M', 'Mountain'], ['~', 'Sea'], ['river', 'River'], ['town', 'Town']];
 function mapPanel() {
   const bad = R.mapProblems(draft, setup.solo ? 1 : setup.seats.length), lib = Object.keys(MAPS());
-  return `<section><h2>Brush</h2><div class="row">${BR.map(([k, t]) => btn('brush', t, `data-v="${k}" aria-pressed="${brush === k}"`)).join('')}</div>
+  return `<section class="now"><h2>Brush</h2><div class="row">${BR.map(([k, t]) => btn('brush', t, `data-v="${k}" aria-pressed="${brush === k}"`)).join('')}</div>
    <label>Brush size<select id="bs" data-in="brushSize">${opts([[1, 'One hex'], [2, 'Seven hexes']], brushSize)}</select></label>
    <p class="soft">${brush === 'river' ? 'Drag along the sides between hexes. Start on a river to erase.' : brush === 'town' ? 'Click land to add a town. Click a town to remove it.' : 'Drag to paint.'}</p>
    <div class="row">${btn('mapUndo', 'Undo', mapHist.length ? '' : 'disabled')}${btn('blank', 'Clear')}${btn('fromGame', 'Copy map from game')}</div></section>
@@ -344,6 +344,45 @@ function mapPanel() {
   <section><h2>Name and towns</h2><label>Map name<input id="mn" data-in="mapName" value="${esc(draft.name)}" maxlength="40" style="width:200px"></label><details id="tn"><summary>${draft.towns.length} towns</summary>${draft.towns.map((t, i) => `<label>${t.at % draft.w},${Math.floor(t.at / draft.w)}<input id="t${i}" data-in="townName" data-v="${i}" value="${esc(t.name)}" maxlength="24" style="width:220px"></label>`).join('')}</details></section>
   <section><h2>Saved maps</h2><div class="row">${btn('libSave', 'Save in this browser')}</div>${lib.map(k => `<div class="ord"><span>${esc(k)}</span><span class="row">${btn('libLoad', 'Open', `data-v="${esc(k)}"`)}${btn('libDel', 'Delete', `data-v="${esc(k)}"`)}</span></div>`).join('')}
    <details id="mio"><summary>Map as text</summary><textarea id="mj" aria-label="Map as text" spellcheck="false"></textarea><div class="row">${btn('mapOut', 'Copy map')}${btn('mapIn', 'Load from the box')}</div></details></section>`;
+}
+
+// ---------- full screen ----------
+// The class `full` on the page gives the layout (style.css). The browser's own full screen comes on top where it works.
+let full = false, folded = null, grip = false, back = null; // folded: the panel is down to its strip; grip: dragging moves the map; back: the view to return to
+const moving = () => solo() && tab === 'play' ? tool === 'move' : full && grip;
+function setFull(on) {
+  if (on === full) return;
+  const box = $('#scroll'), root = document.documentElement;
+  if (on) { back = { zoom, x: box.scrollLeft, y: box.scrollTop, page: scrollY }; folded ??= matchMedia('(max-width:900px) and (orientation:portrait)').matches; }
+  full = on; grip = false; pan = null; fingers.clear(); zoom = on ? 1 : back.zoom; if (on) box.tabIndex = 0; else box.removeAttribute('tabindex'); // the arrow keys move the map
+  fullLook(); render();
+  if (!on) { box.scrollTo(back.x, back.y); scrollTo(0, back.page); }
+  $('#full').focus({ preventScroll: true });
+  if (on) root.requestFullscreen?.().then(() => { if (!full) document.exitFullscreen(); }).catch(() => {}); // refused: the layout fills the window instead
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+function fullLook() {
+  const c = document.documentElement.classList; c.toggle('full', full); c.toggle('folded', full && folded); c.toggle('alone', !$('#solo').hidden);
+  $('#full').textContent = full ? 'Leave full screen' : 'Full screen';
+  const f = $('[data-do=fold]'), g = $('[data-do=grip]'); f.textContent = folded ? 'Show panel' : 'Hide panel'; f.setAttribute('aria-expanded', !folded);
+  g.hidden = solo() && tab === 'play'; g.setAttribute('aria-pressed', grip); // single player has its own Move
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) setFull(false); }); // an open dialog closes first
+const zoomMax = () => { const m = tab === 'map' ? draft : S.map; return full ? Math.max(6, 70 * m.w / fitWidth(m)) : 6; }; // large maps on small screens need more
+function zoomTo(z, at) { zoom = Math.min(zoomMax(), Math.max(1, z)); fit(at); }
+let wheel = null;
+$('#scroll').addEventListener('wheel', e => { // Ctrl and the wheel, which is also what a pinch on a touchpad sends
+  if (!full || !e.ctrlKey) return;
+  e.preventDefault(); if (!wheel) { wheel = { z: zoom }; requestAnimationFrame(() => { const w = wheel; wheel = null; if (full) zoomTo(w.z, w.at); }); }
+  wheel.z *= Math.exp(-Math.max(-30, Math.min(30, e.deltaY * (e.deltaMode ? 30 : 1))) / 100); wheel.at = [e.clientX, e.clientY];
+}, { passive: false });
+const fingers = new Map(); // in full screen, while moving the map: one finger moves it, two also zoom
+const grasp = () => { const p = [...fingers.values()].slice(0, 2), mid = k => p.reduce((t, q) => t + q[k], 0) / p.length; return { at: [mid(0), mid(1)], wide: p.length > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0 }; };
+function slide(e) {
+  const was = grasp(); fingers.set(e.pointerId, [e.clientX, e.clientY]); const now = grasp();
+  $('#scroll').scrollBy(was.at[0] - now.at[0], was.at[1] - now.at[1]);
+  if (was.wide && now.wide) zoomTo(zoom * now.wide / was.wide, now.at);
 }
 
 // ---------- rendering ----------
@@ -362,16 +401,23 @@ function panel() {
 function render() {
   if (solo()) { if (tab === 'test') tab = 'play'; measure(); }
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.tab === tab);
-  cv.style.touchAction = tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) || (solo() && tool !== 'move') ? 'none' : 'auto';
-  cv.style.cursor = tab === 'play' && solo() && tool === 'move' ? 'grab' : ''; soloTray();
+  cv.style.touchAction = full && moving() ? 'none' : tab === 'map' || (tab === 'test' && opt.inspect !== 'draw') || (S.phase === 'act' && human()) || (solo() && tool !== 'move') ? 'none' : full ? 'pan-x pan-y' : 'auto';
+  cv.style.cursor = moving() ? 'grab' : ''; soloTray(); if (full) fullLook();
   if (tab !== 'map' && !fresh) say(prompt_());
   fresh = false;
   panel(); fit(); persist(); botLoop();
 }
-let fitted = '';
-function fit() {
-  const m = tab === 'map' ? draft : S.map, w = $('#scroll').clientWidth, k = [w, zoom, m.w, m.h].join();
-  if (k !== fitted) { fitted = k; B.size(cv, m, w, zoom); }
+let fitted = '', fittedMap = '';
+const fitWidth = m => { const b = $('#scroll'); return full ? Math.max(100, Math.floor(Math.min(b.offsetWidth, b.offsetHeight / B.tall(m)))) : b.clientWidth; }; // in full screen, zoom 1 shows the whole map
+function fit(at) { // at: the point of the window that stays put when the size changes, or else the middle
+  const m = tab === 'map' ? draft : S.map, box = $('#scroll'), shape = m.w + 'x' + m.h, same = shape === fittedMap;
+  if (full && !same) zoom = 1;
+  const w = fitWidth(m), k = [w, zoom, shape, full].join();
+  if (k !== fitted) {
+    const b = box.getBoundingClientRect(), [x, y] = at || [b.left + b.width / 2, b.top + b.height / 2], o = cv.getBoundingClientRect(), fx = (x - o.left) / o.width, fy = (y - o.top) / o.height;
+    fitted = k; fittedMap = shape; B.size(cv, m, w, zoom, full ? 0 : undefined);
+    if (same) { const n = cv.getBoundingClientRect(); box.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y); }
+  }
   paint();
 }
 function hintsFor(i) {
@@ -442,9 +488,10 @@ function dragTo(h) {
   if (S.lines[R.key(last, h.i)]?.includes(S.turn)) { from = last = h.i; return paint(); } // retrace your own line freely
   if (drawLine(last, h.i)) { from = last = h.i; say(''); render(); }
 }
-cv.addEventListener('pointerdown', e => { if (e.button || solo() && tab === 'play' && !e.isPrimary) return; if (solo() && tab === 'play' && tool === 'move') { if (e.pointerType === 'mouse') { pan = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } return; } // a finger moves the map by itself
+cv.addEventListener('pointerdown', e => { if (e.button || solo() && tab === 'play' && !e.isPrimary && !(full && moving())) return; if (moving()) { if (full && e.pointerType !== 'mouse') { fingers.set(e.pointerId, [e.clientX, e.clientY]); cv.setPointerCapture(e.pointerId); } else if (e.pointerType === 'mouse') { pan = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); } return; } // a finger moves the map by itself
   const h = B.hit(tab === 'map' ? draft : S.map, e); if (!h) return; down = true; if (cv.style.touchAction === 'none') cv.setPointerCapture(e.pointerId); hover = h; press(h); });
 cv.addEventListener('pointermove', e => {
+  if (fingers.has(e.pointerId)) return slide(e);
   if (pan) { $('#scroll').scrollBy(pan[0] - e.clientX, pan[1] - e.clientY); pan = [e.clientX, e.clientY]; return; }
   if (solo() && tab === 'play' && !e.isPrimary) return;
   const h = B.hit(tab === 'map' ? draft : S.map, e), moved = h?.i !== hover?.i || h?.lean !== hover?.lean || h?.near !== hover?.near; hover = h;
@@ -454,7 +501,7 @@ const lift = () => {
   pan = null; if (down && tab === 'play' && solo()) { down = false; from = last = -1; const drew = before && hist.at(-1) === before; before = null; return drew ? render() : paint(); }
   if (down && tab === 'map' && mapHist.at(-1) === draft) mapHist.pop(); // the stroke changed nothing
   if (down && (stroke || last >= 0 && tab === 'test' && opt.inspect !== 'draw')) { stroke = false; last = -1; down = false; render(); } down = false; };
-cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (!fingers.delete(e.pointerId)) lift(); });
 cv.addEventListener('pointerleave', () => { if (!down) { hover = null; paint(); } });
 
 // ---------- simulator ----------
@@ -494,7 +541,8 @@ const DO = {
   free: v => { api('rooms/' + net.room + '/free', { token: net.token, seat: +v }).catch(fail); },
   leave: () => { const c = net.room; leave(); say('You left room ' + c + '. Your seat is kept for you: join again with that code.'); },
   inspect: v => { opt.inspect = v; last = from = -1; },
-  zoomIn: () => { zoom = Math.min(6, zoom * 1.3); }, zoomOut: () => { zoom = Math.max(1, zoom / 1.3); },
+  zoomIn: () => { zoomTo(zoom * 1.3); }, zoomOut: () => { zoomTo(zoom / 1.3); }, wholeMap: () => { zoomTo(1); },
+  full: () => setFull(!full), fold: () => { folded = !folded; }, grip: () => { grip = !grip; from = last = -1; },
   ferry: v => go('buyFerry', [+v], false),
   oneMore: () => go('oneMoreTurn'),
   again: () => { setSeats(); start(S.map, false); },

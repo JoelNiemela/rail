@@ -19,11 +19,12 @@ function side(m, a, b) { // ends of the side shared by two hexes
 }
 function hexPath(c, x, y, k = 1) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; c.lineTo(x + Math.cos(a) * s * k, y + Math.sin(a) * s * k); } c.closePath(); }
 
-function size(canvas, m, width, zoom) {
+const tall = m => (1 - 2 * .012) / (Q * (m.w + 0.5)) * (1.5 * m.h + 0.5) + 2 * .012; // height of the drawn board for a width of 1
+function size(canvas, m, width, zoom, least = 620) {
   cv = canvas; g = cv.getContext('2d');
-  W = Math.max(width, 620) * zoom; pad = W * 0.012;
+  W = Math.max(width, least) * zoom; pad = W * 0.012;
   s = (W - 2 * pad) / (Q * (m.w + 0.5)); H = s * (1.5 * m.h + 0.5) + 2 * pad;
-  const d = Math.min(devicePixelRatio || 1, 2);
+  const d = Math.min(devicePixelRatio || 1, 2, Math.sqrt((matchMedia('(pointer:coarse)').matches ? 1.6e7 : 3.2e7) / (W * H))); // browsers refuse a canvas that is too large, phones first
   for (const c of [cv, base]) { c.width = Math.round(W * d); c.height = Math.round(H * d); }
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; baseKey = '';
 }
@@ -127,5 +128,5 @@ function hit(m, ev) { // nearest hex, its distance, and the neighbour the pointe
   let j = -1, nd = 1e9; for (const k of R.neighbours(m)[i]) if (k >= 0) { const [u, v] = xy(m, k), d = Math.hypot(u - x, v - y); if (d < nd) { nd = d; j = k; } }
   return { i, near: bd < s * .72, lean: j };
 }
-root.Board = { size, paint, hit, colours, setGrid };
+root.Board = { size, tall, paint, hit, colours, setGrid };
 })(globalThis);
