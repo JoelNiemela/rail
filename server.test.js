@@ -72,6 +72,20 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
       }
     }
   })().catch(() => {});
+  // the same as a page of today gets it: only what changed, put together by the page's own code, and always equal to the whole state
+  const app = require('fs').readFileSync(__dirname + '/app.js', 'utf8'), whole = Function(app.slice(app.indexOf('const clean ='), app.indexOf('function got(m)')) + 'return whole;')(), n = { raw: null }; let parts = 0, wholes = 0, same = 0;
+  const res2 = await fetch(base + '/api/rooms/' + room + '/events?parts=1');
+  (async () => {
+    let buf = ''; const dec = new TextDecoder();
+    for await (const c of res2.body) {
+      buf += dec.decode(c, { stream: true });
+      for (let i; (i = buf.indexOf('\n\n')) >= 0; buf = buf.slice(i + 2)) {
+        if (!buf.startsWith('data: ')) continue;
+        assert(!/"(mind|rng|seed)"/.test(buf.slice(6, i))); const m = JSON.parse(buf.slice(6, i)); if (m.p) parts++; else wholes++; whole(n, m); assert.equal(n.raw.v, m.v);
+        const full = await until(s => s.v >= m.v); if (full.v === m.v) { same++; assert.deepEqual([n.raw.S, n.raw.seats, n.raw.host, n.raw.undo], [full.S, full.seats, full.host, full.undo]); }
+      }
+    }
+  })().catch(x => { console.error(x); process.exit(1); });
   const until = async ok => { while (!st || !ok(st)) await new Promise(f => waiting.push(f)); return st; };
   await until(s => s.v >= 0);
   assert.equal(map.w, 39); assert.deepEqual(st.seats, ['taken', 'open', 'bot']); assert.equal(st.host, 0);
@@ -130,6 +144,8 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
   assert.match((await act(0, 'roll')).error, /over/);
   r = await act(1, 'oneMoreTurn'); assert(!r.error && r.S.extra); assert.notEqual(r.S.phase, 'over');
 
+  await new Promise(f => setTimeout(f, 200)); assert.equal(n.raw.v, st.v); assert(parts > 100 && same > 100 && wholes < 6, [parts, same, wholes] + ' parts, compared, whole');
+  const d = await post('rooms/' + room + '/act', { token: 'x', action: 'roll', args: [], have: st.v }); assert(d.lost && d.error && !d.S && d.p.length === 0);
   console.log('ok online game: ' + moves + ' moves by two people, ' + st.S.round + ' building rounds, ' + st.S.ran + ' races, v' + st.v);
   process.exit(0);
 })().catch(x => { console.error(x); process.exit(1); });

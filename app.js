@@ -77,9 +77,9 @@ addEventListener('pageshow', e => { away = false; if (e.persisted && net?.es.rea
 function connect(room, seat = -1) {
   const back = offline || S; if (net) net.es.close();
   offline = back; from = last = via = -1; choice = 0; if (tab === 'test') tab = 'play';
-  const n = net = { room, seat: -1, token: null, v: -1, seats: [], host: -1, undo: false, map: null, busy: 0, wait: false, held: null, dirty: false, chain: Promise.resolve() };
+  const n = net = { room, seat: -1, token: null, v: -1, seats: [], host: -1, undo: false, map: null, raw: null, busy: 0, wait: false, held: null, dirty: false, chain: Promise.resolve() };
   try { history.replaceState(null, '', '?room=' + room); } catch {}
-  n.es = new EventSource('api/rooms/' + room + '/events');
+  n.es = new EventSource('api/rooms/' + room + '/events?parts=1');
   n.es.onmessage = e => { if (net === n) got(JSON.parse(e.data)); };
   n.es.onerror = () => {
     if (net !== n || away) return;
@@ -94,12 +94,22 @@ function leave() {
   net.es.close(); net = null; S = offline; offline = null; from = last = via = -1; choice = 0;
   try { sessionStorage.removeItem(NET); history.replaceState(null, '', location.pathname); } catch {}
 }
+const clean = x => JSON.parse(JSON.stringify(x), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
+function whole(n, m) { // the server sends all of its state, or only what changed since version `from`: n.raw is the newest whole one. Each change is [path, value], [path] for what is gone, or [path, n, more] for a list that lost its first n and grew at the end
+  if (m.S && (!n.raw || m.v >= n.raw.v)) n.raw = { ...m, map: null, S: clean(m.S) };
+  else if (m.p && m.from === n.raw?.v) {
+    for (const [at, ...x] of clean(m.p)) { const k = at.pop(), t = at.reduce((t, k) => t[k], n.raw); if (!x.length) delete t[k]; else if (x.length > 1) t[k] = [...t[k].slice(x[0]), ...x[1]]; else t[k] = x[0]; }
+    n.raw.v = m.v;
+  }
+  return m.S || m.p ? n.raw : null;
+}
 function got(m) {
   if (m.map) net.map = R.checkMap(m.map);
+  m = whole(net, m); if (!m) return;
   if (net.busy) { if (!net.held || m.v >= net.held.v) net.held = m; } else if (m.v > net.v || net.dirty) adopt(m);
 }
 function adopt(m) { // the server's word replaces whatever this page had
-  const g = JSON.parse(JSON.stringify(m.S), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
+  const g = JSON.parse(JSON.stringify(m.S)); // a copy, as a move may show here before the server has it
   g.players.forEach((p, i) => { p.name = R.NAMES[i]; });
   S = { ...g, map: net.map }; Object.assign(net, { v: m.v, seats: m.seats, host: m.host, undo: m.undo, dirty: false });
   if (!human() || S.phase !== 'act') from = last = -1;
@@ -110,11 +120,11 @@ function send(action, args = [], wait = true) { // moves go one at a time, in or
   const n = net; n.busy++; if (wait) n.wait = true;
   n.chain = n.chain.then(async () => {
     let d = null;
-    try { d = await post('rooms/' + n.room + '/act', { token: n.token, action, args }); } catch (x) { n.dirty = true; if (net === n) fail(x); }
+    try { d = await post('rooms/' + n.room + '/act', { token: n.token, action, args, have: n.raw?.v }); } catch (x) { n.dirty = true; if (net === n) fail(x); }
     if (net !== n) return;
     if (d?.error) say(d.error, true);
     if (d?.lost) { keepKey(n.room, n.seat); n.seat = -1; n.token = null; remember(); }
-    if (d?.S && (!n.held || d.v >= n.held.v)) n.held = d;
+    d = d && whole(n, d); if (d && (!n.held || d.v >= n.held.v)) n.held = d;
     if (--n.busy) return;
     const h = n.held; n.held = null; n.wait = false;
     if (h) adopt(h); else render();

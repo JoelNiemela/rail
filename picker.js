@@ -10,7 +10,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)');
 let dlg, here = 'earth', trail = [], pick = '', every = [], all = [], off = new Set(), done = null, view = null, frame = 0, wheelAt = 0, find = '';
 
 const rings = {}; // code of a country or a state -> [[[x, y], ...], ...] in map units
-for (const [from, per] of [[OUT, 20], [REG, 50]]) for (const k in from) rings[k] = from[k][1].map(r => { const n = r.match(/-?\d+/g).map(Number); let x = 0, y = 0; const a = []; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; a.push([MX(x / per), MY(y / per)]); } return a; });
+const outlines = () => { for (const [from, per] of [[OUT, 20], [REG, 50]]) for (const k in from) rings[k] = from[k][1].map(r => { const n = r.match(/-?\d+/g).map(Number); let x = 0, y = 0; const a = []; for (let i = 0; i < n.length; i += 2) { x += n[i]; y += n[i + 1]; a.push([MX(x / per), MY(y / per)]); } return a; }); };
 const line = k => rings[k].map(r => 'M' + r.map(p => p[0].toFixed(3) + ' ' + p[1].toFixed(3)).join('L') + 'Z').join('');
 const boxOf = pts => pts.reduce((b, [x, y]) => [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)], [1e9, 1e9, -1e9, -1e9]);
 const area = b => (b[2] - b[0]) * (b[3] - b[1]), join = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
@@ -18,8 +18,13 @@ function landBox(iso) { // the main land of the countries and what lies near it,
   const bs = iso.flatMap(k => rings[k] || []).map(boxOf).sort((a, b) => area(b) - area(a)), m = bs[0], w = (m[2] - m[0]) * .6, h = (m[3] - m[1]) * .6;
   return bs.filter(b => b[0] > m[0] - w && b[2] < m[2] + w && b[1] > m[1] - h && b[3] < m[3] + h).reduce(join);
 }
-for (const id in PLACES) { const [name, up, o] = PLACES[id], iso = (o.iso || '').split(' ').filter(Boolean), shape = (o.shape || '').split(' ').filter(Boolean), b = o.box; P[id] = { id, name, iso, shape, up: up.split(' ').filter(Boolean), box: b ? [MX(b[0]), MY(b[3]), MX(b[2]), MY(b[1])] : landBox([...iso, ...shape]), kids: [], maps: [] }; }
-for (const p of Object.values(P)) for (const u of p.up) P[u].kids.push(p.id);
+let ready = false; // the outlines and places are worked out when the page is idle, or when the picker is first opened
+function prepare() {
+  if (ready) return; ready = true; outlines();
+  for (const id in PLACES) { const [name, up, o] = PLACES[id], iso = (o.iso || '').split(' ').filter(Boolean), shape = (o.shape || '').split(' ').filter(Boolean), b = o.box; P[id] = { id, name, iso, shape, up: up.split(' ').filter(Boolean), box: b ? [MX(b[0]), MY(b[3]), MX(b[2]), MY(b[1])] : landBox([...iso, ...shape]), kids: [], maps: [] }; }
+  for (const p of Object.values(P)) for (const u of p.up) P[u].kids.push(p.id);
+}
+(root.requestIdleCallback || (f => setTimeout(f, 1000)))(prepare, { timeout: 5000 });
 const live = id => P[id].maps.length > 0 || P[id].kids.some(live);
 const count = id => { const seen = new Set(), go = i => { P[i].maps.forEach(c => seen.add(c.value)); P[i].kids.forEach(go); }; go(id); return seen.size; };
 const kids = id => P[id].kids.filter(live);
@@ -137,8 +142,9 @@ function thumb(cv, m, W, H0) { // a small picture of a map, at most W by H0
   const d = Math.min(devicePixelRatio || 1, 2), Q = Math.sqrt(3), s = Math.min(W / (Q * (m.w + .5)), H0 / (1.5 * m.h + .5)), w = s * Q * (m.w + .5), h = s * (1.5 * m.h + .5), g = cv.getContext('2d');
   cv.width = w * d; cv.height = h * d; cv.style.width = w + 'px'; g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = col('sea'); g.fillRect(0, 0, w, h);
   const xy = i => { const r = Math.floor(i / m.w); return [s * Q * (i % m.w + .5 + (r & 1) / 2), s * (1 + 1.5 * r)]; }, abroad = new Set((m.abroad || []).flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)));
-  const fill = { '.': col('sheet'), M: '#b5793a' }, grey = col('dot');
-  for (let i = 0; i < m.t.length; i++) if (m.t[i] !== '~') { const [x, y] = xy(i); g.fillStyle = abroad.has(i) ? grey : root.Rail.isDesert(m, i) ? '#ecd48c' : fill[m.t[i]]; g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + Math.cos(Math.PI / 3 * k + Math.PI / 6) * s * 1.05, y + Math.sin(Math.PI / 3 * k + Math.PI / 6) * s * 1.05); g.fill(); }
+  const fill = { '.': col('sheet'), M: '#b5793a' }, grey = col('dot'), six = [0, 1, 2, 3, 4, 5].map(k => [Math.cos(Math.PI / 3 * k + Math.PI / 6) * s * 1.05, Math.sin(Math.PI / 3 * k + Math.PI / 6) * s * 1.05]); let now = ''; // neighbours of one colour are filled together
+  for (let i = 0; i < m.t.length; i++) if (m.t[i] !== '~') { const [x, y] = xy(i), c = abroad.has(i) ? grey : root.Rail.isDesert(m, i) ? '#ecd48c' : fill[m.t[i]]; if (c !== now) { if (now) g.fill(); g.fillStyle = now = c; g.beginPath(); } g.moveTo(x + six[0][0], y + six[0][1]); for (let k = 1; k < 6; k++) g.lineTo(x + six[k][0], y + six[k][1]); }
+  if (now) g.fill();
   g.strokeStyle = col('river'); g.lineWidth = Math.max(1, s * .3); g.beginPath();
   for (const k of m.rivers) { const [a, b] = k.split('_').map(Number), [x, y] = xy(a), [u, v] = xy(b), dx = (u - x) / Q / 2, dy = (v - y) / Q / 2; g.moveTo((x + u) / 2 - dy, (y + v) / 2 + dx); g.lineTo((x + u) / 2 + dy, (y + v) / 2 - dx); } g.stroke();
   g.strokeStyle = col('ink'); g.lineWidth = 1; for (const f of m.ferries || []) { g.beginPath(); f.path.forEach(i => g.lineTo(...xy(i))); g.stroke(); }
@@ -147,7 +153,7 @@ function thumb(cv, m, W, H0) { // a small picture of a map, at most W by H0
 function use() { const v = pick; dlg.close(); done?.(v); }
 // choices: [{ value, name, kind, credit, map }]; onPick gets the value of the one chosen
 root.Picker = { open(choices, current, onPick) {
-  if (!dlg) build(); every = choices; done = onPick; pick = current; try { off = new Set(JSON.parse(localStorage.getItem('inkrail-map-styles-off')) || []); } catch { off = new Set(); }
+  prepare(); if (!dlg) build(); every = choices; done = onPick; pick = current; try { off = new Set(JSON.parse(localStorage.getItem('inkrail-map-styles-off')) || []); } catch { off = new Set(); }
   boxes(); sift();
   const c = all.find(c => c.value === pick), at = c && placeOf(c) || 'earth'; trail = []; here = ''; dlg.showModal(); go(at, false, true); $('#crumbs button:last-child').focus();
 } };
