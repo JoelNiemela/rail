@@ -22,7 +22,7 @@ function unpack(d) {
   const okAt = i => i === -1 || LANDAT(map, i);
   if (!g.players.every(p => okAt(p.at) && okAt(p.home)) || !Object.keys(g.lines).every(k => R.adjacent(map, ...k.split('_').map(Number)))) throw Error('The game does not fit its map.');
   g.players.forEach((p, i) => { p.name = R.NAMES[i]; p.won ??= p.delivered || 0; }); g.log = (g.log || []).filter(l => g.players[l.who]);
-  if ((g.trade || g.phase === 'trade') && !Trade.check({ ...g, map })) throw Error('That is not a saved trade game.');
+  if ((g.trade || g.phase === 'trade') && !Trade.check({ ...g, map })) throw Error('That is a Passengers game under older rules, or not a saved game.');
   S = { ...g, map }; if (S.phase === 'solo') Solo.lay(S, Solo.network({ lines: S.lines, ferries: S.ferries || {} }));
   if (d.draft) draft = R.checkMap(d.draft);
   if (d.setup) setup = { ruleset: 'schmidt', ...d.setup }; if (setup.rules?.target) setup.rules = {}; // rule numbers of the old game
@@ -235,12 +235,12 @@ function soloDrag(h) { // one stroke is one step of undo
 }
 const soloHints = () => { const i = tool !== 'draw' ? -1 : down ? from : hover ? hover.i : -1; return i < 0 ? [] : R.neighbours(S.map)[i].filter(j => j >= 0 && !S.lines[R.key(i, j)] && !Solo.allowed(S.map, i, j)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j), ok: true })); };
 
-// ---------- trade: prototypes of games about money. Rules in trade.js, panel in trade-ui.js ----------
+// ---------- Passengers (called trade here): a prototype of a game about money. Rules in trade.js, panel in trade-ui.js ----------
 const trade = () => !!S.trade, TU = globalThis.TradeUI({ S: () => S, tip: () => hist.at(-1), hist: () => hist, act: (f, hard) => act(f, hard), snap: () => snap(), push: h => { hist.push(h); if (hist.length > 400) hist.shift(); redo = []; }, say: (t, bad) => say(t, bad), esc, btn: (...x) => btn(...x), render: () => render(), paint: () => paint(), pct: x => pct(x) });
 let tradeT = 0;
-function startTrade(map, mode = setup.trade) {
+function startTrade(map) {
   leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
-  S = Trade.newTrade(R.cloneMap(map), { mode, bots: setup.seats.map(x => x !== 'human'), seed: setup.seed | 0, rounds: setup.tradeRounds | 0 });
+  S = Trade.newTrade(R.cloneMap(map), { bots: setup.seats.map(x => x !== 'human'), seed: setup.seed | 0, rounds: setup.tradeRounds | 0 });
   hist = []; redo = []; from = last = -1; tab = 'play'; TU.reset(); if (newMap !== 'r') newMap = null; render();
 }
 function tradeLoop() { // a bot plays its whole turn at once
@@ -353,6 +353,7 @@ const rulesText = () => { const r = S.rules; return `<section><details id="how">
   <li>After ${r.buildEvery > 1 ? 'every ' + r.buildEvery + ' races' : 'each race'}, poorest first, you may spend ${r.buildIncome ? 'what that race brought you' : 'up to ' + r.buildMax + ' coins'} on track.</li>
   <li>After the last race, the most coins wins.</li></ul></details></section>`; };
 // New-game maps: '' is the one in play, 'p:' a preset, 'r' a random map, 's:' one saved in the map editor.
+const roomFor = () => { const v = newMap ?? inPlay(), m = v.startsWith('p:') ? R.PRESETS[v.slice(2)].map : v === 'r' ? null : S.map; if (!m) return ''; const n = Trade.suggested(m), k = setup.seats.length; return `<p class="${k > n ? '' : 'soft'}" id="roomFor">Suggested for up to <b>${n}</b> players: ${m.towns.length} cities.${k > n ? ` With ${k}, some may be crowded out early.` : ''}</p>`; };
 const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') && R.PRESETS[v.slice(2)].credit; return c ? `<p class="soft">${esc(c)}</p>` : ''; };
 let newMap = null; // null until chosen, then follows the map in play
 const layouts = new WeakMap(), layout = m => { let t = layouts.get(m); if (!t) layouts.set(m, t = JSON.stringify({ ...R.checkMap(m), name: '' })); return t; }; // worked out once for each map, as the panel asks at every move
@@ -373,15 +374,15 @@ function seatCount(n) { // so many players: new ones are random bots, and the la
   const a = setup.seats; while (a.length < n) a.push('random'); a.length = n;
 }
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
-  <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo && !setup.trade}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}${btn('alone', 'Trade <span class="soft">prototype</span>', `data-v="trade" aria-pressed="${!!setup.trade}"`)}</div>
-  ${setup.trade ? `<label>Game<select id="tradeMode" data-in="tradeMode">${opts(Object.entries(Trade.MODES).map(([k, m]) => [k, m.name]), setup.trade)}</select></label><p class="soft">${esc(Trade.MODES[setup.trade].text)}</p><label>Rounds${num('tradeRounds', setup.tradeRounds || Trade.TUNE.rounds[setup.trade], 4, 60).replace('<input', '<input data-in="tradeRounds"')}</label>` : ''}
+  <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo && !setup.trade}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}${btn('alone', 'Passengers <span class="soft">prototype</span>', `data-v="trade" aria-pressed="${!!setup.trade}"`)}</div>
+  ${setup.trade ? `<p>Join cities that people want to travel between, set your fares, and earn the most.</p><label>Rounds${num('tradeRounds', setup.tradeRounds || Trade.TUNE.rounds, 4, 60).replace('<input', '<input data-in="tradeRounds"')}</label>` : ''}
   ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `<label>Players${num('nPlayers', setup.seats.length, 2, R.NAMES.length).replace('<input', '<input data-in="count"')}</label>
   <div id="seats">${setup.seats.map((x, i) => `<label style="--c:var(--p${i})"><span><i></i>${R.NAMES[i]}</span><select id="seat${i}" data-in="seat" data-v="${i}" aria-describedby="kinds">${setup.trade ? opts([['human', 'Person'], ['random', 'Bot']], x === 'human' ? x : 'random') : opts([['human', 'Person'], ['random', 'Random bot'], ...botList()], x)}</select></label>`).join('')}</div>${setup.trade ? '' : botTexts()}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>${setup.trade ? '' : `
   <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}`}
-  <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}
-  <div class="row">${btn('newGame', setup.solo ? 'Start single player' : setup.trade ? 'Start trade game' : 'Start new game', 'class="go"')}${setup.solo || setup.trade ? '' : btn('host', 'Host online game')}</div>
-  ${setup.solo ? '' : setup.trade ? '<p class="soft">Trade is played on this screen: people take turns at it. It cannot be played online yet.</p>' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
+  <label>Map<select id="newMap" data-in="newMap" style="max-width:220px">${mapChoices()}</select></label>${btn('atlas', 'Choose on the world map', 'style="width:100%;margin:4px 0 8px"')}${mapCredit()}${setup.trade ? roomFor() : ''}
+  <div class="row">${btn('newGame', setup.solo ? 'Start single player' : setup.trade ? 'Start Passengers' : 'Start new game', 'class="go"')}${setup.solo || setup.trade ? '' : btn('host', 'Host online game')}</div>
+  ${setup.solo ? '' : setup.trade ? '<p class="soft">Passengers is played on this screen: people take turns at it. It cannot be played online yet.</p>' : '<p class="soft">Online, each Person is a seat for someone on another device, and you take the first.</p>'}</details></section>`;
 
 const kindBars = o => { const a = o.kinds.map(([n, w]) => n ? w / n : 0), top = Math.max(...a) || 1; return a.map((x, i) => `<div class="bar kind"><span>${esc(R.BOTS[i].name)}</span><i style="width:${x / top * 100}%"></i><span>${o.kinds[i][0] ? pct(x) : ''}</span></div>`).join(''); };
 function testPanel() {
@@ -611,8 +612,8 @@ const DO = {
   full: () => setFull(!full), fold: () => { folded = !folded; }, grip: () => { grip = !grip; from = last = -1; },
   ferry: v => go('buyFerry', [+v], false),
   oneMore: () => go('oneMoreTurn'),
-  again: () => { setSeats(); if (trade()) startTrade(S.map, S.trade.mode); else { setup.trade = ''; start(S.map, false); } }, ...TU.DO,
-  alone: v => { setup.solo = v === '1'; setup.trade = v === 'trade' ? setup.trade || 'orders' : ''; }, tool: v => { tool = v; from = last = -1; }, clear: () => { soloAsk = true; }, clearNo: () => { soloAsk = false; },
+  again: () => { setSeats(); if (trade()) startTrade(S.map); else { setup.trade = ''; start(S.map, false); } }, ...TU.DO,
+  alone: v => { setup.solo = v === '1'; setup.trade = v === 'trade' ? 'passengers' : ''; }, tool: v => { tool = v; from = last = -1; }, clear: () => { soloAsk = true; }, clearNo: () => { soloAsk = false; },
   clearYes: () => { soloAct(() => Solo.lay(S, { lines: [], ferries: [] })); }, best: () => { if (best.net && soloAct(() => Solo.lay(S, best.net))) say('This is your best network on this map.'); },
   newGame: () => {
     const v = newMap ?? inPlay(); setSeats();
@@ -629,7 +630,7 @@ const DO = {
   brush: v => { brush = v; }, mapUndo: () => { draft = mapHist.pop() || draft; }, blank: () => { markMap(); draft = R.blankMap(gen.w, gen.h); say('Cleared. Undo brings the old map back.'); },
   fromGame: () => { markMap(); draft = R.cloneMap(S.map); }, playMap: () => { setSeats(); start(draft); },
   push: () => {
-    if (net) return say('An online game keeps its map. Leave it first.', true); if (trade()) return say('A trade game keeps its map. Start a new game on this one instead.', true);
+    if (net) return say('An online game keeps its map. Leave it first.', true); if (trade()) return say('A Passengers game keeps its map. Start a new game on this one instead.', true);
     const m = R.cloneMap(draft), at = i => R.townAt(m, i), bad = R.mapProblems(m, S.players.length);
     if (m.w !== S.map.w || m.h !== S.map.h) return say('The current game’s board is a different size.', true);
     if (bad.length) return say(bad[0], true);
@@ -658,7 +659,7 @@ const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinit
 const IN = {
   soloFerry: (e, v) => soloAct(() => Solo.ferry(S, +v, e.checked)),
   look: e => setLook({ grid: e.checked }),
-  tradeMode: e => { setup.trade = e.value; setup.tradeRounds = 0; }, tradeRounds: e => { setup.tradeRounds = clampN(e, 4, 60) | 0; },
+  tradeRounds: e => { setup.tradeRounds = clampN(e, 4, 60) | 0; },
   newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { setup.seats[v] = e.value; }, count: e => seatCount(clampN(e, 2, R.NAMES.length) | 0), gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; seedSet = true; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },

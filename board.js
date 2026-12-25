@@ -190,9 +190,9 @@ function things(v) {
   for (const [p, path] of v.routes || []) a.set('route' + p + ':' + path, [path, 1.2]);
   if (v.heat) { const top = Math.max(1, ...Object.values(v.heat)); for (const e in v.heat) a.set('heat' + e + ':' + v.heat[e] / top, [e.split('_').map(Number), .6]); }
   if (v.traffic) { const top = Math.max(1e-9, ...Object.values(v.traffic)); for (const e in v.traffic) a.set('traffic' + e + ':' + (v.traffic[e] / top).toFixed(2), [e.split('_').map(Number), 1]); }
+  for (const e in v.twice || {}) a.set('twice' + e, [e.split(':')[0].split('_').map(Number), 1.5]);
   for (const h of v.hints || []) a.set(['hint', h.a, h.b, h.c, h.ok, v.turn].join(), [[h.a, h.b], 1]);
   for (const h of v.apart || []) a.set('apart' + h, [[h], 1.4]);
-  for (const q of v.goods || []) a.set('goods' + q.at + JSON.stringify(q), [[q.at], 1.8]);
   if (G) S.players.forEach((p, i) => { a.set('home' + i + ':' + p.home, [p.home < 0 ? [] : [p.home], .5]); });
   if (G) for (const [i, k, on] of trains(S)) a.set(['train', i, S.players[i].at, k, on].join(), [[S.players[i].at], 1.4 + k * .4]);
   if (v.coords || v.costs) a.set('numbers' + (v.costs ? v.costs.plain + ',' + v.costs.mountain : ''), null);
@@ -216,6 +216,7 @@ function paint(v) {
   const S = v.S;
   if (v.traffic) { const top = Math.max(1e-9, ...Object.values(v.traffic)); g.save(); g.strokeStyle = C.ink; g.lineCap = 'round'; for (const e in v.traffic) { const [a, b] = e.split('_').map(Number); if (!near(m, a, 2.6)) continue; g.globalAlpha = .28; g.lineWidth = s * (.35 + 1.15 * Math.sqrt(v.traffic[e] / top)); g.beginPath(); g.moveTo(...xy(m, a)); g.lineTo(...xy(m, b)); g.stroke(); } g.restore(); } // how many travel, as a shade under the track
   if (S && !v.hideGame) for (const e in S.lines) { const [a, b] = e.split('_').map(Number), L = S.lines[e]; if (near(m, a, 2.9)) L.forEach((p, i) => marker(m, a, b, C['p' + p], L.length > 1 ? (i - (L.length - 1) / 2) * Math.min(1.5, 7.5 / (L.length - 1)) : 0)); }
+  if (v.twice) { g.save(); g.strokeStyle = C.sheet; g.lineWidth = s * .1; for (const k in v.twice) { const [e, p] = k.split(':'), [a, b] = e.split('_').map(Number), L = S?.lines[e], i = L ? L.indexOf(+p) : -1; if (i < 0 || !near(m, a, 2.9)) continue; const A = xy(m, a), B = xy(m, b), z = Math.hypot(B[0] - A[0], B[1] - A[1]), o = (L.length > 1 ? (i - (L.length - 1) / 2) * Math.min(1.5, 7.5 / (L.length - 1)) : 0) * s * .2, x = -(B[1] - A[1]) / z * o, y = (B[0] - A[0]) / z * o; g.beginPath(); g.moveTo(A[0] + x, A[1] + y); g.lineTo(B[0] + x, B[1] + y); g.stroke(); } g.restore(); } // double track: a light line along the middle
   if (m.ferries) m.ferries.forEach((f, i) => { if (!fresh(f.path, 1.2)) return; // sea routes: dashed until bought, then in the owner's colour
     const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); trace(m, f.path);
     g.lineJoin = 'round'; g.lineWidth = s * .34; g.strokeStyle = C.sheet; g.globalAlpha = .8; g.stroke(); g.globalAlpha = 1;
@@ -240,11 +241,6 @@ function paint(v) {
     if (t.nos?.length && s > 13) { const n = t.nos.length; const N = Rail.stationName, a = t.nos[0], z = t.nos[n - 1]; g.font = '800 ' + s * (n > 1 ? .42 : N(a).length > 2 ? .5 : .7) + 'px Overpass,sans-serif'; g.fillStyle = C.ink; g.fillText(n > 1 ? N(a) + (z - a === n - 1 ? '-' + (z > 100 ? N(z).slice(1) : z % 10) : '+') : N(a), x, y + s * .04); continue; }
     const own = S && !v.hideGame ? S.players.findIndex(p => p.home === t.at) : -1;
     if (own >= 0) { g.beginPath(); g.arc(x, y, s * .25, 0, 7); g.fillStyle = C['p' + own]; g.fill(); }
-  }
-  if (v.goods && s > 7) for (const q of v.goods) if (near(m, q.at, 1.8)) { // market: what a city makes and how much waits, then what it buys, darker for a better price
-    const [x, y] = xy(m, q.at), h = s * .62, w = s * .62, X = x - w * 2, Y = y - s * 1.12, cell = (k, wide, text, fill, ink) => { g.fillStyle = fill; g.fillRect(X + k * w, Y - h / 2, wide * w, h); g.fillStyle = ink; g.fillText(text, X + (k + wide / 2) * w, Y + s * .03); };
-    g.font = '800 ' + s * .5 + 'px Overpass,sans-serif'; g.fillStyle = C.sheet; g.fillRect(X - s * .06, Y - h / 2 - s * .06, w * 4 + s * .12, h + s * .12);
-    g.globalAlpha = q.stock ? 1 : .45; cell(0, 2, q.makes + q.stock, C.ink, C.sheet); g.globalAlpha = 1; q.wants.forEach(([t, good], k) => { g.globalAlpha = .12 + good * .4; g.fillStyle = C.ink; g.fillRect(X + (2 + k) * w, Y - h / 2, w, h); g.globalAlpha = 1; cell(2 + k, 1, t, '#0000', C.ink); });
   }
   if (v.apart) { g.lineWidth = Math.max(1.5, s * .13); g.strokeStyle = C.ink; g.setLineDash([s * .3, s * .22]); for (const h of v.apart) if (near(m, h, 1.4)) { const [x, y] = xy(m, h); g.beginPath(); g.arc(x, y, s * 1.18, 0, 7); g.stroke(); } g.setLineDash([]); } // single player: cities not joined yet
   if (S && !v.hideGame) {

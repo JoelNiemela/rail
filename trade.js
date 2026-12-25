@@ -1,23 +1,21 @@
-// Trade: prototypes of games about money, apart from the race game in engine.js. No DOM: runs in the browser and in Node.
-//   orders      an open list of orders. One that waits pays more every round, one that you have taken pays less.
-//   market      cities make goods and buy others. A price falls with each load sold there and comes back slowly. A city that gets both goods it wants grows.
-//   passengers  people travel between all cities by the cheapest way over everybody's track. You choose your fares and pay for upkeep.
+// Passengers: a prototype of a game about money, apart from the race game in engine.js. No DOM: runs in the browser and in Node.
+// Players join cities, set their fares, and live off the people who travel. After every round people choose how to travel, over everybody's track.
 // The game is a usual state S with S.trade added, so saving, undo and the board work as they are. Money is S.players[].coins.
 // Every length is the engine's track cost (hills and rivers count extra), and a ferry counts as its price, as in single player.
 (root => {
 const R = root.Rail, Solo = root.Solo, { neighbours, key, isAbroad } = R, { rand } = R.inner, COST = R.RULES;
-const MODES = {
-  orders: { name: 'Orders', text: 'Deliver goods from city to city for whoever pays best. Orders that wait pay more; orders you have taken pay less each round.' },
-  market: { name: 'Market', text: 'Carry goods from the cities that make them to the cities that want them. Prices fall as you sell and recover slowly.' },
-  passengers: { name: 'Passengers', text: 'Join cities that people want to travel between, set your fares, and take the traffic from your rivals.' }
-};
-const GOODS = ['Grain', 'Timber', 'Ore', 'Machines', 'Cloth'];
-// The numbers to play with. Money amounts marked "links" are times the usual length of a line between neighbouring cities, so that small and large maps play alike.
+// The numbers to play with. Those marked "links" are times the usual length of a line between neighbouring cities, so that small and large maps play alike.
 const TUNE = {
-  start: 5, loan: 2, loans: 5, interest: .05, rent: .4, train: 3, trainStep: 1.8, trains: 5, rounds: { orders: 14, market: 14, passengers: 14 },
-  orders: { pay: .85, rise: .1, most: 2, drop: .08, least: .5, hold: 2, extra: 4, near: 1, far: 6, stay: 10, back: .2 },
-  market: { pay: .8, drop: .65, rise: .07, top: 1.3, grown: .3, stock: 2, far: 7, size: 4, first: 2 },
-  passengers: { pay: .07, fall: .8, upkeep: .025, fares: [.75, 1, 1.3], most: 2.2, boom: 3, grow: 1.35, faster: .94, speed: .5, late: 1.2 }
+  rounds: 14, start: 6, laps: 3, seats: 4, cities: 5, loan: 2, loans: 5, interest: .05, // start and loan: links. Before the first round everybody builds in so many laps, back and forth, with an equal part of the starting money for each.
+  // seats: with fewer cities than this for each player, people travel more, so that a full table can live
+  pay: .06, fall: .8, most: 2.2, // what two ordinary cities bring in a round, how that falls with distance, and how long a trip may feel, times the straight way, before nobody goes
+  stop: .16, change: .5, // how much longer a trip feels for each city where the train stops, and for each change of company: links
+  fares: [.75, 1, 1.3], price: .5, upkeep: .025, cross: 1, // cross: coins to a rival for each half hex where a new line meets theirs outside a city
+  // price: how much of what a trip feels like is its fare; the rest is time
+  regular: .04, years: 5, // a line feels this much shorter for each round it has run, for so many rounds
+  room: .9, crowd: .5, worst: 2.5, double: 2.4, waves: 5, guess: 2, // how many fit, how much longer a full line feels, and how many times as many fit on double track. waves: travellers choose in so many waves, and in so many when looking ahead (guess)
+  trains: 5, faster: .92, speed: .3, // faster trains: steps, how much shorter each makes a trip feel, and the price for each length of track
+  boom: 9, grow: 1.5, served: .06, limit: 3 // each round one city in so many (boom) grows so much busier; and every city by up to `served`, the better it is served, to `limit` times what it was
 };
 const sum = a => a.reduce((x, y) => x + y, 0), me = S => S.players[S.turn], say = (S, who, text) => { S.log.push({ who, text }); if (S.log.length > 400) S.log.splice(0, 100); };
 const ferryLength = Solo.ferryLength, name = (S, c) => S.map.towns[c].name, links = (S, x) => Math.max(1, Math.round(x * S.trade.link));
@@ -34,61 +32,64 @@ function facts(m) { // what never changes on a map: lengths between cities, the 
   f = { best, n, nb, price, city, sea, abroad: Uint8Array.from(m.t, (_, i) => isAbroad(m, i)), link: near.length ? sum(near) / near.length : 5, size: m.towns.map(t => Math.min(3, Math.max(1, t.nos?.length || 1))) };
   kept.set(m, f); return f;
 }
-const dist = (S, a, b) => { const f = facts(S.map); return f.best[a * f.n + b]; };
 const lengthOf = (S, k) => { const [a, b] = k.split('_').map(Number); return R.trackCost(S.map, a, b, COST); };
 
-// ---------- ways: over your own track for nothing, over a rival's for rent, and over new track for its price ----------
-const cheapest = (S, L) => L.reduce((a, b) => S.players[b].coins < S.players[a].coins ? b : a); // where several rivals have track side by side, the poorest is paid
-function reach(S, p, from, build = true, rentTimes = 1) { // the cheapest way from a hex to every other
-  const m = S.map, f = facts(m), N = m.t.length, d = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), by = new Int32Array(N).fill(-1), track = new Map();
-  for (const k in S.lines) { const [a, b] = k.split('_').map(Number), L = S.lines[k]; for (const [x, y] of [[a, b], [b, a]]) { let t = track.get(x); if (!t) track.set(x, t = new Map()); t.set(y, L); } }
+// ---------- ways to build: over your own track for next to nothing, over new track for its price ----------
+// A hex side holds a few lines side by side, each of another player, and nobody uses another's track. Where a new line meets a rival's outside a city, the rival is paid.
+const lanes = S => Math.ceil(Math.sqrt(S.players.length)), of = (k, p) => k + ':' + p; // of: a player's own track on a hex side, in since and twice
+function rivalsAt(S, h, p) { const f = facts(S.map), o = []; if (f.city[h] < 0) for (const b of f.nb[h]) if (b >= 0) for (const i of S.lines[key(h, b)] || []) if (i !== p && !o.includes(i)) o.push(i); return o; }
+function reach(S, p, from, direct = false) { // the cheapest way from a hex to every other. direct: without passing through any city
+  const m = S.map, f = facts(m), N = m.t.length, d = new Float64Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), by = new Int32Array(N).fill(-1), track = new Map(), met = new Map(), most = lanes(S); // track: true for the player's own, false where no more fit
+  for (const k in S.lines) { const [a, b] = k.split('_').map(Number), own = S.lines[k].includes(p) || (S.lines[k].length < most ? undefined : false); for (const [x, y] of [[a, b], [b, a]]) { let t = track.get(x); if (!t) track.set(x, t = new Map()); t.set(y, own); } }
+  const meet = h => { if (!track.has(h)) return 0; let c = met.get(h); if (c === undefined) met.set(h, c = rivalsAt(S, h, p).length * TUNE.cross); return c; };
   const hd = [], hv = [], push = (c, v) => { let i = hd.length; hd.push(c); hv.push(v); while (i) { const q = i - 1 >> 1; if (hd[q] <= c) break; hd[i] = hd[q]; hv[i] = hv[q]; i = q; } hd[i] = c; hv[i] = v; };
   const pop = () => { const v = hv[0], c = hd.pop(), w = hv.pop(), n = hd.length; if (n) { let i = 0; for (;;) { let q = 2 * i + 1; if (q >= n) break; if (q + 1 < n && hd[q + 1] < hd[q]) q++; if (hd[q] >= c) break; hd[i] = hd[q]; hv[i] = hv[q]; i = q; } hd[i] = c; hv[i] = w; } return v; };
   d[from] = 0; push(0, from);
   while (hd.length) {
-    const c0 = hd[0], u = pop(); if (c0 > d[u] || f.abroad[u] && u !== from) continue; const t = track.get(u), ns = f.nb[u];
-    for (let k = 0; k < 6; k++) { const v = ns[k]; if (v < 0) continue; const len = f.price[u * 6 + k]; if (len === Infinity) continue; const L = t?.get(v);
-      const c = L ? L.includes(p) ? len * .01 : Math.min(len * TUNE.rent * rentTimes, build ? len : Infinity) : build ? len : Infinity, q = d[u] + c; if (q < d[v]) { d[v] = q; prev[v] = u; by[v] = -1; push(q, v); } }
-    for (const [v, i] of f.sea[u] || []) { const o = S.ferries[i], len = ferryLength(m, i), c = o === p ? len * .01 : o !== undefined ? len * TUNE.rent * rentTimes : build ? len : Infinity, q = d[u] + c; if (q < d[v]) { d[v] = q; prev[v] = u; by[v] = i; push(q, v); } }
+    const c0 = hd[0], u = pop(); if (c0 > d[u] || u !== from && (f.abroad[u] || direct && f.city[u] >= 0)) continue; const t = track.get(u), ns = f.nb[u];
+    for (let k = 0; k < 6; k++) { const v = ns[k], len = f.price[u * 6 + k]; if (v < 0 || len === Infinity) continue; const own = t?.get(v), q = own === false ? Infinity : d[u] + (own ? len * .01 : len + meet(u) + meet(v)); if (q < d[v]) { d[v] = q; prev[v] = u; by[v] = -1; push(q, v); } }
+    for (const [v, i] of f.sea[u] || []) { const o = S.ferries[i], len = ferryLength(m, i), q = o === p ? d[u] + len * .01 : o === undefined ? d[u] + len : Infinity; if (q < d[v]) { d[v] = q; prev[v] = u; by[v] = i; push(q, v); } }
   }
-  return { p, d, prev, by, from, rentTimes };
+  return { p, d, prev, by, from };
 }
-function wayTo(S, g, to) { // that way, told step by step: { path, build, laid, ferries, rent: { player: coins }, fee, length }, or null
-  if (g.d[to] === Infinity || to === g.from) return null;
-  const path = [to], laid = [], ferries = [], rent = {}; let build = 0, length = 0;
+function wayTo(S, g, to) { // that way, told step by step: { path, build, laid, ferries, cross: { player: coins } }, or null
+  if (g.d[to] === Infinity || to === g.from) return null; const path = [to], laid = [], ferries = [], cross = {}; let build = 0;
   for (let v = to; v !== g.from; v = g.prev[v]) {
     const u = g.prev[v], i = g.by[v];
-    if (i >= 0) { const len = ferryLength(S.map, i), o = S.ferries[i], q = S.map.ferries[i].path; length += len; if (o === undefined) { build += len; ferries.push(i); } else if (o !== g.p) rent[o] = (rent[o] || 0) + len * TUNE.rent; path.push(...(q[0] === v ? q : [...q].reverse()).slice(1)); continue; }
-    const len = R.trackCost(S.map, u, v, COST), L = S.lines[key(u, v)]; length += len; path.push(u);
-    if (!L || !L.includes(g.p) && TUNE.rent * g.rentTimes > 1) { build += len; laid.push([u, v]); } else if (!L.includes(g.p)) { const o = cheapest(S, L); rent[o] = (rent[o] || 0) + len * TUNE.rent; }
+    if (i >= 0) { const q = S.map.ferries[i].path; if (S.ferries[i] === undefined) { build += ferryLength(S.map, i); ferries.push(i); } path.push(...(q[0] === v ? q : [...q].reverse()).slice(1)); continue; }
+    path.push(u); if (S.lines[key(u, v)]?.includes(g.p)) continue;
+    build += R.trackCost(S.map, u, v, COST); laid.push([u, v]); for (const h of [u, v]) for (const o of rivalsAt(S, h, g.p)) { cross[o] = (cross[o] || 0) + TUNE.cross; build += TUNE.cross; }
   }
-  for (const o in rent) rent[o] = Math.max(1, Math.round(rent[o]));
-  return { path: path.reverse(), build, laid: laid.reverse(), ferries: ferries.reverse(), rent, fee: sum(Object.values(rent)), length };
+  return { path: path.reverse(), build, laid: laid.reverse(), ferries: ferries.reverse(), cross };
 }
-const plan = (S, p, a, b, build = true, times = 1) => wayTo(S, reach(S, p, S.map.towns[a].at, build, times), S.map.towns[b].at); // a and b: numbers of cities
+const plan = (S, p, a, b, direct = false) => { const T = S.map.towns; return wayTo(S, reach(S, p, T[a].at, direct), T[b].at); }; // a and b: numbers of cities
+const withWay = (S, w) => { // the game as it would be with that line built: for looking ahead only
+  const c = { ...S, lines: { ...S.lines }, ferries: { ...S.ferries }, trade: { ...S.trade, since: { ...S.trade.since } } }; for (const [a, b] of w.laid) { const k = key(a, b); c.lines[k] = [...(c.lines[k] || []), S.turn]; c.trade.since[of(k, S.turn)] = S.round; } for (const i of w.ferries) c.ferries[i] = S.turn; return c;
+};
 
 // ---------- a new game ----------
-function newTrade(map, { mode = 'orders', bots = [false, true], seed = 1, rounds = 0 } = {}) {
+const suggested = map => Math.max(2, Math.min(R.NAMES.length, Math.floor(map.towns.length / TUNE.cities))); // the most players who all find room, by test games
+const part = S => Math.max(4, Math.round(TUNE.start * S.trade.link / TUNE.laps)); // the money for one lap of the opening
+function newTrade(map, { bots = [false, true], seed = 1, rounds = 0 } = {}) {
   const S = R.newGame(map, { bots: bots.map(b => !!b), seed }), f = facts(S.map);
-  S.phase = 'trade'; S.dice = null; S.lead = 0; S.trade = { mode, rounds: rounds || TUNE.rounds[mode], link: f.link, ran: 0, sent: 0 };
-  for (const p of S.players) Object.assign(p, { coins: links(S, TUNE.start), debt: 0, trains: TUNE[mode].first || 1, worth: [], got: 0, paid: 0, fare: 1 });
-  if (mode === 'passengers') S.players.forEach((p, i) => { p.coins += Math.round(i * TUNE.passengers.late * f.link); }); // the best places go first
-  MODE[mode].begin(S, S.trade, f); return S;
+  S.phase = 'trade'; S.dice = null; S.lead = 0; // pull: how much each city is travelled to. since: the round each stretch was built. twice: double track
+  S.trade = { rounds: rounds || TUNE.rounds, link: f.link, pull: f.size.map(s => +(s ** .8 * (.7 + rand(S) * .7)).toFixed(2)), twice: {}, since: {}, last: null, lap: 1, lent: 0, order: S.players.map((_, i) => i), busy: Math.max(1, S.players.length * TUNE.seats / f.n) };
+  S.players.forEach((p, i) => Object.assign(p, { coins: part(S), debt: 0, trains: 1, worth: [], got: 0, fare: 1 }));
+  return S;
 }
 const over = S => S.phase === 'over', worth = p => p.coins - p.debt;
 
-// ---------- what everybody may do in their turn ----------
-const joined = (S, h) => facts(S.map).city[h] >= 0 || facts(S.map).nb[h].some(b => b >= 0 && S.lines[key(h, b)]) || (S.map.ferries || []).some((q, i) => S.ferries[i] !== undefined && (q.path[0] === h || q.path.at(-1) === h));
+// ---------- what a player may do in their turn ----------
+const joined = (S, h) => facts(S.map).city[h] >= 0 || facts(S.map).nb[h].some(b => b >= 0 && S.lines[key(h, b)]?.includes(S.turn)) || (S.map.ferries || []).some((q, i) => S.ferries[i] === S.turn && (q.path[0] === h || q.path.at(-1) === h));
 function draw(S, a, b) {
-  const p = me(S), k = key(a, b), err = Solo.allowed(S.map, a, b); if (err) return err;
-  if (S.lines[k]?.includes(S.turn)) return 'You already have track there.';
-  if (!joined(S, a) && !joined(S, b)) return 'Start from a city, or from any track.';
-  const c = lengthOf(S, k); if (c > p.coins) return 'That costs ' + c + ', and you have ' + p.coins + '.';
-  p.coins -= c; (S.lines[k] ||= []).push(S.turn); return '';
+  const p = me(S), k = key(a, b), err = Solo.allowed(S.map, a, b), L = S.lines[k]; if (err) return err;
+  if (L?.includes(S.turn)) return 'You already have track there.'; if (L?.length >= lanes(S)) return 'No more than ' + lanes(S) + ' lines fit side by side. Build beside them.';
+  if (!joined(S, a) && !joined(S, b)) return 'Start from a city, or from your own track.';
+  const met = [a, b].flatMap(h => rivalsAt(S, h, S.turn)), c = lengthOf(S, k) + met.length * TUNE.cross; if (c > p.coins) return 'That costs ' + c + ', and you have ' + p.coins + '.';
+  p.coins -= c; for (const o of met) S.players[o].coins += TUNE.cross; (S.lines[k] ||= []).push(S.turn); S.trade.since[of(k, S.turn)] = S.round; return '';
 }
-function erase(S, a, b) { // only worth it where upkeep is paid
-  const k = key(a, b), L = S.lines[k]; if (!L?.includes(S.turn)) return 'You have no track there.';
-  if (L.length > 1) S.lines[k] = L.filter(i => i !== S.turn); else delete S.lines[k]; return '';
+function erase(S, a, b) { // to save its upkeep
+  const k = key(a, b); if (!S.lines[k]?.includes(S.turn)) return 'You have no track there.'; S.lines[k] = S.lines[k].filter(i => i !== S.turn); if (!S.lines[k].length) delete S.lines[k]; delete S.trade.since[of(k, S.turn)]; delete S.trade.twice[of(k, S.turn)]; return '';
 }
 function ferry(S, i) {
   const q = S.map.ferries?.[i], p = me(S); if (!q) return 'There is no such ferry.';
@@ -98,126 +99,85 @@ function ferry(S, i) {
   p.coins -= c; S.ferries[i] = S.turn; say(S, S.turn, 'buys the ferry ' + q.name + ' for ' + c); return '';
 }
 function build(S, w) { // all new track of a planned way
-  if (!w) return 'There is no way to build that.'; if (w.build > me(S).coins) return 'That costs ' + w.build + ', and you have ' + me(S).coins + '.';
-  const p = me(S); p.coins -= w.build;
-  for (const [a, b] of w.laid) (S.lines[key(a, b)] ||= []).push(S.turn);
+  if (!w) return 'There is no way to build that.'; const p = me(S); if (w.build > p.coins) return 'That costs ' + w.build + ', and you have ' + p.coins + '.'; p.coins -= w.build;
+  for (const o in w.cross) S.players[o].coins += w.cross[o];
+  for (const [a, b] of w.laid) { const k = key(a, b); (S.lines[k] ||= []).push(S.turn); S.trade.since[of(k, S.turn)] = S.round; }
   for (const i of w.ferries) { S.ferries[i] = S.turn; say(S, S.turn, 'buys the ferry ' + S.map.ferries[i].name); } return '';
 }
+function double(S, keys) { // a second track beside your own, for the price of the first
+  const p = me(S), T = S.trade, open = keys.filter(k => S.lines[k]?.includes(S.turn) && !T.twice[of(k, S.turn)]), c = sum(open.map(k => lengthOf(S, k))); if (!open.length) return 'There is no single track of yours there.';
+  if (c > p.coins) return 'That costs ' + c + ', and you have ' + p.coins + '.'; p.coins -= c; for (const k of open) T.twice[of(k, S.turn)] = 1; say(S, S.turn, 'lays double track for ' + c); return '';
+}
+function fare(S, v) { if (!TUNE.fares[v]) return 'There are three fares.'; me(S).fare = v; return ''; }
+const canBorrow = S => S.trade.lap || S.trade.lent ? 0 : Math.min(loanSize(S), credit(S)); // once a turn, and not in the opening
 const loanSize = S => links(S, TUNE.loan), credit = (S, p = me(S)) => Math.max(0, TUNE.loans * loanSize(S) - p.debt);
-function borrow(S) { const p = me(S), c = Math.min(loanSize(S), credit(S)); if (!c) return 'The bank lends you no more.'; p.coins += c; p.debt += c; return ''; }
+function borrow(S) { if (S.trade.lap) return 'The bank opens after the opening.'; if (S.trade.lent) return 'The bank lends once a turn.'; const p = me(S), c = Math.min(loanSize(S), credit(S)); if (!c) return 'The bank lends you no more.'; p.coins += c; p.debt += c; S.trade.lent = 1; return ''; }
 function repay(S) { const p = me(S), c = Math.min(loanSize(S), p.debt, p.coins); if (!p.debt) return 'You have no debt.'; if (c <= 0) return 'You have no money to pay with.'; p.coins -= c; p.debt -= c; return ''; }
 const ownLength = (S, i) => { let c = 0; for (const k in S.lines) if (S.lines[k].includes(i)) c += lengthOf(S, k); for (const f in S.ferries) if (S.ferries[f] === i) c += ferryLength(S.map, f); return c; };
-const trainPrice = (S, p = me(S)) => S.trade.mode === 'passengers' ? Math.round((links(S, 1) + ownLength(S, S.players.indexOf(p)) * TUNE.passengers.speed) * (1 + p.trains) / 2) : links( // faster trains for a whole network: the larger, the dearer
-  S, TUNE.train * TUNE.trainStep ** (p.trains - (TUNE[S.trade.mode].first || 1)));
-function buyTrain(S) { const p = me(S), c = trainPrice(S); if (p.trains >= TUNE.trains) return 'You have as many trains as you may.'; if (c > p.coins) return 'That costs ' + c + ', and you have ' + p.coins + '.'; p.coins -= c; p.trains++; say(S, S.turn, (S.trade.mode === 'passengers' ? 'buys faster trains for ' : 'buys a train for ') + c); return ''; }
-const tripsLeft = (S, p = me(S)) => p.trains - S.trade.sent;
-function pay(S, coins, w, text) { // a load is delivered: the player is paid and pays rent
-  const p = me(S); p.coins += coins - w.fee; p.got += coins - w.fee; p.won++; S.trade.sent++;
-  for (const o in w.rent) { S.players[o].coins += w.rent[o]; S.players[o].fees += w.rent[o]; S.players[o].got += w.rent[o]; }
-  say(S, S.turn, text + ' for ' + coins + (w.fee ? ', less ' + Object.entries(w.rent).map(([o, c]) => c + ' to ' + S.players[o].name).join(' and ') : ''));
-}
+const trainPrice = (S, p = me(S)) => Math.round((links(S, 1) + ownLength(S, S.players.indexOf(p)) * TUNE.speed) * (1 + p.trains) / 2); // faster trains for a whole network: the larger, the dearer
+function buyTrain(S) { const p = me(S), c = trainPrice(S); if (p.trains >= TUNE.trains) return 'Your trains are as fast as they get.'; if (c > p.coins) return 'That costs ' + c + ', and you have ' + p.coins + '.'; p.coins -= c; p.trains++; say(S, S.turn, 'buys faster trains for ' + c); return ''; }
 function endTurn(S) {
   if (over(S)) return 'The game is over.'; const T = S.trade, n = S.players.length;
-  MODE[T.mode].turnOver?.(S, T); T.sent = 0; S.acted++;
-  if (S.acted < n) { S.turn = (S.turn + 1) % n; return ''; }
-  MODE[T.mode].roundOver(S, T);
-  for (const p of S.players) if (p.debt) { const c = Math.max(1, Math.round(p.debt * TUNE.interest)); p.coins -= c; p.got -= c; if (p.coins < 0) { p.debt -= p.coins; p.coins = 0; } } // who cannot pay owes more
-  T.gains = S.players.map(p => p.got); for (const p of S.players) { p.worth.push(worth(p)); p.got = 0; }
-  S.acted = 0;
-  if (S.round >= T.rounds) { S.phase = 'over'; S.winner = S.players.map((_, i) => i).sort((a, b) => worth(S.players[b]) - worth(S.players[a]) || a - b)[0]; say(S, S.winner, 'wins with ' + worth(S.players[S.winner])); return ''; }
-  S.round++; S.lead = (S.lead + 1) % n; S.turn = S.lead; return ''; // everybody is first in turn
+  T.lent = 0; if (++S.acted < n) { S.turn = T.order[S.acted]; return ''; }
+  if (T.lap) { S.acted = 0; if (T.lap < TUNE.laps) { T.lap++; T.order.reverse(); S.players.forEach(p => { p.coins += part(S); }); S.turn = T.order[0]; return ''; } T.lap = 0; T.order.reverse(); S.turn = T.order[0]; return ''; }
+  const F = flows(S); T.last = { income: F.income.map(Math.round), upkeep: F.upkeep.map(Math.round), served: F.served };
+  S.players.forEach((p, i) => { p.got = T.last.income[i] - T.last.upkeep[i] - (p.debt && Math.max(1, Math.round(p.debt * TUNE.interest))); p.coins += p.got; if (p.coins < 0) { p.debt -= p.coins; p.coins = 0; } p.worth.push(worth(p)); }); // who cannot pay owes more
+  T.first ||= [...T.pull]; T.pull = T.pull.map((x, i) => Math.max(x, +Math.min(T.first[i] * TUNE.limit, x * (1 + TUNE.served * F.share[i])).toFixed(3)));
+  if (S.round < T.rounds) { // some cities boom, the likelier the worse they are served: there is always somewhere new to build
+    T.booms = []; const left = T.pull.map((_, i) => i); for (let k = Math.ceil(T.pull.length / TUNE.boom); k > 0; k--) { const w = left.map(c => 1.1 - F.share[c]); let x = rand(S) * sum(w), q = 0; while (q < left.length - 1 && (x -= w[q]) > 0) q++; const [c] = left.splice(q, 1); T.pull[c] = +(T.pull[c] * TUNE.grow).toFixed(3); T.booms.push(c); }
+  }
+  S.acted = 0; if (S.round >= T.rounds) { S.phase = 'over'; S.winner = S.players.map((_, i) => i).sort((a, b) => worth(S.players[b]) - worth(S.players[a]) || a - b)[0]; say(S, S.winner, 'wins with ' + worth(S.players[S.winner])); return ''; }
+  S.round++; if (TUNE.poor) T.order.sort((a, b) => worth(S.players[a]) - worth(S.players[b]) || a - b); else T.order.push(T.order.shift()); S.turn = T.order[0]; return ''; // the poorest begins
 }
 
-// ---------- the three games ----------
-const MODE = {};
-const weighted = (S, w) => { let x = rand(S) * sum(w); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return i; return w.length - 1; };
-
-MODE.orders = {
-  begin(S, T) { T.orders = []; T.next = 1; this.fill(S, T); for (const o of T.orders) o.pay = Math.round(o.pay * (1 + rand(S) * .3)); },
-  fill(S, T) {
-    const f = facts(S.map), U = TUNE.orders, want = S.players.length + U.extra; let tries = 0;
-    while (T.orders.filter(o => o.by < 0).length < want && tries++ < 400) {
-      const a = weighted(S, f.size), lo = U.near * f.link, hi = (U.far + tries / 40) * f.link, b = weighted(S, f.size.map((s, j) => { const d = f.best[a * f.n + j]; return j !== a && d >= lo && d <= hi ? s : 0; })), d = f.best[a * f.n + b];
-      if (a === b || !(d >= lo && d <= hi) || T.orders.some(o => o.from === a && o.to === b)) continue;
-      const base = Math.max(2, Math.round(U.pay * d * (.9 + rand(S) * .3) + f.link * .3)); T.orders.push({ id: T.next++, from: a, to: b, good: GOODS[Math.floor(rand(S) * GOODS.length)], base, pay: base, by: -1, age: 0 });
+// ---------- the travellers ----------
+const wanted = new WeakMap(); // worked out once for each round: the list of pulls is a new one after every round
+function wants(S) { const n = S.trade.pull.length; let w = wanted.get(S.trade.pull); if (!w) { wanted.set(S.trade.pull, w = { n, of: new Float64Array(n * n), city: new Float64Array(n), all: 0 }); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const x = wantOf(S, i, j); w.of[i * n + j] = w.of[j * n + i] = x; w.all += x; w.city[i] += x; w.city[j] += x; } } return w; }
+const want = (S, i, j) => wants(S).of[i * S.trade.pull.length + j]; // what the people between two cities would pay in a round for a straight way at the usual fare
+const wantOf = (S, i, j) => { const f = facts(S.map), d = f.best[i * f.n + j]; return d === Infinity ? 0 : TUNE.pay * S.trade.busy * f.link * S.trade.pull[i] * S.trade.pull[j] * Math.min(1.5, (f.link / d) ** TUNE.fall); };
+const riders = r => Math.max(0, Math.min(1.6, (TUNE.most - r) / (TUNE.most - 1))); // how many still travel when a trip feels r times the straight way
+function stretches(S, p) { // a player's lines from city or junction to the next: [{ a, b, len, keys }], and ferries: [{ a, b, len, ferry }]
+  const f = facts(S.map), at = new Map(), done = new Set(), out = [], ports = new Set(); for (const i in S.ferries) if (S.ferries[i] === p) { const q = S.map.ferries[i].path, a = q[0], b = q.at(-1); ports.add(a).add(b); out.push({ a, b, len: ferryLength(S.map, i), keys: [], ferry: i }); }
+  for (const k in S.lines) if (S.lines[k].includes(p)) { const i = k.indexOf('_'), a = +k.slice(0, i), b = +k.slice(i + 1), e = { k, a, b, len: R.trackCost(S.map, a, b, COST) }; for (const h of [a, b]) { const l = at.get(h); if (l) l.push(e); else at.set(h, [e]); } }
+  const stop = h => f.city[h] >= 0 || at.get(h).length !== 2 || ports.has(h);
+  for (const [h, es] of at) if (stop(h)) for (let e of es) { if (done.has(e)) continue; const keys = []; let u = h, len = 0; for (;;) { done.add(e); keys.push(e.k); len += e.len; u = u === e.a ? e.b : e.a; if (stop(u)) break; const t = at.get(u); e = t[0] === e ? t[1] : t[0]; } if (u !== h) out.push({ a: h, b: u, len, keys }); }
+  return out;
+}
+// How a trip feels: its length, partly by the fare, and longer for every city where the train stops, for every change to another company, and on crowded track.
+// Faster trains and lines that have run for some rounds feel shorter. People pay by the straight distance, whatever way they go, and the companies share
+// that by length. They choose in waves, each knowing how full the lines have become, so that they spread over ways that are about as good.
+function flows(S, fares = S.players.map(p => TUNE.fares[p.fare]), fast = S.players.map(p => p.trains), most = TUNE.waves) { // { income, upkeep, use: { hex side: how many }, full: [{ p, a, b, keys, full, cost }], served, share: [how well each city is served], feel(i, j) }
+  const U = TUNE, T = S.trade, m = S.map, f = facts(m), n = f.n, feels = fares.map((x, i) => (1 - U.price + U.price * x) * U.faster ** (fast[i] - 1)), id = new Map(), adj = [], hex = [], at = new Map(), edges = [], stop = U.stop * f.link, change = U.change * f.link;
+  const node = (h, p) => { const k = h * 32 + p; let i = id.get(k); if (i === undefined) { id.set(k, i = adj.length); adj.push([]); hex.push(h); const c = f.city[h]; if (c >= 0) { if (!at.has(c)) at.set(c, []); at.get(c).push(i); } } return i; }; // a hex for each company: changing is a step of its own
+  const income = S.players.map(() => 0), upkeep = S.players.map(() => 0);
+  S.players.forEach((_, p) => { for (const q of stretches(S, p)) { const single = q.keys.filter(k => !T.twice[of(k, p)]), age = q.keys.length ? sum(q.keys.map(k => Math.min(U.years, S.round - (T.since[of(k, p)] ?? S.round)))) / q.keys.length : 0, e = edges.length, a = node(q.a, p), b = node(q.b, p);
+    edges.push({ ...q, p, c: 0, room: U.room * (q.keys.length && !single.length ? U.double : 1), old: 1 - U.regular * age, sum: 0, now: 0 }); adj[a].push([b, e]); adj[b].push([a, e]); upkeep[p] += U.upkeep * (q.len + (single.length < q.keys.length ? sum(q.keys.map(k => T.twice[of(k, p)] ? lengthOf(S, k) : 0)) : 0)); } });
+  const N = adj.length, d = new Float64Array(N), long = new Float64Array(N), from = new Int32Array(N), by = new Int32Array(N), flow = new Float64Array(N), city = Int32Array.from(hex, h => f.city[h]), end = Uint8Array.from(hex, h => f.abroad[h]), waves = Math.min(most, n > 150 ? 3 : U.waves), felt = new Map(), goes = new Float64Array(n), W = wants(S), might = W.city, all = W.all; let served = 0;
+  // the network in flat arrays, and a heap of nodes ordered by d: this runs hundreds of times in a bot's turn
+  const E = edges.length, first = new Int32Array(N + 1), nextTo = new Int32Array(2 * E), nextBy = new Int32Array(2 * E), cost = new Float64Array(E), len = Float64Array.from(edges, e => e.len), now = new Float64Array(E), heap = new Int32Array(N + 1), place = new Int32Array(N), order = new Int32Array(N);
+  { let q = 0; for (let v = 0; v < N; v++) { first[v] = q; for (const [u, e] of adj[v]) { nextTo[q] = u; nextBy[q++] = e; } } first[N] = q; }
+  let size = 0; const up = v => { let x = place[v]; if (x < 0) x = size++; const c = d[v]; while (x) { const y = x - 1 >> 1, u = heap[y]; if (d[u] <= c) break; heap[x] = u; place[u] = x; x = y; } heap[x] = v; place[v] = x; };
+  const pop = () => { const v = heap[0], z = heap[--size]; if (size) { const c = d[z]; let x = 0; for (;;) { let q = 2 * x + 1; if (q >= size) break; if (q + 1 < size && d[heap[q + 1]] < d[heap[q]]) q++; const u = heap[q]; if (d[u] >= c) break; heap[x] = u; place[u] = x; x = q; } heap[x] = z; place[z] = x; } return v; };
+  for (let wave = 1; wave <= waves; wave++) {
+    let went = 0; edges.forEach((e, i) => { cost[i] = e.len * feels[e.p] * e.old * (1 + Math.min(U.worst, U.crowd * (e.sum / e.room) ** 2)); }); now.fill(0);
+    for (const [i, starts] of at) {
+      d.fill(Infinity); from.fill(-1); flow.fill(0); place.fill(-1); let done = 0; const row = i * n;
+      for (const s of starts) { d[s] = 0; long[s] = 0; up(s); }
+      while (size) {
+        const u = pop(), c = d[u], t = city[u], on = t >= 0 && t !== i; order[done++] = u; if (end[u] && t !== i) continue; const c1 = on ? c + stop : c;
+        for (let q = first[u]; q < first[u + 1]; q++) { const v = nextTo[q], e = nextBy[q], x = c1 + cost[e]; if (x < d[v] - 1e-9) { d[v] = x; long[v] = long[u] + len[e]; from[v] = u; by[v] = e; up(v); } }
+        if (on) for (const v of at.get(t)) if (c + change < d[v] - 1e-9) { d[v] = c + change; long[v] = long[u]; from[v] = u; by[v] = -1; up(v); }
+      }
+      for (const [j, ends] of at) if (j > i) { let v = ends[0]; for (const x of ends) if (d[x] < d[v]) v = x; if (d[v] === Infinity) continue; const w = W.of[row + j] * riders(d[v] / f.best[i * n + j]); if (wave === waves) { felt.set(i * n + j, d[v]); goes[i] += w; goes[j] += w; } flow[v] += w / long[v]; went += w; }
+      for (let x = done - 1; x >= 0; x--) { const v = order[x]; if (!flow[v] || from[v] < 0) continue; if (by[v] >= 0) now[by[v]] += flow[v]; flow[from[v]] += flow[v]; } // flow: money for each length of the way, at the usual fare
     }
-  },
-  take(S, id) {
-    const T = S.trade, o = T.orders.find(o => o.id === id); if (!o) return 'That order is gone.'; if (o.by >= 0) return o.by === S.turn ? 'You have already taken it.' : S.players[o.by].name + ' has taken it.';
-    if (T.orders.filter(o => o.by === S.turn).length >= TUNE.orders.hold) return 'You may hold ' + TUNE.orders.hold + ' orders.';
-    o.by = S.turn; o.took = S.round; say(S, S.turn, 'takes the order ' + name(S, o.from) + ' to ' + name(S, o.to)); return '';
-  },
-  giveBack(S, id) {
-    const T = S.trade, o = T.orders.find(o => o.id === id), p = me(S); if (!o || o.by !== S.turn) return 'You do not hold that order.';
-    const c = Math.min(p.coins, Math.ceil(o.base * TUNE.orders.back)); p.coins -= c; p.got -= c; o.by = -1; say(S, S.turn, 'gives back the order ' + name(S, o.from) + ' to ' + name(S, o.to) + ' and pays ' + c); return '';
-  },
-  deliver(S, id) {
-    const T = S.trade, o = T.orders.find(o => o.id === id); if (!o) return 'That order is gone.'; if (o.by >= 0 && o.by !== S.turn) return S.players[o.by].name + ' has taken it.';
-    if (tripsLeft(S) < 1) return 'Your trains have made their trips this turn.'; const w = plan(S, S.turn, o.from, o.to, false); if (!w) return 'There is no track all the way yet.';
-    T.orders = T.orders.filter(x => x !== o); pay(S, o.pay, w, 'delivers ' + o.good.toLowerCase() + ' from ' + name(S, o.from) + ' to ' + name(S, o.to)); return '';
-  },
-  turnOver(S, T) { this.fill(S, T); },
-  roundOver(S, T) {
-    const U = TUNE.orders; for (const o of T.orders) { o.age++; if (o.by < 0) o.pay = Math.min(Math.round(o.base * U.most), o.pay + Math.max(1, Math.round(o.base * U.rise))); else o.pay = Math.max(Math.round(o.base * U.least), o.pay - Math.max(1, Math.round(o.base * U.drop))); }
-    T.orders = T.orders.filter(o => o.by >= 0 || o.age < U.stay); this.fill(S, T);
-  },
-  jobs: S => S.trade.orders.filter(o => o.by < 0 || o.by === S.turn).map(o => ({ from: o.from, to: o.to, pay: o.pay, times: 1, order: o.id, mine: o.by === S.turn, good: o.good })),
-  run: (S, j) => MODE.orders.deliver(S, j.order)
-};
-
-MODE.market = {
-  begin(S, T, f) { // what is made where comes from the land around on the board and from chance: it is not the real trade of these places
-    const m = S.map, round = i => { const a = new Set([i]); for (let r = 0; r < 2; r++) for (const h of [...a]) for (const b of f.nb[h]) if (b >= 0) a.add(b); return [...a].map(h => m.t[h]); };
-    T.cities = m.towns.map((t, i) => { const land = round(t.at), hills = land.filter(x => x === 'M').length / land.length, flat = land.filter(x => x === '.').length / land.length;
-      const makes = weighted(S, [flat * 1.2, .3 + hills, hills * 2.5, f.size[i] * .35, .45]), rest = GOODS.map((_, g) => g).filter(g => g !== makes), a = rest.splice(Math.floor(rand(S) * rest.length), 1)[0], b = rest[Math.floor(rand(S) * rest.length)];
-      return { makes, wants: [a, b], price: [1, 1].map(() => .9 + rand(S) * .3), stock: 1 + Math.floor(rand(S) * 2), size: f.size[i], got: [0, 0] }; });
-  },
-  top: c => TUNE.market.top + TUNE.market.grown * (c.size - 1),
-  value(S, a, b) { // what a load from a to b brings now, 0 if b does not want it
-    const T = S.trade, k = T.cities[b].wants.indexOf(T.cities[a].makes); if (k < 0 || a === b) return 0; const d = dist(S, a, b); if (d > TUNE.market.far * T.link) return 0;
-    return Math.max(1, Math.round((TUNE.market.pay * d + T.link * .4) * T.cities[b].price[k]));
-  },
-  ship(S, a, b) {
-    const T = S.trade, A = T.cities[a], B = T.cities[b], v = this.value(S, a, b); if (!v) return name(S, b) + ' does not buy that' + (dist(S, a, b) > TUNE.market.far * T.link ? ' from so far away.' : '.'); if (A.stock < 1) return name(S, a) + ' has nothing left this round.';
-    if (tripsLeft(S) < 1) return 'Your trains have made their trips this turn.'; const w = plan(S, S.turn, a, b, false); if (!w) return 'There is no track all the way yet.';
-    const k = B.wants.indexOf(A.makes); A.stock--; B.price[k] *= TUNE.market.drop; B.got[k]++; pay(S, v, w, 'sells ' + GOODS[A.makes].toLowerCase() + ' from ' + name(S, a) + ' in ' + name(S, b));
-    if (B.got[0] && B.got[1] && B.size < TUNE.market.size) { B.size++; B.got = [0, 0]; B.price = B.price.map(x => Math.min(this.top(B), x + .3)); say(S, S.turn, 'makes ' + name(S, b) + ' grow'); } return '';
-  },
-  roundOver(S, T) { for (const c of T.cities) { c.stock = Math.min(TUNE.market.stock + c.size - 1, c.stock + 1 + (c.size > 2)); c.price = c.price.map(x => Math.min(this.top(c), x + TUNE.market.rise)); } },
-  jobs(S) { const a = [], n = S.map.towns.length; for (let i = 0; i < n; i++) if (S.trade.cities[i].stock > 0) for (let j = 0; j < n; j++) { const v = this.value(S, i, j); if (v) a.push({ from: i, to: j, pay: v, times: 3, good: GOODS[S.trade.cities[i].makes] }); } return a; },
-  run: (S, j) => MODE.market.ship(S, j.from, j.to)
-};
-
-MODE.passengers = {
-  begin(S, T, f) { T.last = null; T.pull = f.size.map(s => +(s ** .8 * (.7 + rand(S) * .7)).toFixed(2)); }, // how much each city is travelled to
-  want: (S, i, j) => { const f = facts(S.map), d = f.best[i * f.n + j], U = TUNE.passengers; return d === Infinity ? 0 : U.pay * f.link * S.trade.pull[i] * S.trade.pull[j] * Math.min(1.5, (f.link / d) ** U.fall); }, // what the travellers between two cities would pay in a round for a straight way at the usual fare
-  riders: r => Math.max(0, Math.min(1.6, (TUNE.passengers.most - r) / (TUNE.passengers.most - 1))), // how many still travel when the way costs r times that
-  // Each step of faster trains makes a company's track count as a little shorter to the travellers, who pay the same.
-  flows(S, fares = S.players.map(p => TUNE.passengers.fares[p.fare]), fast = S.players.map(p => p.trains)) { const feels = fares.map((x, i) => x * TUNE.passengers.faster ** (fast[i] - 1)); // where everybody travels: { income, upkeep, use: { hex side: coins }, ferryUse, served }
-    const m = S.map, f = facts(m), n = f.n, id = new Map(), adj = [], node = h => { let i = id.get(h); if (i === undefined) { id.set(h, i = adj.length); adj.push([]); } return i; }, edges = [];
-    const income = S.players.map(() => 0), upkeep = S.players.map(() => 0), use = {}, ferryUse = {}, add = (a, b, len, who, k, sea) => { const e = edges.length, low = Math.min(...who.map(p => feels[p])), own = who.filter(p => feels[p] === low); edges.push({ len, c: len * low, own, k, sea, sum: 0 }); a = node(a); b = node(b); adj[a].push([b, e]); adj[b].push([a, e]); };
-    for (const k in S.lines) { const [a, b] = k.split('_').map(Number), len = lengthOf(S, k); add(a, b, len, S.lines[k], k); for (const p of S.lines[k]) upkeep[p] += len * TUNE.passengers.upkeep; }
-    for (const i in S.ferries) { const q = m.ferries[i].path, len = ferryLength(m, i); add(q[0], q.at(-1), len, [S.ferries[i]], i, true); upkeep[S.ferries[i]] += len * TUNE.passengers.upkeep; }
-    const N = adj.length, d = new Float64Array(N), from = new Int32Array(N), flow = new Float64Array(N), cityOf = new Int32Array(N).fill(-1), end = new Uint8Array(N); for (const [h, i] of id) { cityOf[i] = f.city[h]; end[i] = f.abroad[h]; } let served = 0, all = 0;
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all += this.want(S, i, j);
-    for (let s = 0; s < N; s++) { const i = cityOf[s]; if (i < 0) continue;
-      d.fill(Infinity); from.fill(-1); flow.fill(0); d[s] = 0; const order = [], heap = [[0, s]];
-      while (heap.length) { const [c, u] = heap[0], z = heap.pop(); if (heap.length) { let x = 0; for (;;) { let q = 2 * x + 1; if (q >= heap.length) break; if (q + 1 < heap.length && heap[q + 1][0] < heap[q][0]) q++; if (heap[q][0] >= z[0]) break; heap[x] = heap[q]; x = q; } heap[x] = z; }
-        if (c > d[u]) continue; order.push(u); if (end[u] && u !== s) continue;
-        for (const [v, e] of adj[u]) { const q = c + edges[e].c; if (q < d[v] - 1e-9) { d[v] = q; from[v] = e * N + u; let x = heap.length; const it = [q, v]; heap.push(it); while (x) { const y = x - 1 >> 1; if (heap[y][0] <= q) break; heap[x] = heap[y]; x = y; } heap[x] = it; } } }
-      for (let x = order.length - 1; x > 0; x--) { const v = order[x], j = cityOf[v]; if (j > i) { const D = f.best[i * n + j], r = d[v] / D, w = this.want(S, i, j) * this.riders(r); flow[v] += w / D; served += w; } if (!flow[v]) continue; const e = Math.floor(from[v] / N); edges[e].sum += flow[v]; flow[from[v] % N] += flow[v]; } // flow: travellers, so that times length and fare it is money
-    }
-    for (const e of edges) { const c = e.sum * e.len; if (!c) continue; for (const p of e.own) income[p] += c * fares[p] / e.own.length; if (e.sea) ferryUse[e.k] = c; else use[e.k] = e.sum; }
-    return { income, upkeep, use, ferryUse, served: all ? served / all : 0 };
-  },
-  roundOver(S, T) {
-    const F = this.flows(S); T.last = { income: F.income.map(Math.round), upkeep: F.upkeep.map(Math.round), served: F.served };
-    S.players.forEach((p, i) => { const c = T.last.income[i] - T.last.upkeep[i]; p.coins += c; p.got += c; if (p.coins < 0) { p.debt -= p.coins; p.coins = 0; } });
-    if (S.round % TUNE.passengers.boom === 0 && S.round < T.rounds) { const c = Math.floor(rand(S) * T.pull.length); T.pull[c] = +(T.pull[c] * TUNE.passengers.grow).toFixed(2); T.boom = c; }
-  },
-  fare(S, v) { if (![0, 1, 2].includes(v)) return 'There are three fares.'; me(S).fare = v; return ''; },
-  jobs: () => []
-};
+    edges.forEach((e, i) => { e.now = now[i]; });
+    for (const e of edges) e.sum += (e.now - e.sum) / wave; served += (went - served) / wave;
+  }
+  const use = {}; for (const e of edges) { income[e.p] += e.sum * e.len * fares[e.p]; for (const k of e.keys) use[k] = (use[k] || 0) + e.sum; }
+  return { income, upkeep, use, served: all ? served / all : 0, share: Array.from(goes, (x, i) => might[i] ? Math.min(1, x / might[i]) : 0), feel: (i, j) => felt.get(i < j ? i * n + j : j * n + i) ?? Infinity,
+    full: edges.filter(e => e.keys.some(k => !T.twice[of(k, e.p)])).map(e => ({ p: e.p, a: e.a, b: e.b, keys: e.keys, full: e.sum / e.room, cost: sum(e.keys.map(k => T.twice[of(k, e.p)] ? 0 : lengthOf(S, k))) })).sort((a, b) => b.full - a.full) };
+}
 
 // ---------- ideas: what is worth building. The panel shows them, and the bots choose from them ----------
 const networkOf = (S, p) => { // the cities a player's own track and ferries reach, in groups
@@ -227,43 +187,34 @@ const networkOf = (S, p) => { // the cities a player's own track and ferries rea
 };
 function ideas(S, most = 12) { // [{ from, to, way, gain, ... }], best first. gain: what it should bring until the end, less what it costs now
   const p = S.turn, left = S.trade.rounds - S.round + 1, f = facts(S.map), out = [];
-  if (S.trade.mode === 'passengers') {
-    const nets = networkOf(S, p), mine = nets[0] || [], has = new Set(mine), U = TUNE.passengers, M = MODE.passengers, rival = S.players.flatMap((_, q) => q === p ? [] : networkOf(S, q).map(g => new Set(g))), want = (i, j) => M.want(S, i, j) * (rival.some(g => g.has(i) && g.has(j)) ? .3 : 1), value = c => { let v = 0; for (const j of mine) v += want(c, j); return v; }, net = (v, b) => v * .8 - b * U.upkeep;
-    const starts = mine.length ? mine : [...f.size.keys()].sort((a, b) => S.trade.pull[b] - S.trade.pull[a]).slice(0, 25), tried = new Map();
-    for (const a of starts) for (let b = 0; b < f.n; b++) { if (b === a || has.has(b)) continue; const d = f.best[a * f.n + b]; if (d > 4 * f.link) continue; const v = mine.length ? value(b) : want(a, b) + sum([...f.size.keys()].map(j => j !== a && j !== b ? .15 * (want(a, j) + want(b, j)) : 0)), q = v / (d + f.link / 2), was = tried.get(b); if (!was || q > was.q) tried.set(mine.length ? b : a + '-' + b, { from: a, to: b, v, q }); }
-    const best = [...tried.values()].sort((a, b) => b.q - a.q).slice(0, most), from = new Map();
-    for (const t of best) { let g = from.get(t.from); if (!g) from.set(t.from, g = reach(S, p, S.map.towns[t.from].at, true, 3)); const w = wayTo(S, g, S.map.towns[t.to].at); if (!w || !w.build) continue; const each = net(t.v, w.build) * (1 - .5 * (w.fee > 0)); out.push({ from: t.from, to: t.to, way: w, each, gain: each * left - w.build }); }
-    return out.sort((a, b) => b.gain / (b.way.build + f.link) - a.gain / (a.way.build + f.link));
+  const F = flows(S, undefined, undefined, TUNE.guess), mine = networkOf(S, p).flat(), has = new Set(mine), big = f.n > 150, now = F.income[p] - F.upkeep[p], copy = TUNE.copy === p;
+  // what a pair of cities is worth to a new line: little where people travel well already, all of it where they cannot
+  const open = (i, j) => { const x = F.feel(i, j), D = f.best[i * f.n + j]; return want(S, i, j) * (x === Infinity ? copy ? .3 : 1 : copy ? 2.5 : Math.min(.8, Math.max(.1, (x / D - .8) * .6))); };
+  // from the own network to a city outside it, a short cut inside it, or a new start between any two cities: whoever is hemmed in goes elsewhere
+  const busy = [...f.size.keys()].sort((a, b) => S.trade.pull[b] - S.trade.pull[a]).slice(0, big ? 25 : 40), starts = [...new Set([...mine, ...busy])], tried = new Map();
+  for (const a of starts) for (let b = 0; b < f.n; b++) { const d = f.best[a * f.n + b]; if (b === a || d > 5 * f.link) continue; const from = has.has(a), inside = from && has.has(b), apart = !from && !has.has(b); if (inside && b < a || !from && has.has(b)) continue;
+    let v = open(a, b) * (inside ? .8 : 1); if (inside) { if (F.feel(a, b) < 1.15 * d) continue; } else for (const j of apart ? busy : mine) if (j !== a && j !== b && (apart || f.best[b * f.n + j] < 6 * f.link)) v += open(b, j) * (apart ? .12 : .6);
+    const q = v / (d + f.link / 2), k = inside || apart ? a + '-' + b : b, was = tried.get(k); if (!was || q > was.q) tried.set(k, { from: a, to: b, v, q, inside, apart }); }
+  const all = [...tried.values()].sort((a, b) => b.q - a.q), few = big ? 2 : Math.ceil(most / 3), best = [...all.filter(t => !t.inside && !t.apart).slice(0, few * 2), ...all.filter(t => t.inside).slice(0, few), ...all.filter(t => t.apart).slice(0, mine.length ? few : few * 3)];
+  const ways = new Map(); for (const t of best) for (const direct of t.inside ? [true] : big ? [false] : [false, true]) {
+    const k = t.from + ',' + direct; let g = ways.get(k); if (!g) ways.set(k, g = reach(S, p, S.map.towns[t.from].at, direct)); const w = wayTo(S, g, S.map.towns[t.to].at); if (!w || !w.build || direct && !t.inside && out.at(-1)?.to === t.to && out.at(-1).way.build === w.build) continue;
+    const G = flows(withWay(S, w), undefined, undefined, TUNE.guess), more = G.income[p] - G.upkeep[p] - now, each = more + .25 * Math.max(0, t.v * .8 - w.build * TUNE.upkeep - more) * !t.inside; out.push({ from: t.from, to: t.to, direct, way: w, more, each, gain: each * left - w.build });
   }
-  const jobs = MODE[S.trade.mode].jobs(S).sort((a, b) => b.pay * (1 + !!b.mine) - a.pay * (1 + !!a.mine)), from = new Map(), many = S.trade.mode === 'market' ? Math.max(12, most) : 40;
-  if (S.trade.mode === 'market') { const own = new Set(networkOf(S, p).flat()); jobs.sort((a, b) => b.pay * (1 + own.has(b.from) + own.has(b.to)) / (dist(S, b.from, b.to) + f.link) - a.pay * (1 + own.has(a.from) + own.has(a.to)) / (dist(S, a.from, a.to) + f.link)); }
-  for (const j of jobs) { let g = from.get(j.from); if (!g) { if (from.size >= many) continue; from.set(j.from, g = reach(S, p, S.map.towns[j.from].at, true, j.times)); } const w = wayTo(S, g, S.map.towns[j.to].at); if (!w) continue; const t = Math.min(j.times, left); out.push({ ...j, way: w, ready: !w.build, gain: (j.pay - w.fee) * (1 + (t - 1) * .75) - w.build * (left > 3 ? .7 : 1) }); }
-  return out.sort((a, b) => b.gain / (b.way.build + f.link / 2) - a.gain / (a.way.build + f.link / 2)).slice(0, Math.max(most, 0) * 3);
+  return out.sort((a, b) => b.gain / (b.way.build + f.link) - a.gain / (a.way.build + f.link));
 }
 
 // ---------- the bot: buys the best idea it can afford, as long as it should pay ----------
 function botTurn(S) {
-  const T = S.trade, p = me(S), left = T.rounds - S.round + 1, spend = c => { while (p.coins < c && credit(S)) if (borrow(S)) break; return p.coins >= c; };
-  if (T.mode === 'passengers') {
-    for (let k = 0; k < 6 && left > 2; k++) { const best = ideas(S, 8).filter(x => x.gain > x.way.build * .15 && x.way.build <= p.coins + credit(S)); const x = best[0]; if (!x || x.way.build > p.coins && x.each * left < x.way.build * 1.6 || !spend(x.way.build)) break; build(S, x.way); say(S, S.turn, 'builds from ' + name(S, x.from) + ' to ' + name(S, x.to) + ' for ' + x.way.build); }
-    if (S.round % 3 === 1 && S.round > 1) { const now = S.players.map(q => TUNE.passengers.fares[q.fare]), v = [0, 1, 2].map(k => { const a = [...now]; a[S.turn] = TUNE.passengers.fares[k]; return MODE.passengers.flows(S, a).income[S.turn]; }), k = v.indexOf(Math.max(...v)); if (k !== p.fare) { p.fare = k; say(S, S.turn, 'now asks ' + ['low', 'usual', 'high'][k] + ' fares'); } }
-    if (p.trains < TUNE.trains && p.coins >= trainPrice(S)) { const v = [0, 1].map(k => MODE.passengers.flows(S, undefined, S.players.map((q, i) => q.trains + k * (i === S.turn))).income[S.turn]); if ((v[1] - v[0]) * left > trainPrice(S) * 1.2) buyTrain(S); }
-  } else {
-    for (let k = 0; k < 12; k++) {
-      const a = ideas(S, 12).filter(x => x.gain > 0), trips = tripsLeft(S), can = a.filter(x => x.way.build <= p.coins + credit(S)); if (!trips) break;
-      const x = can[0]; if (!x) break; if (!spend(x.way.build)) break; if (x.way.build) say(S, S.turn, 'builds from ' + name(S, x.from) + ' to ' + name(S, x.to) + ' for ' + x.way.build);
-      if (build(S, x.way) || MODE[T.mode].run(S, x)) break;
-    }
-    if (T.mode === 'orders' && left > 2) for (const x of ideas(S, 12)) if (!x.mine && x.gain > 0 && x.way.build <= p.coins + credit(S) + T.link && MODE.orders.take(S, x.order)) break;
-    if (left > 5 && p.coins > trainPrice(S) * 1.6 && ideas(S, 12).filter(x => x.ready).length > p.trains) buyTrain(S);
-  }
+  const T = S.trade, p = me(S), i = S.turn, left = T.rounds - S.round + 1, spend = c => { while (p.coins < c && canBorrow(S)) if (borrow(S)) break; return p.coins >= c; }, big = facts(S.map).n > 150;
+  for (let k = 0; k < (big ? 2 : 5) && left > 2; k++) { const none = !networkOf(S, i).length, x = ideas(S, 9).filter(x => (none ? x.each > 0 : x.gain > x.way.build * .15) && x.way.build <= p.coins + canBorrow(S))[0]; if (!x || !none && x.way.build > p.coins && x.each * left < x.way.build * 1.6 || !spend(x.way.build)) break; build(S, x.way); say(S, i, `builds ${x.direct ? 'a direct line ' : ''}from ${name(S, x.from)} to ${name(S, x.to)} for ${x.way.build}`); }
+  let F = flows(S); if (F.income[i] && (S.round % 2 === 1 || F.income[i] < (T.last?.income[i] || 0) * .8)) { const now = S.players.map(q => TUNE.fares[q.fare]), v = TUNE.fares.map((x, k) => k === p.fare ? F.income[i] : flows(S, now.map((y, q) => q === i ? x : y)).income[i]), k = TUNE.copy === i ? 0 : v.indexOf(Math.max(...v)); if (k !== p.fare) { p.fare = k; say(S, i, 'now asks ' + ['low', 'usual', 'high'][k] + ' fares'); F = flows(S); } }
+  for (let k = 0; k < 3; k++) { const x = F.full.find(x => x.p === i && x.full > .8 && x.cost <= p.coins); if (!x) break; const G = flows({ ...S, trade: { ...T, twice: { ...T.twice, ...Object.fromEntries(x.keys.map(e => [of(e, i), 1])) } } }); if ((G.income[i] - F.income[i] - x.cost * TUNE.upkeep) * left < x.cost * 1.2) break; double(S, x.keys); F = G; }
+  if (p.trains < TUNE.trains && p.coins >= trainPrice(S)) { const G = flows(S, undefined, S.players.map((q, k) => q.trains + (k === i))); if ((G.income[i] - F.income[i]) * left > trainPrice(S) * 1.2) buyTrain(S); }
   while (p.debt && p.coins > T.link * 2.5 && !repay(S)); if (left === 1) while (p.debt && !repay(S));
   return endTurn(S);
 }
-const check = S => { const T = S.trade, n = S.map.towns.length, city = i => Number.isInteger(i) && i >= 0 && i < n; // a saved game that fits its map
-  if (!MODES[T?.mode] || !(T.rounds > 0) || !(T.link > 0) || !S.players.every(p => [p.coins, p.debt, p.trains, p.fare].every(Number.isFinite) && Array.isArray(p.worth))) return false;
-  if (T.mode === 'orders') return Array.isArray(T.orders) && T.orders.every(o => city(o.from) && city(o.to) && Number.isFinite(o.pay) && o.by < S.players.length);
-  if (T.mode === 'passengers') return Array.isArray(T.pull) && T.pull.length === n && T.pull.every(x => x > 0);
-  return T.mode !== 'market' || Array.isArray(T.cities) && T.cities.length === n && T.cities.every(c => GOODS[c.makes] && c.wants.every(g => GOODS[g])); };
-root.Trade = { MODES, GOODS, TUNE, MODE, newTrade, facts, dist, reach, wayTo, plan, draw, erase, ferry, build, borrow, repay, credit, loanSize, buyTrain, trainPrice, tripsLeft, endTurn, ideas, networkOf, botTurn, worth, check, over };
+const check = S => { const T = S.trade, n = S.map.towns.length; for (const o of [T?.twice, T?.since]) for (const k in o || {}) if (!k.includes(':')) { if (S.lines[k]) o[of(k, S.lines[k][0])] = o[k]; delete o[k]; } // saved when each stretch had one owner
+  // a saved game that fits its map
+  return !!T && T.rounds > 0 && T.link > 0 && Array.isArray(T.order) && T.order.length === S.players.length && T.order.every(i => S.players[i]) && T.busy > 0 && Array.isArray(T.pull) && T.pull.length === n && T.pull.every(x => x > 0) && !!T.twice && !!T.since && S.players.every(p => [p.coins, p.debt, p.trains].every(Number.isFinite) && TUNE.fares[p.fare] > 0 && Array.isArray(p.worth)); };
+root.Trade = { TUNE, newTrade, facts, reach, wayTo, plan, withWay, draw, erase, ferry, build, double, fare, borrow, repay, credit, canBorrow, part, lanes, suggested, loanSize, buyTrain, trainPrice, endTurn, want, flows, networkOf, ideas, botTurn, worth, check, over };
 })(globalThis);
