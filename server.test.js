@@ -25,7 +25,7 @@ const assert = require('assert'), { start, rooms } = require('./server.js'), R =
   assert.match((await post('rooms', { seats: ['human', 'bot'], map: 0, ruleset: 'toString' })).error, /those rules/);
   for (const ruleset of Object.keys(R.RULESETS)) {
     const d = await post('rooms', { seats: ['human', 'bot', 'bot', 'bot', 'bot', 'bot'], map: 0, ruleset }), g = rooms.get(d.room).S;
-    assert.equal(g.players.length, 6); assert.equal(g.ruleset, ruleset); assert.deepEqual(g.rules, R.newGame(R.PRESETS[0].map, { ruleset }).rules);
+    assert.equal(g.players.length, 6); assert.equal(g.ruleset, ruleset); assert.deepEqual(g.rules, R.newGame(R.PRESETS[0].map, { ruleset, bots: Array(6).fill(true) }).rules);
   }
   {
     const map = { name: 'Two shores', w: 8, h: 8, t: '.'.repeat(24) + '~'.repeat(8) + '.'.repeat(32), towns: [0, 7, 40, 47].map((at, i) => ({ at, name: 'T' + i })), ferries: [{ name: 'Boat', path: [16, 24, 32] }] };

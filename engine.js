@@ -6,17 +6,19 @@ const RULES = {
   joinFee: 1, sideFee: 2, cityFee: 3, leave: 3,
   races: 18, minRun: 3, runFee: 1, runFeeCap: 10, climb: 1, first: 20, second: 10, buildEvery: 2, buildMax: 10,
   ferryCost: 6, ferryFee: 5, seaTurn: 1, wideRiver: 4, desert: 1, specialEvery: 3.5, minorBonus: 3,
-  ownDie: 0, lastCity: 0, buildIncome: 0, winAt: 0
+  ownDie: 0, lastCity: 0, buildIncome: 0, winAt: 0, repeat: 0
 };
 // The two rulebooks on offer. Laurin's (1993) is the base; Schmidt's (1984) is the one Alga's Rail was made from.
 const RULESETS = { laurin: {}, schmidt: { leave: 0, lastCity: 2, minRun: 6, buildEvery: 1, buildIncome: 1, ownDie: 1, ferryFee: 3, seaTurn: 0, specialEvery: 4 } };
-const RULESET_NAMES = { laurin: 'Laurin (1993)', schmidt: 'Schmidt and Alga (1984)' };
+RULESETS.basic = { ...RULESETS.schmidt, races: 200, repeat: 1, winAt: -1 }; // the same rulebook's basic game: no fixed number of races, so any station can come up again
+const goalFor = (n, towns) => (n < 4 ? 250 : n === 4 ? 225 : 200) + 5 * Math.ceil(9 * Math.max(0, towns - 36) / n / 5); // its balance to reach; more on boards larger than any it was made for, where linking cities alone would reach it
+const RULESET_NAMES = { laurin: 'Laurin (1993)', schmidt: 'Schmidt and Alga (1984)', basic: 'Schmidt, basic game (1984)' };
 const RULE_TEXT = {
   startCoins: 'Starting money', linkBonus: 'First to a city', plain: 'Track: plain', mountain: 'Track: into or out of mountains', ridge: 'Extra: mountain to mountain', river: 'Extra: river',
   joinFee: 'Fee: joining a rival', sideFee: 'Fee: alongside, per half hex', cityFee: 'Fee: alongside, city to city', leave: 'Cities left when building ends',
   races: 'Number of races', minRun: 'Shortest race, hexes', runFee: 'Fee per hex on rival track', runFeeCap: 'Most paid to one rival per race', climb: 'Extra move: climbing', first: 'First prize', second: 'Second prize', buildEvery: 'Races between building', buildMax: 'Most spent on building then',
   wideRiver: 'Extra: broad river', desert: 'Extra: each half hex of desert or swamp', ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
-  ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)'
+  ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)', repeat: 'Station numbers can come up again (1 = yes)'
 };
 const NAMES = ['Red', 'Blue', 'Green', 'Violet', 'Orange', 'Grey'];
 const TOWNS = ['Brambleford', 'Ostwick', 'Kettle Point', 'Marrowby', 'Tinholm', 'Sallow Quay', 'Dunmere', 'Pepperton', 'Larkhaven', 'Grausund', 'Fennick', 'Old Moss', 'Birchlow', 'Cinder Hill', 'Wrensea', 'Hobb', 'Quillby', 'Nettleport', 'Skarvik', 'Upper Dray', 'Loomis Cross', 'Tarn End', 'Yarrow', 'Plumstone', 'Eskerby', 'Low Withen', 'Gorsefield', 'Hallinge', 'Mossgate', 'Teasel Bridge', 'Corrand', 'Vinterby', 'Redmarsh', 'Appleholt', 'Stonewick', 'Farrowdale'];
@@ -252,6 +254,7 @@ const richest = (S, up) => S.players.map((_, i) => i).sort((a, b) => (S.players[
 function newGame(map, { bots = [false, true, true], seed = 1, rules = {}, ruleset = '' } = {}) {
   rules = { ...RULESETS[ruleset], ...rules };
   const r = { ...RULES, ...rules }, sp = map.specials;
+  if (r.winAt < 0) r.winAt = goalFor(bots.length, map.towns.length);
   if (sp && !('races' in rules)) r.races = RULES.races + Math.ceil(Math.min(6, sp.runs.length) / 2); // a special race uses one station number, not two: 15 usual races and 6 special ones
   return {
     mode: 'rail', ruleset, map: withStations(map), rules: r, rng: seed | 0, seed, phase: 'home', turn: 0, round: 1, dice: null, force: [0],
@@ -361,6 +364,7 @@ function gap(S, a, b) { // hexes along anyone's track or ferry, to b or to the n
   }
   return Infinity;
 }
+const spend = (S, ...ns) => { if (!S.rules.repeat) S.used.push(...ns); }; // a station number drawn is used up, unless the rules let it come again
 function drawStation(S, not) { // two dice, read as tens and ones; rolled again if used up
   const open = S.map.towns.flatMap(t => nos(t).map(n => [n, t.at])).filter(x => !S.used.includes(x[0]) && x[0] !== not);
   return open[Math.floor(rand(S) * open.length)];
@@ -375,7 +379,7 @@ function nextRace(S) {
     if (special(S)) return;
     const a = drawStation(S), link = i => S.linked[i] !== undefined, A = sharing(S.map, a[0]); let b = null, B = [];
     for (let k = 0; k < 300 && !b; k++) { const x = drawStation(S, a[0]); if (!x) break; B = sharing(S.map, x[0]); if (!B.some(h => A.includes(h)) && !(gap(S, A, B) < S.rules.minRun)) b = x; }
-    S.used.push(a[0]); if (b) S.used.push(b[0]);
+    spend(S, a[0]); if (b) spend(S, b[0]);
     const who = S.turn, fa = A.filter(link), fb = B.filter(link), T = b && orList(S, A) + ' to ' + orList(S, B);
     if (b && fa.length && fb.length && gap(S, fa, fb) < Infinity) {
       S.race = { from: fa[0], to: fb[0], ...(A.length > 1 && { froms: fa }), ...(B.length > 1 && { tos: fb }), nos: [a[0], b[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
@@ -391,8 +395,9 @@ function nextRace(S) {
 function special(S) { // a race from a drawn city to somewhere off the map; true if one was held or called off
   const sp = S.map.specials, n = S.ran; if (!sp || S.extra) return false;
   const e = sp.per ? sp.per[1] / sp.per[0] : S.rules.specialEvery || 3.5; if (Math.floor(n / e) === Math.floor((n - 1) / e)) return false;
+  if (S.rules.repeat && S.usedRuns?.length >= sp.runs.length) S.usedRuns = [];
   const open = sp.runs.map((_, i) => i).filter(i => !(S.usedRuns ||= []).includes(i)); if (!open.length) return false;
-  const i = open[Math.floor(rand(S) * open.length)], run = sp.runs[i], a = drawStation(S), who = S.turn; S.usedRuns.push(i); S.used.push(a[0]);
+  const i = open[Math.floor(rand(S) * open.length)], run = sp.runs[i], a = drawStation(S), who = S.turn; S.usedRuns.push(i); spend(S, a[0]);
   const A = sharing(S.map, a[0]), fa = A.filter(h => S.linked[h] !== undefined), tos = run.to.filter(h => !A.includes(h) && !(gap(S, A, h) < S.rules.minRun)), T = orList(S, A) + ' to ' + run.name;
   if (fa.length && tos.length && gap(S, fa, tos) < Infinity) {
     S.race = { from: fa[0], to: tos[0], ...(A.length > 1 && { froms: fa }), tos, name: run.name, nos: [a[0]], order: richest(S), i: 0, run: [], round: 0, fin: [] };
@@ -559,7 +564,7 @@ function botBuild(S) {
   const boat = ferriesOnOffer(S)[0]; if (boat !== undefined && me(S).coins >= ferryPrice(S, boat) + 14) { buyFerry(S, boat); return 'ferry'; }
   const p = me(S), goals = p.ink > 0 ? buildPlan(S) : [];
   for (const g of goals) {
-    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || !S.extra && S.rules.races - S.ran < 4 || g.score < .8)) continue; // finish what is paid for
+    if (S.late && (g.cost > p.ink || p.coins - g.cost < 12 || !S.extra && (S.rules.races - S.ran < 4 || S.rules.winAt > 0 && S.players.some(q => q.coins >= S.rules.winAt - 40)) || g.score < .8)) continue; // finish what is paid for
     if (!draw(S, g.path[0], g.path[1])) return 'draw';
   }
   endTurn(S); return 'end';

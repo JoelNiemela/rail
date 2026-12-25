@@ -179,6 +179,10 @@ function rules() {
   }
   console.log('rules ok');
 }
+function basic(seed, n, m) { // the basic game: numbers repeat, and a balance ends it
+  const S = R.newGame(m, { bots: Array(n).fill(true), seed, ruleset: 'basic' }); let k = 0; while (S.phase !== 'over') { assert(++k < 20000, 'stuck'); R.botStep(S); }
+  assert.equal(S.used.length, 0); assert(S.ran < 200 && S.ran > 2 && S.players[S.winner].coins >= S.rules.winAt, S.ran + ' races'); return S;
+}
 function play(seed, n, map = P.map, rules = {}) {
   let S = R.newGame(map, { bots: Array(n).fill(true), seed, rules }), k = 0, start = 0;
   while (S.phase !== 'over') {
@@ -201,4 +205,4 @@ function play(seed, n, map = P.map, rules = {}) {
 // node engine.test.js maps k/n   bot games on every preset under both rulebooks; part k of n, to run side by side
 if (arg === 'maps') { const [k, n] = (process.argv[3] || '0/1').split('/').map(Number); R.PRESETS.forEach((p, i) => { if (i % n !== k) return; const t = Date.now(), a = play(1, 3, p.map), b = play(2, 3, p.map, R.RULESETS.schmidt); console.log('ok', p.name + ':', a.round, 'and', b.round, 'building rounds,', a.ran, 'and', b.ran, 'races,', Object.keys(a.ferries).length + Object.keys(b.ferries).length, 'ferries bought,', a.usedRuns.length + b.usedRuns.length, 'special races,', Date.now() - t, 'ms'); }); process.exit(0); }
 if (!+arg) rules();
-if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); }
+if (arg !== 'rules') for (const n of +arg ? [+arg] : [2, 3, 4]) { const t = Date.now(), g = [1, 2, 3, 4, 5].map(s => play(s, n)); if (n === 2) assert.equal(JSON.stringify(play(1, 2)), JSON.stringify(g[0])); for (const m of ['Germany', 'South Sweden']) basic(n, n, R.PRESETS.find(p => p.name === m).map); console.log('ok', n, 'players', g.length, 'games', Date.now() - t, 'ms; building rounds', g.map(x => x.round).join(), 'winning coins', g.map(x => x.players[x.winner].coins).join()); for (let s = 1; s <= 8; s++) play(s, n, R.generate({ seed: s })); console.log('ok', n, 'players on 8 generated maps'); }

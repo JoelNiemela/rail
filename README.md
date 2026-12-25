@@ -36,7 +36,7 @@ The game opens on the western USA map. To change players or map, open **New game
 
 South Sweden (cards), which is the designer's own later sheet, and Scotland name their stations by playing cards instead of dice numbers, and Large Stockholm by plain numbers. Any map with more than 36 cities can do that: boards may be up to 250 by 250 hexes, with as many cities as fit.
 
-Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, or the Laurin rulebook of 1993. Up to six can play. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
+Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, the same rulebook's basic game, or the Laurin rulebook of 1993. In the basic game station numbers can come up again, and the first to 250 coins wins (225 with four players, 200 with five or six, and more on maps with over 36 cities); the others play a fixed number of races and use each number once. Up to six can play. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
 When the game is over, **One More Turn** lets you keep playing just for fun.
 
