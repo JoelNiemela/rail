@@ -146,6 +146,15 @@ function marker(m, a, b, colour, off, live) { // a felt-tip stroke: slightly bow
   if (live) line(.22, .5, 0); else { line(.27, .72, 0); line(.13, .5, s * .05); }
   g.globalAlpha = 1;
 }
+const lanesOf = new WeakMap(); // ferries that sail the same water, side by side: { ferry: how far aside }
+function lane(m, i) {
+  let L = lanesOf.get(m.ferries); if (!L) { const used = new Map(), of = m.ferries.map(f => { const ks = f.path.slice(1).map((h, k) => Math.min(h, f.path[k]) + '_' + Math.max(h, f.path[k])); let n = 0; while (ks.some(k => used.get(k)?.has(n))) n++; for (const k of ks) { if (!used.has(k)) used.set(k, new Set()); used.get(k).add(n); } return n; }); lanesOf.set(m.ferries, L = of.map(n => n % 2 ? (n + 1) / 2 : -n / 2)); }
+  return L[i] || 0;
+}
+function sail(m, path, o) { // like trace, but aside (at an angle that shows on all three ways across hexes) except at the ports
+  const X = o * s * .36, Y = o * s * .21, z = path.length - 1; path.forEach((h, k) => { const [x, y] = xy(m, h), [u, v] = k ? xy(m, path[k - 1]) : [x, y], d = Math.abs(x - u) > 3 * s * Q ? Math.sign(u - x) * s * Q : 0, a = k && k < z ? 1 : 0, c = k > 1 ? 1 : 0;
+    if (!k) g.moveTo(x, y); else { if (d) { g.lineTo(u + d + X * c, v + Y * c); g.moveTo(x - d + X * a, y + Y * a); } g.lineTo(x + X * a, y + Y * a); } });
+}
 function trace(m, path, o = 0) { // a line through hexes; one that leaves the board on one side comes in on the other
   path.forEach((h, k) => { const [x, y] = xy(m, h), [u, v] = k ? xy(m, path[k - 1]) : [x, y], d = Math.abs(x - u) > 3 * s * Q ? Math.sign(u - x) * s * Q : 0;
     if (!k) g.moveTo(x + o, y + o); else { if (d) { g.lineTo(u + d + o, v + o); g.moveTo(x - d + o, y + o); } g.lineTo(x + o, y + o); } });
@@ -185,7 +194,7 @@ const inked = v => { if (v.S && !v.hideGame) for (const e in v.S.lines) return t
 function things(v) {
   const a = new Map(), { S } = v, G = !v.hideGame && S, m = v.map; if (inked(v)) a.set('inked', null);
   if (G) for (const e in S.lines) a.set(e + ':' + S.lines[e], e);
-  if (G) for (const i in S.ferries) if (m.ferries?.[i]) a.set('ferry' + i + ':' + S.ferries[i], [m.ferries[i].path, 1.2]);
+  if (G) for (const i in S.ferries) if (m.ferries?.[i]) a.set('ferry' + i + ':' + S.ferries[i], [m.ferries[i].path, 1.9]);
   for (const h in v.targets || {}) a.set('target' + h, [[+h], 1]);
   for (const [p, path] of v.routes || []) a.set('route' + p + ':' + path, [path, 1.2]);
   if (v.heat) { const top = Math.max(1, ...Object.values(v.heat)); for (const e in v.heat) a.set('heat' + e + ':' + v.heat[e] / top, [e.split('_').map(Number), .6]); }
@@ -217,8 +226,8 @@ function paint(v) {
   if (v.traffic) { const top = Math.max(1e-9, ...Object.values(v.traffic)); g.save(); g.strokeStyle = C.ink; g.lineCap = 'round'; for (const e in v.traffic) { const [a, b] = e.split('_').map(Number); if (!near(m, a, 2.6)) continue; g.globalAlpha = .28; g.lineWidth = s * (.35 + 1.15 * Math.sqrt(v.traffic[e] / top)); g.beginPath(); g.moveTo(...xy(m, a)); g.lineTo(...xy(m, b)); g.stroke(); } g.restore(); } // how many travel, as a shade under the track
   if (S && !v.hideGame) for (const e in S.lines) { const [a, b] = e.split('_').map(Number), L = S.lines[e]; if (near(m, a, 2.9)) L.forEach((p, i) => marker(m, a, b, C['p' + p], L.length > 1 ? (i - (L.length - 1) / 2) * Math.min(1.5, 7.5 / (L.length - 1)) : 0)); }
   if (v.twice) { g.save(); g.strokeStyle = C.sheet; g.lineWidth = s * .1; for (const k in v.twice) { const [e, p] = k.split(':'), [a, b] = e.split('_').map(Number), L = S?.lines[e], i = L ? L.indexOf(+p) : -1; if (i < 0 || !near(m, a, 2.9)) continue; const A = xy(m, a), B = xy(m, b), z = Math.hypot(B[0] - A[0], B[1] - A[1]), o = (L.length > 1 ? (i - (L.length - 1) / 2) * Math.min(1.5, 7.5 / (L.length - 1)) : 0) * s * .2, x = -(B[1] - A[1]) / z * o, y = (B[0] - A[0]) / z * o; g.beginPath(); g.moveTo(A[0] + x, A[1] + y); g.lineTo(B[0] + x, B[1] + y); g.stroke(); } g.restore(); } // double track: a light line along the middle
-  if (m.ferries) m.ferries.forEach((f, i) => { if (!fresh(f.path, 1.2)) return; // sea routes: dashed until bought, then in the owner's colour
-    const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); trace(m, f.path);
+  if (m.ferries) m.ferries.forEach((f, i) => { if (!fresh(f.path, 1.9)) return; // sea routes: dashed until bought, then in the owner's colour
+    const o = S && !v.hideGame ? S.ferries?.[i] : undefined; g.beginPath(); sail(m, f.path, lane(m, i));
     g.lineJoin = 'round'; g.lineWidth = s * .34; g.strokeStyle = C.sheet; g.globalAlpha = .8; g.stroke(); g.globalAlpha = 1;
     g.lineWidth = s * (o === undefined ? .1 : .2); g.strokeStyle = o === undefined ? C.ink : C['p' + o]; g.setLineDash(o === undefined ? [s * .28, s * .22] : []); g.stroke(); g.setLineDash([]);
   });

@@ -3,7 +3,7 @@
 const T = root.Trade, R = root.Rail, Solo = root.Solo;
 root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say, esc, btn, opts, render, paint, pct }
   const { esc, btn, say } = a, S = () => a.S(), city = c => esc(S().map.towns[c].name), arrow = (x, y) => city(x) + ' – ' + city(y);
-  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, port = -1, memo = { tip: 0 };
+  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, port = -1, asked = null, memo = { tip: 0 };
   const mine = () => !T.over(S()) && !S().players[S().turn].bot;
   const once = (k, fn) => { const s = S(), tip = a.tip(); if (memo.s !== s || memo.tip !== tip || memo.turn !== s.turn || memo.lap !== s.trade.lap) memo = { s, tip, turn: s.turn, lap: s.trade.lap }; return k in memo ? memo[k] : (memo[k] = fn()); }; // worked out once until something changes
   const flows = () => once('flows', () => T.flows(S())), ideas = () => once('ideas', () => T.ideas(S(), 10)), net = (F, i) => F.income[i] - F.upkeep[i];
@@ -24,6 +24,7 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   const feels = r => r === Infinity ? 'cannot be made by train' : r > T.TUNE.most ? 'takes too long for anybody' : `feels ${a.pct(r)} as long as the straight way`;
   function pickBox() {
     const s = S(), p = s.players[s.turn], q = chosen();
+    if (asked) return `<div class="job"><b>Which ferry?</b>${asked.map(i => { const c = Solo.ferryLength(s.map, i); return btn('tFerry', esc(s.map.ferries[i].name) + ' for ' + c, `data-v="${i}" style="width:100%;margin-top:4px" ${c > p.coins ? 'disabled' : ''}`); }).join('')}${btn('tDrop', 'Close', 'style="margin-top:4px"')}</div>`;
     if (sel && sel.to < 0) return `<div class="job"><b>${city(sel.from)}</b><p>Draws ${s.trade.pull[sel.from].toFixed(1)} times as many travellers as an ordinary small city.</p><p class="soft">Tap another city to plan a line there.</p>${btn('tDrop', 'Close')}</div>`;
     if (!q) return '';
     const w = q.way, kind = `<div class="row" role="group" aria-label="Kind of line">${btn('tDirect', 'Cheapest', `data-v="" aria-pressed="${!q.direct}"`)}${btn('tDirect', 'Direct, no stops', `data-v="1" aria-pressed="${!!q.direct}"`)}</div>`;
@@ -75,8 +76,10 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   };
   function press(h) {
     if (!mine()) return; const s = S(); first = last = h.i; drew = false; before = null; port = -1;
-    if (s.map.t[h.i] === '~') { last = -1; const f = (s.map.ferries || []).map((_, i) => i).filter(i => s.map.ferries[i].path.includes(h.i)); if (f.length > 1) say('Several ferries sail here. Tap nearer one of the ports.', true); else if (f.length) { const q = s.map.ferries[f[0]]; if (s.ferries[f[0]] === undefined && !a.act(() => T.ferry(S(), f[0]))) return a.paint(); say(q.name + (s.ferries[f[0]] === s.turn ? ' is yours.' : ' belongs to ' + s.players[s.ferries[f[0]]].name + '.')); } return a.paint(); } // lifting renders: twice would wipe the message
-    before = a.snap();
+    if (s.map.t[h.i] === '~') { last = -1; const by = hs => (s.map.ferries || []).map((_, i) => i).filter(i => s.map.ferries[i].path.some(x => hs.includes(x))), on = by([h.i]), all = on.length ? on : by(R.neighbours(s.map)[h.i].filter(x => x >= 0 && s.map.t[x] === '~')), free = all.filter(i => s.ferries[i] === undefined), f = free.length ? free : all; asked = null;
+      if (free.length > 1) { asked = free; sel = null; say(free.length + ' ferries sail here: ' + free.map(i => s.map.ferries[i].name).join(', ') + '. Choose one in the panel.'); }
+      else if (f.length) { const q = s.map.ferries[f[0]]; if (!free.length || a.act(() => T.ferry(S(), f[0]))) say(all.length > 1 && !free.length ? 'All ferries here are sold.' : q.name + (s.ferries[f[0]] === s.turn || free.length ? ' is yours.' : ' belongs to ' + s.players[s.ferries[f[0]]].name + '.')); } return a.paint(); } // lifting renders: twice would wipe the message
+    asked = null; before = a.snap();
   }
   function drag(h) { // one stroke is one step of undo
     if (!mine() || last < 0 || !before) return; let err = '', done = 0; const s = S(), sea = s.map.t[h.i] === '~', ends = (f, x) => f.path[0] === x || f.path.at(-1) === x;
@@ -96,12 +99,12 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   const act = (fn, hard) => a.act(() => fn(S()), hard), withPlan = fn => { const q = chosen(); if (q?.way) return fn(q); };
   const DO = {
     tBorrow: () => act(T.borrow), tRepay: () => act(T.repay), tTrain: () => act(T.buyTrain), tFare: v => act(s => T.fare(s, +v)), tDirect: v => { sel = { ...sel, direct: !!v }; }, tDouble: v => { const x = crowded()[+v]; if (x) act(s => T.double(s, x.keys)); },
-    tPick: v => { const [from, to, d] = v.split(',').map(Number); sel = sel && sel.from === from && sel.to === to && !!sel.direct === !!d ? null : { from, to, direct: !!d }; },
-    tDrop: () => { sel = null; }, tFerry: v => { if (act(s => T.ferry(s, +v))) say(S().map.ferries[+v].name + ' is yours.'); }, tErase: () => { erasing = !erasing; }, tTraffic: () => { traffic = !traffic; },
+    tPick: v => { asked = null; const [from, to, d] = v.split(',').map(Number); sel = sel && sel.from === from && sel.to === to && !!sel.direct === !!d ? null : { from, to, direct: !!d }; },
+    tDrop: () => { sel = null; asked = null; }, tFerry: v => { asked = null; if (act(s => T.ferry(s, +v))) say(S().map.ferries[+v].name + ' is yours.'); }, tErase: () => { erasing = !erasing; }, tTraffic: () => { traffic = !traffic; },
     tBuild: () => withPlan(q => act(s => T.build(s, q.way))),
-    tEnd: () => { sel = null; erasing = false; act(T.endTurn, true); }
+    tEnd: () => { sel = null; asked = null; erasing = false; act(T.endTurn, true); }
   };
   const prompt = () => { const s = S(), p = s.players[s.turn]; if (T.over(s)) return s.players[s.winner].name + ' wins with ' + T.worth(s.players[s.winner]) + ' coins.'; if (p.bot) return p.name + ' is playing.'; return p.name + (erasing ? ': drag along your track to take it up.' : ': drag to build, or tap two cities to plan a line.'); };
-  return { DO, paint, press, drag, lift, prompt, mine, reset: () => { sel = null; erasing = false; }, parts: () => [scores(), turn(), mine() ? list() : '', news(), chart()], how };
+  return { DO, paint, press, drag, lift, prompt, mine, reset: () => { sel = null; asked = null; erasing = false; }, parts: () => [scores(), turn(), mine() ? list() : '', news(), chart()], how };
 };
 })(globalThis);
