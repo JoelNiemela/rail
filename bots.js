@@ -4,7 +4,7 @@
 (root => {
 const R = root.Rail, I = R.inner, { rand, flat, step, nos, sail, ferryPrice } = I, { STYLES, neighbours, key } = R;
 const SET = R.BOT_SET = { // the base's numbers, found by playing it against the bot before it
-  fresh: 4, linked: 5, no: 2, base: 2, near: 3, lost: 7, build: 1.5, fee: .5, late: x => 1 + 3 / (x - 1), net: 2, keep: 5, less: 3, band: .15, moodBand: .25, kept: 1.1, spare: .75, cutsFrom: 4, stage: 1, contest: 1, rush: 1, sight: 30, towns: 64, snipe: 1.5, close: 1.5, deny: .5, cluster: 3, main: 1, last: .5, far: 60, starts: 40
+  fresh: 4, linked: 5, no: 2, base: 2, near: 3, lost: 7, build: 1.5, fee: .5, late: x => 1 + 3 / (x - 1), net: 2, keep: 5, less: 3, band: .15, moodBand: .25, kept: 1.1, spare: .75, cutsFrom: 4, start: .15, pay: 1, threat: 2, stage: 1, contest: 1, rush: 1, sight: 30, towns: 64, snipe: 1.5, close: 1.5, deny: .5, cluster: 3, main: 1, last: .5, far: 60, starts: 40
 };
 const NONE = { id: '', w: {}, start: [], habit: null, moods: [] }, styleOf = p => STYLES.find(s => s.id === p.bot) || STYLES[0] || NONE;
 
@@ -148,9 +148,10 @@ function cuts(S, L) { // own cities that lie close but run far apart
 function goals(S, L, st, M) { // everything worth heading for, best first
   const m = S.map, T = m.towns, pi = L.pi, W = L.weights, { D, path } = L.reach(pi), late = L.late, G = [], r = S.rules, dice = r.dice || 1, coins = L.me.coins;
   T.forEach((t, i) => { if (D[t.at] > 0 && D[t.at] < Infinity) G.push({ kind: 'town', at: t.at, t: i, fresh: L.fresh(i), path: null, far: D[t.at] }); });
+  const places = (m.specials?.runs || []).map(q => q.to); // a special race's far ends
   const spot = (kind, hs, far) => { let h = -1; for (const i of hs) if (D[i] < (h < 0 ? Infinity : D[h])) h = i; return h; };
   for (const q of L.runs) if (!q.to.some(h => D[h] === 0)) { const h = spot('exit', q.to); if (h >= 0) G.push({ kind: 'exit', at: h, t: -1, fresh: false, path: null, far: D[h] }); }
-  if (m.ferries) m.ferries.forEach((f, i) => { if (S.ferries?.[i] !== undefined || ferryPrice(S, i) + SET.keep > coins) return; const h = spot('boat', [f.path[0], f.path.at(-1)]); if (h < 0) return; const o = h === f.path[0] ? f.path.at(-1) : f.path[0]; if (I.minor(m, o) && D[o] < D[h] + ferryPrice(S, i)) return; G.push({ kind: 'boat', at: o, t: T.findIndex(t => t.at === o), fresh: false, boat: i, path: [...path(h), o], far: D[h] + ferryPrice(S, i) }); });
+  if (m.ferries) m.ferries.forEach((f, i) => { if (S.ferries?.[i] !== undefined || ferryPrice(S, i) + SET.keep > coins) return; const h = spot('boat', [f.path[0], f.path.at(-1)]); if (h < 0) return; const o = h === f.path[0] ? f.path.at(-1) : f.path[0]; if (I.minor(m, o) && D[o] < D[h] + ferryPrice(S, i)) return; const to = places.filter(q => q.includes(o)); if (to.length && !to.some(q => L.runs.some(x => x.to === q) && !q.some(h => D[h] === 0))) return; if (!late && !m.ferryBuildOn && L.own.length < 5) return; G.push({ kind: 'boat', at: o, t: T.findIndex(t => t.at === o), fresh: false, boat: i, path: [...path(h), o], far: D[h] + ferryPrice(S, i) }); });
   const first = g => { // worth before the races are counted
     if (g.kind !== 'town') return 4; const b = I.minor(m, g.at) ? r.minorBonus : r.linkBonus, no = SET.no * nos(T[g.t]).length; if (!g.fresh) return SET.linked + no; let v = (b + SET.fresh) * W.fresh + no; if (late) return v;
     const { cost } = L.near(g.t), mine = D[g.at]; if (SET.contest) { if (cost < mine - 1) v = SET.lost + no; else if (cost < mine + 8 * dice) v += SET.near; } if (S.map.towns.length * .08 + 2 >= L.open) v *= SET.rush; if (S.round > (r.rounds || 90) * .45) v *= 3; if (mine <= L.me.ink && cost <= 6 * dice) v *= SET.snipe; if (L.open <= 3 && L.ahead() > 10) v *= SET.close; if (W.crowd) v *= 1 + W.crowd * Math.exp(-Math.max(0, cost - 2) / 10) * .6; return v; };
@@ -168,7 +169,7 @@ function goals(S, L, st, M) { // everything worth heading for, best first
     C = C.filter(g => g.score > 0);
   } else for (const g of C) { g.v ??= 0; g.cost = g.ink + g.pay; g.score = (g.v + SET.build * g.gain) / (g.ink + g.pay * SET.fee * W.fees + SET.base); }
   const habit = mood(st, M)?.habit || st.habit;
-  for (const g of C) { if (!late && L.open <= 2 && g.ink > L.me.ink) g.score *= SET.last; if (habit) g.score *= habit(L, g, M); if (old?.length && g.at === old.at(-1)) g.score *= SET.kept; }
+  for (const g of C) { if (!late && L.open <= 2 && g.ink > L.me.ink) g.score *= SET.last; if (g.kind === 'boat' && g.gain < 4 && !m.ferryBuildOn) g.score *= .15; if (habit) g.score *= habit(L, g, M); if (old?.length && g.at === old.at(-1)) g.score *= SET.kept; }
   C.sort((a, b) => b.score - a.score || a.at - b.at);
   if ((W.harm || W.guard) && C.length > 1) { // among goals nearly as good: the one that is dearest for the leader, or that a rival could spoil
     const top = C.filter(g => g.score > C[0].score * .8).slice(0, 4); for (const g of top) { let x = 0; if (W.harm) x += W.harm * L.hurt(L.leader, g.path); if (W.guard && g.t >= 0) { const { foe, cost } = L.near(g.t); if (foe >= 0 && cost < 12) x += W.guard * L.hurt(pi, L.reach(foe).path(g.at).slice(0, 7), foe); } g.score += x / (g.cost + SET.base) * .5; } C.sort((a, b) => b.score - a.score || a.at - b.at);
@@ -185,8 +186,12 @@ function memory(S, st) { // the bot's own notes; a person's seat gets blank ones
 function wake(S, L, st, M) { // once a turn: moods come and go
   const t = S.round + '/' + S.ran + (S.phase === 'enter' ? 'e' : ''); if (M.turn === t) return; const same = M.turn?.replace('e', '') === t.replace('e', ''); M.turn = t; if (M.main || M.path) M.last = M.main || M.path; delete M.path; delete M.main; if (!S.players[S.turn].bot) return;
   if (S.phase === 'act' && !M.begun) { M.begun = 1; const o = st.start.find(o => o.id === M.open); if (o && S.round < 3 && !S.ran) { o.begin?.(L, M); if (o.line && !S.players[S.turn].secret) I.say(S, S.turn, o.line); } }
-  if (same) return; if (M.left > 0) M.left--; if (M.left < 0) M.left++; if (M.left === 0 && M.mood) { M.left = -(mood(st, M)?.turns || 3); delete M.mood; } if (M.left) return;
-  for (const x of st.moods) if (x.when(L, M)) { M.mood = x.id; M.left = Math.max(3, x.turns || 3); const s = typeof x.line === 'function' ? x.line(L, M) : x.line; if (s) I.say(S, S.turn, s); return; }
+  if (same) return; if (M.left > 0) M.left--; if (M.left < 0) M.left++; if (M.left === 0 && M.mood) { delete M.say; M.left = -(mood(st, M)?.turns || 3); delete M.mood; } if (M.left) return;
+  for (const x of st.moods) if (x.when(L, M)) { M.mood = x.id; M.left = Math.max(3, x.turns || 3); if (x.line) M.say = 1; return; } // the line waits for the first act that shows it
+}
+const LINES = 4; // of moods, a game: with the opening five
+function words(S, L, st, M, g) { // what the log says of the mood if the bot now goes for g: nothing if g does not show it, or if it has been said before
+  const x = M.say && mood(st, M); if (!x || (M.told ||= []).length >= LINES || x.shows && !x.shows(L, g, M)) return ''; return [].concat(typeof x.line === 'function' ? x.line(L, M) : x.line).find(s => s && !M.told.includes(s)) || '';
 }
 const BASE = { fresh: 1, short: 1, late: 1, guard: 0, harm: 0, fees: 1, leader: 0, crowd: 0, centre: 0 };
 function weigh(L, st, M) { const x = mood(st, M)?.mult || {}, W = {}; for (const k in BASE) W[k] = (st.w[k] ?? BASE[k]) * (M.k?.[k] ?? 1) * (x[k] ?? 1); L.weights = W; const f = SET.fee * W.fees, top = L.leader, id = f + '/' + W.leader; if (L.fees !== id) L.redo(); L.fees = id; L.fw = q => (L.late ? 2 : 1) * f * (q === top && L.lead < 0 ? 1 + W.leader : 1); }
@@ -200,19 +205,19 @@ function next(S, path) { // the next missing piece of a path: '' if laid, 'done'
   }
   return 'done';
 }
-function choose(S, C, band) { // one of the goals nearly as good as the best, by chance; the better the likelier
+function choose(S, C, band, even) { // one of the goals nearly as good as the best, by chance; the better the likelier, or all alike
   const top = C.filter(g => g.score >= C[0].score * (1 - band)); if (top.length < 2 || !S.players[S.turn].bot) return C[0];
-  const p = top.map(g => Math.exp((g.score / C[0].score - 1) / band * 1.5)); let x = rand(S) * p.reduce((a, b) => a + b, 0); return top.find((_, i) => (x -= p[i]) < 0) || top[0];
+  const p = top.map(g => Math.exp((g.score / C[0].score - 1) / band * (even ? 0 : 1.5))); let x = rand(S) * p.reduce((a, b) => a + b, 0); return top.find((_, i) => (x -= p[i]) < 0) || top[0];
 }
 function build(S) {
-  const st = styleOf(S.players[S.turn]), p = R.me(S), M = memory(S, st), pi = S.turn; let L = look(S); weigh(L, st, M); wake(S, L, st, M); weigh(L, st, M); // a mood may change the weights
+  const st = styleOf(S.players[S.turn]), p = R.me(S), M = memory(S, st), pi = S.turn, r = S.round; let L = look(S); weigh(L, st, M); wake(S, L, st, M); weigh(L, st, M); // a mood may change the weights
   const end = () => { if (M.main || M.path) M.last = M.main || M.path; delete M.path; delete M.main; if (M.last?.length > 60) delete M.last; if (!p.bot) delete p.mind; R.endTurn(S); return 'end'; }, go = path => { const boats = Object.keys(S.ferries || {}).length, x = next(S, path); return x || (Object.keys(S.ferries || {}).length > boats ? 'ferry' : 'draw'); };
   const did = x => x === 'draw' || x === 'ferry';
   if (M.path) { const x = go(M.path); if (did(x)) return x; if (x !== 'done' && SET.main) M.main ||= M.path; delete M.path; }
   if (p.ink <= 0) return end();
   const C = goals(S, L, st, M).filter(g => !L.late || p.coins - g.pay - Math.min(g.ink, p.ink) >= SET.keep); if (!C.length) return end();
   let L2 = C; if (M.tag === M.turn) L2 = C.filter(g => g.score >= C[0].score * SET.spare); // ink left over goes towards another good goal, or nowhere
-  while (L2.length) { const g = choose(S, L2, mood(st, M) ? SET.moodBand : SET.band), x = go(g.path); if (did(x)) { if (S.players[pi].mind === M && S.phase === 'act' && S.turn === pi) { M.tag = M.turn; M.path = g.path.length <= 60 ? g.path : g.path.slice(0, 60); } return x; } L2 = L2.filter(y => y !== g); }
+  while (L2.length) { const g = choose(S, L2, mood(st, M) ? SET.moodBand : SET.band), s = words(S, L, st, M, g), last = S.log.at(-1), x = go(g.path); if (did(x)) { if (s) { S.log.splice(S.log.lastIndexOf(last) + 1, 0, { r, who: pi, text: s }); if (S.log.length > 200) S.log.shift(); M.told.push(s); delete M.say; } if (S.players[pi].mind === M && S.phase === 'act' && S.turn === pi) { M.tag = M.turn; M.path = g.path.length <= 60 ? g.path : g.path.slice(0, 60); } return x; } L2 = L2.filter(y => y !== g); }
   return end();
 }
 const runs = {}, pairs = {};
@@ -227,19 +232,19 @@ const chances = b => [b.reduce((x, y) => x * y, 1), b.reduce((s, x, i) => s + b.
 function join(S) { // expected prize against fees; a rival still to choose sits out if it would lose money
   const q = S.race, r = S.rules, dice = r.raceDice || 1, pi = S.turn, mine = R.routes(S), st = styleOf(S.players[pi]), M = memory(S, st), L = look(S); weigh(L, st, M); wake(S, L, st, M); weigh(L, st, M);
   const inn = q.order.filter(i => i !== pi).map(i => { const x = q.run.find(x => x.p === i); if (x) return { m: x.path.reduce((s, h, k, a) => k ? s + step(S, a[k - 1], h) : 0, 0), in: 1 }; if (q.order.indexOf(i) < q.i) return null; const A = R.routes(S, i); return A.length ? { m: A[0].moves, in: 1, A } : null; }).filter(Boolean);
-  for (const f of inn) if (f.A) { const others = inn.filter(g => g !== f).map(g => g.m).concat(mine[0]?.moves ?? []); let e = -99; for (const x of f.A) { const [a, b] = chances(others.map(m => beats(x.moves, m, dice))), v = r.first * a + r.second * b - x.fee; if (v > e) { e = v; f.m = x.moves; } } f.in = e > 0; }
+  for (const f of inn) if (f.A) { const others = inn.filter(g => g !== f).map(g => g.m).concat(mine[0]?.moves ?? []); let e = -99; for (const x of f.A) { const [a, b] = chances(others.map(m => beats(x.moves, m, dice))), v = r.first * a + r.second * b - x.fee; if (v > e) { e = v; f.m = x.moves; } } f.in = e > -1; }
   const foes = inn.filter(f => f.in); let best = null;
+  const top = Math.max(...S.players.map(p => p.coins)), near = q => { const c = S.players[q].coins, end = r.winAt ? Math.max(0, Math.min(1, (c / r.winAt - .6) / .4)) : Math.max(0, 1 - L.races / 6); return ((c === top ? .1 + L.weights.leader : 0) + (c >= top - 10 * purse(r) ? SET.threat * end : 0)) / (L.n - 1); }; // what a coin to q costs beyond itself: more to the leader, most when the game is about to be won
   const theirs = m => foes.reduce((s, f) => { const [a, b] = chances(foes.filter(g => g !== f).map(g => beats(f.m, g.m, dice)).concat(m === undefined ? [] : beats(f.m, m, dice))); return s + r.first * a + r.second * b; }, 0), alone = SET.deny && theirs(); // what the others take
-  for (const o of mine) { const [a, b] = chances(foes.map(f => beats(o.moves, f.m, dice))), ev = (SET.deny ? SET.deny * (alone - theirs(o.moves) - o.fee) / (L.n - 1) : 0) + r.first * a + r.second * b - o.fee * (.7 + .3 * L.weights.fees) - (L.leader >= 0 && L.lead < 0 ? (o.fees[L.leader] || 0) * W0(L.weights.leader, L.n) : 0); if (!best || ev > best.ev) best = { ev, o }; }
+  for (const o of mine) { const [a, b] = chances(foes.map(f => beats(o.moves, f.m, dice))), ev = (SET.deny ? SET.deny * (alone - theirs(o.moves) - o.fee) / (L.n - 1) : 0) + r.first * a + r.second * b - o.fee * Math.max(SET.pay, .7 + .3 * L.weights.fees) - Object.keys(o.fees).reduce((s, q) => s + o.fees[q] * near(+q), 0); if (!best || ev > best.ev) best = { ev, o }; }
   if (!S.players[pi].bot) delete S.players[pi].mind; R.enter(S, best && best.ev > 0 ? best.o.path : null); return 'enter';
 }
-const W0 = (w, n) => (w + .1) / (n - 1); // a coin to the leader costs a little more than a coin
 function settle(S) { // a start with cities near, less those a rival's start reaches as cheaply
   const h = R.homes(S), free = h.filter(i => !S.players.some(p => p.home === i)), a = [...(free.length ? free : h)], st = styleOf(S.players[S.turn]), M = memory(S, st), L = look(S), m = S.map, T = m.towns; weigh(L, st, M); const open = st.start.find(o => o.id === M.open);
   const near = i => grow(S, S.turn, () => 0, { from: i, most: 36 }).D, taken = [...new Set(S.players.map(p => p.home).filter(i => i >= 0))].map(near);
   const most = SET.starts / (m.t.length > 6000 ? 2 : 1); if (a.length > most) { const v = new Map(a.map(at => [at, T.reduce((s, t) => s + Math.exp(-L.dist(at, t.at) / 10), 0)])); a.sort((x, y) => v.get(y) - v.get(x) || x - y).splice(most); } // on large boards only the likeliest
   const C = a.map(at => { const D = near(at), t = T.findIndex(t => t.at === at); let v = .01; T.forEach((t, i) => { const d = D[t.at]; if (d > 36) return; let c = 1; for (const f of taken) c *= 1 / (1 + Math.exp((d - Math.min(99, f[t.at])) / 4)) + .3; v += (6 + 2 * L.w[i]) * Math.exp(-d / 14) * c; }); return { at, score: v * (1 + .15 * L.weights.centre * (t < 0 ? 0 : L.centre(t))) * (open?.city?.(L, at) ?? 1) }; }).sort((a, b) => b.score - a.score || a.at - b.at);
-  const at = choose(S, C, .08).at; if (!S.players[S.turn].bot) delete S.players[S.turn].mind; R.chooseHome(S, at); return 'home';
+  const at = choose(S, C, SET.start * (m.t.length > 6000 ? 1.7 : 1), true).at; if (!S.players[S.turn].bot) delete S.players[S.turn].mind; R.chooseHome(S, at); return 'home';
 }
 function botStep(S) {
   if (S.phase === 'over') return '';
