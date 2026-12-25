@@ -2670,7 +2670,7 @@ Settings: `'earth-small': C(name='Earth (small)', box=[-170,-55.41,190,67.94], f
 
 ## Earth
 
-102x49 hexes. Generated map, not an official sheet. 320 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Dakar-Rio de Janeiro: former steamer route, 1952; Cape Town-Rio de Janeiro: former steamer route, 1966; Marseille-Algiers: ferry, running; Stockholm-Helsinki: ferry, running; Mumbai-Mombasa: former steamer route, from 1947; Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955; Hong Kong-Manila: former steamer route, 1926-1932; Ho Chi Minh City-Manila: former steamer route, 1966; Manila-Brisbane: former steamer route, 1965; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Surabaya-Jayapura: passenger ship by Makassar and other ports, running; Surabaya-Banjarmasin: ferry, running; Townsville-Port Moresby: two voyages by passenger ship, February 1973 and February 1974; Seoul-Osaka: stands for the ferry Busan-Osaka, running; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Sydney-Auckland: former steamer route, 1933-1962, not 1941-1946; Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years; Maputo-Antsiranana: former steamer route by ports of Madagascar, in the timetable of 1914; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957; Surabaya-Makassar: ferry, running. After review a few hexes, river sides, numbers and ferry notes were corrected by hand (reference/real-map-scripts/world/earthfix.py).
+102x49 hexes. Generated map, not an official sheet. 320 km from hex to hex. Ferries: New York City-London: liner New York-Southampton, running; Dakar-Rio de Janeiro: former steamer route, 1952; Cape Town-Rio de Janeiro: former steamer route, 1966; Marseille-Algiers: ferry, running; Stockholm-Helsinki: ferry, running; Mumbai-Mombasa: former steamer route, from 1947; Colombo-Perth: former steamer route Colombo-Fremantle, in timetables of 1923-1924, 1937-1938 and 1954-1955; Hong Kong-Manila: former steamer route, 1926-1932; Ho Chi Minh City-Manila: former steamer route, 1966; Manila-Brisbane: former steamer route, 1965; Singapore-Jakarta: former steamer route Singapore-Batavia, 1925; Surabaya-Jayapura: passenger ship by Makassar and other ports, running; Surabaya-Banjarmasin: ferry, running; Townsville-Port Moresby: two voyages by passenger ship, February 1973 and February 1974; Seoul-Osaka: stands for the ferry Busan-Osaka, running; Shanghai-Osaka: ferry, passenger service suspended in December 2025; Sydney-Auckland: former steamer route, 1933-1962, not 1941-1946; Melbourne-Dunedin: former steamer route by Hobart and Bluff, from 1882 for about 15 years; Maputo-Antsiranana: former steamer route by ports of Madagascar, in the timetable of 1914; Santiago de Cuba-Santo Domingo: former steamer route, 1927; Santo Domingo-Caracas: former steamer route Santo Domingo-La Guaira, in timetables of 1949 and 1956-1957; Surabaya-Makassar: ferry, running; Halifax-Glasgow: former steamer route, from 1928 in winter; Norfolk-Le Havre: former steamer route, 1932-1937; Miami-Vigo: former steamer route by Tenerife and Madeira, 1966; Caracas-Cádiz: former steamer route by the Canary Islands, 1966; Belém-Lisbon: former steamer route by Madeira, 1926; Salvador-Lagos: two voyages by steamer, about 1890; Rio Grande-Cape Town: former steamer route by Santos and Rio de Janeiro, 1938; Durban-Perth: former steamer route Durban-Fremantle, 1939-1940; Durban-Melbourne: former cargo and passenger route, 1968-1969; Surabaya-Darwin: former steamer route, 1934-1936; Tokyo-Sydney: former steamer route by Nagoya and Brisbane, 1963; Dar es Salaam-Mahajanga: former steamer route, 1930. After review a few hexes, river sides, numbers and ferry notes were corrected by hand (reference/real-map-scripts/world/earthfix.py).
 
 Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
 
@@ -2809,6 +2809,40 @@ Settings: `'earth': C(name='Earth', box=[-170, -55.41, 190, 67.94], flat=35, km=
 | Whitehorse | 6180550 | 60.71611 | -135.05375 | 28201 | 213 | 1002 | 0.48 |
 | Alice Springs | 2077895 | -23.69748 | 133.88362 | 25912 | 3758 | 1121 | 0.02 |
 | Port Hedland | 2063042 | -20.31215 | 118.61059 | 15298 | 3651 | 1119 | 0.33 |
+
+### Ferries for six players (added by hand, 25 December 2026)
+
+A ferry has one owner, so the board had too few: three between the Americas and Europe or Africa, now ten; two from Asia or Africa straight to Australia, now six (and the way by New Guinea); two to Japan, now three; one to Madagascar, now two. 34 ferries in all, at the usual price and fee. No ferry can cross the Pacific: the board ends there on both sides. "By" names ports between; the ship was not direct.
+
+| New ferry | Hexes | Ship | Source |
+|---|---|---|---|
+| Halifax–Glasgow | 21 | former steamer route, from 1928 in winter: Halifax was the winter port of the Athenia on the line from Glasgow | https://pier21.ca/immigration-records/ship-arrival-database?page=177 |
+| Norfolk–Le Havre | 24 | former steamer route, 1932-1937: Baltimore Mail Line, from Hamburg by Le Havre to Norfolk and Baltimore | https://www.ggarchives.com/OT/SteamshipLines/BaltimoreMailLine.html |
+| Miami–Vigo | 24 | former steamer route by Tenerife and Madeira, 1966: Santa Maria; stands for Port Everglades, Fort Lauderdale, beside Miami | https://lastoceanliners.com/schedule/companhia-colonial?s=Santa+Maria~CCN |
+| Caracas–Cádiz | 23 | former steamer route by the Canary Islands, 1966: Montserrat and Begoña; stands for La Guaira, the port of Caracas | https://lastoceanliners.com/schedule/spanish-line?s=Montserrat~SPA |
+| Belém–Lisbon | 19 | former steamer route by Madeira, 1926: Hildebrand of the Booth Line, Lisbon, Madeira, Pará, Manaus | https://www.timetableimages.com/maritime/images/booth.htm |
+| Salvador–Lagos | 16 | two voyages by steamer, about 1890: the Biafra of the African Steamship Company carried returning emigrants from Bahia; given up in 1891 | https://escholarship.org/uc/item/32n6w9dx |
+| Rio Grande–Cape Town | 21 | former steamer route by Santos and Rio de Janeiro, 1938: Rio de Janeiro Maru and Buenos Aires Maru of the OSK Line, outward from Cape Town | https://www.timetableimages.com/maritime/images/osk.htm |
+| Durban–Perth | 24 | former steamer route Durban-Fremantle, 1939-1940: Dominion Monarch, Ceramic, Nestor, Ulysses; Fremantle is the port of Perth | https://timetableimages.com/maritime/images/shaw.htm |
+| Durban–Melbourne | 35 | former cargo and passenger route, 1968-1969: Straat Le Maire and Straat Luzon of Royal Interocean Lines, freighters with passenger accommodation | https://www.timetableimages.com/maritime/images/ril.htm |
+| Surabaya–Darwin | 6 | former steamer route, 1934-1936: Marella and Merkur of Burns Philp | https://www.timetableimages.com/maritime/images/burns.htm |
+| Tokyo–Sydney | 28 | former steamer route by Nagoya and Brisbane, 1963: Tjiluwah and Tjiwangi of Royal Interocean Lines | https://www.timetableimages.com/maritime/images/ril.htm |
+| Dar es Salaam–Mahajanga | 5 | former steamer route, 1930: Messageries Maritimes, Mombasa, Zanzibar, Dar es Salaam, Majunga; some voyages by the Comoros | https://www.timetableimages.com/maritime/images/mm.htm |
+
+New ports, with the positions of GeoNames. As for the towns, a port whose hex is sea stands on the nearest land hex beside it.
+
+| Port | GeoNames | Lat | Lon | Hex | Off |
+|---|---|---|---|---|---|
+| Glasgow | 2648579 | 55.86515 | -4.25763 | 455 | 0.32 |
+| Le Havre | 3003796 | 49.49346 | 0.10785 | 761 | 0.53 |
+| Halifax | 6324729 | 44.64269 | -63.57688 | 846 | 0.56 |
+| Vigo | 3105976 | 42.23282 | -8.72264 | 1066 | 0.69 |
+| Lisbon | 2267057 | 38.72509 | -9.1498 | 1167 | 0.20 |
+| Cádiz | 2520600 | 36.52672 | -6.2891 | 1168 | 0.84 |
+| Norfolk | 4776222 | 36.84681 | -76.28522 | 1250 | 0.30 |
+| Mahajanga | 1062663 | -15.71667 | 46.31667 | 3427 | 0.44 |
+| Durban | 1007311 | -29.8579 | 31.0292 | 3933 | 0.50 |
+| Rio Grande | 3451138 | -32.035 | -52.09861 | 4010 | 0.66 |
 
 ## Europe (large)
 
