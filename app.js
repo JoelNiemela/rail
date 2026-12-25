@@ -12,7 +12,9 @@ const MAPS = () => { try { return JSON.parse(localStorage.getItem(LIB)) || {}; }
 
 // ---------- saving ----------
 const pack = () => { const { map, ...rest } = offline || S; return { S: rest, map, draft, tab, opt, setup, gen }; };
-let saveT; const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} };
+const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ saveT ||= setTimeout(save, 500); }; // not put off by the next move: bots may not pause for long
+addEventListener('pagehide', () => { if (saveT) save(); });
 function unpack(d) {
   const map = R.checkMap(d.map), g = JSON.parse(JSON.stringify(d.S ?? null), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
   if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > R.NAMES.length || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
