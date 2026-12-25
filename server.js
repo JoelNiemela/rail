@@ -61,7 +61,7 @@ function tick(room) { // bots take one action at a time, with a pause so people 
     if (rooms.get(room.id) !== room) return;
     try { R.botStep(room.S); } catch (x) { console.error('Bot failed in room ' + room.id, x); return; }
     room.undo = []; changed(room);
-  }, botMs);
+  }, botMs * Math.min(1, 6 / S.players.length)); // quicker at a crowded table
 }
 const seatOf = (room, token) => typeof token === 'string' && token ? room.keys.indexOf(token) : -1;
 const humanSeat = (room, i) => Number.isInteger(i) && !!room.S.players[i] && !room.S.players[i].bot;

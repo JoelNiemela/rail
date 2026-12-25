@@ -1,6 +1,6 @@
 # Inkrail
 
-A railway-building board game on a hex board, for 2 to 6 players, on one screen or online from separate devices. Any seat can be a bot, of five kinds. There is also a single-player mode. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
+A railway-building board game on a hex board, for 2 to 6 players or more (up to 30, bots included), on one screen or online from separate devices. Any seat can be a bot, of five kinds. There is also a single-player mode. It plays by the rules of Rail, also known as Dampfross and Railway Rivals: build a network, then race trains between cities.
 
 ## Start
 
@@ -36,7 +36,7 @@ The game opens on the western USA map. To change players or map, open **New game
 
 South Sweden (cards), which is the designer's own later sheet, and Scotland name their stations by playing cards instead of dice numbers, and Large Stockholm by plain numbers. Any map with more than 36 cities can do that: boards may be up to 250 by 250 hexes, with as many cities as fit.
 
-Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, the same rulebook's basic game, or the Laurin rulebook of 1993. In the basic game station numbers can come up again, and the first to 250 coins wins (225 with four players, 200 with five or six, and more on maps with over 36 cities); the others play a fixed number of races and use each number once. Up to six can play. On boards of 300 cities or more two dice are rolled for building and three for a train, there are more races, prizes are 40 and 20, a ferry costs 10, and up to 30 coins may be paid to one rival in a race. The basic game's balance rises with them. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
+Under **New game** you also choose the **Rules**: the Schmidt rulebook of 1984, which Alga's Rail was made from, the same rulebook's basic game, or the Laurin rulebook of 1993. In the basic game station numbers can come up again, and the first to 250 coins wins (225 with four players, 200 with five or six, and more on maps with over 36 cities); the others play a fixed number of races and use each number once. The rulebooks are for up to six players; you can seat up to 30, as many as the map has towns. On boards of 300 cities or more two dice are rolled for building and three for a train, there are more races, prizes are 40 and 20, a ferry costs 10, and up to 30 coins may be paid to one rival in a race. The basic game's balance rises with them. Maps can have ferries, special races to places off the map, lines that end one hex across a border, and small towns that share a station number; both rulebooks play them.
 
 **Full screen**, beside the zoom buttons, gives the whole screen to the map, which helps on the larger boards; **Hide panel** folds the side panel down to the coins and the buttons for your turn, and the same button or Escape leaves. There, **Move map** lets you drag the map about (two fingers zoom), and Ctrl with the mouse wheel zooms.
 
@@ -46,7 +46,7 @@ When the game is over, **One More Turn** lets you keep playing just for fun.
 
 ## Bots
 
-Under **New game**, give a colour to one of five bots, or to a **Random bot**:
+Under **New game**, set the number of **Bots**. Each gets a row of its own, where you can choose one of five kinds, or leave it as a **Random bot**:
 
 - **Planner** builds a straight main line, then short cuts between its cities.
 - **Sprinter** races you to every city.

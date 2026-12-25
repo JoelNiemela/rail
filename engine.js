@@ -20,7 +20,7 @@ const RULE_TEXT = {
   wideRiver: 'Extra: broad river', desert: 'Extra: each half hex of desert or swamp', ferryCost: 'Buying a ferry', ferryFee: 'Fee for using a rival ferry', seaTurn: 'Moves lost by a turn begun at sea', specialEvery: 'Races per special race', minorBonus: 'First to a minor town',
   ownDie: 'Each player rolls to build (1 = yes)', lastCity: 'Rounds left once one city remains (0 = off)', buildIncome: 'Building after races only from winnings (1 = yes)', winAt: 'Balance that ends the game (0 = off)', repeat: 'Station numbers can come up again (1 = yes)'
 };
-const NAMES = ['Red', 'Blue', 'Green', 'Violet', 'Orange', 'Grey'];
+const NAMES = ['Red', 'Blue', 'Green', 'Violet', 'Orange', 'Grey', 'Pink', 'Teal', 'Lime', 'Navy', 'Gold', 'Maroon', 'Cyan', 'Olive', 'Magenta', 'Coral', 'Indigo', 'Mint', 'Plum', 'Tan', 'Slate', 'Rose', 'Forest', 'Rust', 'Lilac', 'Steel', 'Peach', 'Moss', 'Umber', 'Sky']; // as many as may play: below, a player is one bit of a number, which has room for 31
 const TOWNS = ['Brambleford', 'Ostwick', 'Kettle Point', 'Marrowby', 'Tinholm', 'Sallow Quay', 'Dunmere', 'Pepperton', 'Larkhaven', 'Grausund', 'Fennick', 'Old Moss', 'Birchlow', 'Cinder Hill', 'Wrensea', 'Hobb', 'Quillby', 'Nettleport', 'Skarvik', 'Upper Dray', 'Loomis Cross', 'Tarn End', 'Yarrow', 'Plumstone', 'Eskerby', 'Low Withen', 'Gorsefield', 'Hallinge', 'Mossgate', 'Teasel Bridge', 'Corrand', 'Vinterby', 'Redmarsh', 'Appleholt', 'Stonewick', 'Farrowdale'];
 
 // ---------- random numbers: the seed lives in the state, so games replay exactly ----------
@@ -367,7 +367,7 @@ function ground(S) { // what the lines do not change: neighbours, prices, steps,
 }
 function flat(S) { // mask[side]: a bit per player with track there; net[hex]: a bit per player whose track touches it
   const g = ground(S); let v = flats.get(S.lines); if (v?.g === g) return v;
-  const { n, nb } = g, mask = new Uint8Array(n * 6), net = new Uint8Array(n);
+  const { n, nb } = g, mask = new Int32Array(n * 6), net = new Int32Array(n);
   for (const e in S.lines) { let b = 0; for (const q of S.lines[e]) b |= 1 << q; const [x, y] = e.split('_').map(Number); for (let d = 0; d < 6; d++) { if (nb[x * 6 + d] === y) mask[x * 6 + d] = b; if (nb[y * 6 + d] === x) mask[y * 6 + d] = b; } net[x] |= b; net[y] |= b; }
   v = { ...g, g, mask, net, bk: null, memo: null, look: null }; flats.set(S.lines, v); return v;
 }

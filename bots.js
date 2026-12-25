@@ -35,11 +35,11 @@ function web(S, V) { // the hexes with track, numbered, and who joins them: smal
     if (S.map.ferries) for (const c of I.sailing(S, h)) { to.push(id[c.path.at(-1)]); len.push(sail(S, c.path)); who.push(1 << S.ferries[c.i]); toll.push(1 + (S.map.ferries[c.i].fee ?? S.rules.ferryFee)); }
     at[k + 1] = to.length;
   });
-  return { N, id, at, to: Int32Array.from(to), len: Int16Array.from(len), who: Uint8Array.from(who), toll: Uint8Array.from(toll), D: new Int32Array(N * 2), mv: new Int16Array(N * 2), fee: new Uint8Array(N * 2), cnt: new Int32Array(N * 2), last: new Int8Array(N * 2) };
+  return { N, id, at, to: Int32Array.from(to), len: Int16Array.from(len), who: Int32Array.from(who), toll: Uint8Array.from(toll), D: new Int32Array(N * 2), mv: new Int16Array(N * 2), fee: new Uint16Array(N * 2), cnt: new Int32Array(N * 2), last: new Int8Array(N * 2) };
 }
 function ride(S, W, pi, src) { // moves and fees from src, [[node, moves, own track used]], to every numbered hex; state = node * 2, plus 1 once own track is used
-  const { at, to, len, who, toll, D, mv, fee, cnt, last } = W, bit = 1 << pi, cap = Math.min(31, S.rules.runFeeCap), rf = S.rules.runFee, B = []; D.fill(1e9);
-  const slot = q => q > pi ? q - 1 : q, held = (c, q) => c >> slot(q) * 6 & 63; // cnt: hexes of each rival's track, six bits a rival, so that two ways can be added
+  const { at, to, len, who, toll, D, mv, fee, cnt, last } = W, bit = 1 << pi, cap = Math.min(31, S.rules.runFeeCap), rf = S.rules.runFee, B = [], np = S.players.length, many = np > 6; D.fill(1e9);
+  const slot = q => many ? 0 : q > pi ? q - 1 : q, held = (c, q) => c >> slot(q) * 6 & 63; // cnt: hexes of each rival's track, six bits a rival, so that two ways can be added; with more than six at the table, only those of the rival being ridden on
   const put = (t, d, m, f, c, l) => { if (d < D[t]) { D[t] = d; mv[t] = m; fee[t] = f; cnt[t] = c; last[t] = l; (B[d] ||= []).push(t); } };
   for (const [k, m, own] of src) put(k * 2 + own, m * 2, m, 0, 0, -1);
   for (let d = 0; d < B.length; d++) for (const s of B[d] || []) {
@@ -48,9 +48,9 @@ function ride(S, W, pi, src) { // moves and fees from src, [[node, moves, own tr
       const t = to[e] * 2, l = len[e], w = who[e], m = mv[s] + l;
       if (toll[e]) { const f = w & bit ? 0 : toll[e] - 1; put(t + (s & 1), d + l * 2 + f, m, fee[s] + f, cnt[s], -1); continue; }
       if (w & bit) { put(t + 1, d + l * 2, m, fee[s], cnt[s], -1); continue; }
-      let q = last[s]; if (q < 0 || !(w >> q & 1)) { q = -1; for (let i = 0; i < 6; i++) if (w >> i & 1 && (q < 0 || held(cnt[s], i) < held(cnt[s], q))) q = i; }
-      const x = (last[s] === q ? 1 : 2), c = held(cnt[s], q) + x; if (c * rf > cap) continue;
-      put(t + (s & 1), d + l * 2 + x * rf, m, fee[s] + x * rf, cnt[s] + x * (1 << slot(q) * 6), q);
+      let q = last[s]; if (q < 0 || !(w >> q & 1)) { q = -1; for (let i = 0; i < np; i++) if (w >> i & 1 && (q < 0 || held(cnt[s], i) < held(cnt[s], q))) q = i; }
+      const x = (last[s] === q ? 1 : 2), c = (many && x === 2 ? 0 : held(cnt[s], q)) + x; if (c * rf > cap) continue;
+      put(t + (s & 1), d + l * 2 + x * rf, m, fee[s] + x * rf, many ? c : cnt[s] + x * (1 << slot(q) * 6), q);
     }
   }
 }
@@ -83,7 +83,7 @@ function look(S) { // everything worth knowing about this board, worked out when
       return Math.min(8, best.reduce((s, t) => { const a = E[T[t].at], b = D[T[t].at]; return s + Math.max(0, Math.min(10, (b === Infinity ? 40 : b) - a)); }, 0) / best.length);
     },
     way: (i, j) => { // of the table's rows, or worked out for the two
-      if (i > j) [i, j] = [j, i]; const M = L.table(pi).mv, k = L.web.id[T[i].at], x = pick(i) ? M[i * C + j] : by > 1 && pick(j) ? M[j * C + i] : k < 0 ? FAR : memo('y' + i, () => L.row(pi, [[k, 0, 0]], { mv: new Int16Array(C), fee: new Uint8Array(C), cnt: new Int32Array(C) }).mv)[j]; return x >= FAR ? Infinity : x; },
+      if (i > j) [i, j] = [j, i]; const M = L.table(pi).mv, k = L.web.id[T[i].at], x = pick(i) ? M[i * C + j] : by > 1 && pick(j) ? M[j * C + i] : k < 0 ? FAR : memo('y' + i, () => L.row(pi, [[k, 0, 0]], { mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) }).mv)[j]; return x >= FAR ? Infinity : x; },
     pick: i => by < 2 || pick(i),
     get web() { return memo('web', () => web(S, V)); },
     row(q, src, out) { // moves and fees to every town and open special race, best over a race's exits
@@ -91,7 +91,7 @@ function look(S) { // everything worth knowing about this board, worked out when
       out.mv.fill(FAR); for (let j = 0; j < N; j++) get(T[j].at, j); open.forEach((x, k) => { for (const h of runs[x].to) get(h, N + k); }); return out;
     },
     table: q => memo('t' + q, () => { // the same from every town; on boards with very many from some of them, others the next time
-      const mv = new Int16Array(N * C).fill(FAR), fee = new Uint8Array(N * C), cnt = new Int32Array(N * C), W = L.web;
+      const mv = new Int16Array(N * C).fill(FAR), fee = new Uint16Array(N * C), cnt = new Int32Array(N * C), W = L.web;
       for (let i = 0; i < N; i++) if (pick(i) && W.id[T[i].at] >= 0) L.row(q, [[W.id[T[i].at], 0, 0]], { mv: mv.subarray(i * C, i * C + C), fee: fee.subarray(i * C, i * C + C), cnt: cnt.subarray(i * C, i * C + C) });
       return { mv, fee, cnt };
     }),
@@ -107,7 +107,7 @@ function look(S) { // everything worth knowing about this board, worked out when
     ahead: () => foes.length ? L.me.coins + L.income(pi) - Math.max(...foes.map(q => S.players[q].coins + L.income(q))) : 0,
     gain(path) { // what this line adds to my income: every new way passes its last hex
       const W = L.web, src = []; let d = 0; for (let i = path.length - 1; i >= 0; i--) { if (i < path.length - 1) d += hop(S, V, path[i + 1], path[i]); if (W.id[path[i]] >= 0) src.push([W.id[path[i]], d, i < path.length - 1 ? 1 : 0]); }
-      const at = path.at(-1), end = T.findIndex(t => t.at === at), row = L.row(pi, src, L.scratch ||= { mv: new Int16Array(C), fee: new Uint8Array(C), cnt: new Int32Array(C) }), o = L.odds, t = L.table(pi), now = L.worth(pi), { mv, fee, cnt } = row; let g = 0;
+      const at = path.at(-1), end = T.findIndex(t => t.at === at), row = L.row(pi, src, L.scratch ||= { mv: new Int16Array(C), fee: new Uint16Array(C), cnt: new Int32Array(C) }), o = L.odds, t = L.table(pi), now = L.worth(pi), { mv, fee, cnt } = row; let g = 0;
       if (path[0] === S.players[pi].home && W.id[path[0]] < 0) { const h = T.findIndex(t => t.at === path[0]); if (h >= 0) mv[h] = d; }
       if (end >= 0) { mv[end] = 0; fee[end] = 0; cnt[end] = 0; } open.forEach((x, k) => { if (runs[x].to.includes(at)) { mv[N + k] = 0; fee[N + k] = 0; cnt[N + k] = 0; } });
       for (let i = 0; i < N; i++) if (mv[i] < FAR && pick(i) && (by < 2 || i !== end)) for (let j = by > 1 ? 0 : i + 1; j < C; j++) { const x = i * C + j; if (!o[x] || mv[j] >= FAR) continue; const len = mv[i] + mv[j], f = fee[i] + fee[j]; if (len >= t.mv[x] && f >= t.fee[x]) continue; if (f > S.rules.runFeeCap && over(cnt[i] + cnt[j], S.rules)) continue; const v = L.prize(pi, x, len, f); if (v > now[x]) g += o[x] * (v - now[x]); }
