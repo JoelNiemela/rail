@@ -114,7 +114,7 @@ const narrow = (L, path) => { // how much of a pass the line takes: cheap hexes 
   const V = root.Rail.inner.flat(L.S); let top = 0; for (const h of path.slice(0, 14)) { if (V.town[h]) continue; let n = 0, c = 9; for (let e = h * 6; e < h * 6 + 6; e++) { if (!(V.cost[e] < 2)) n++; c = Math.min(c, V.cost[e]); } if (c < 2) top = Math.max(top, n); } return top >= 3 ? Math.min(1, (top - 2) / 2) : 0; };
 const raider = {
   id: 'raider', name: 'Raider', text: 'Pushes into the leader’s region and takes the hubs and passes',
-  w: { fresh: 1.5, short: 1, late: 1.25, guard: 0, harm: 1, fees: .8, leader: .6, crowd: .1, centre: .8 }, two: { harm: .3, late: 1 },
+  w: { fresh: 1.5, short: 1, late: 1.25, guard: 0, harm: 1, fees: .8, leader: .6, crowd: .1, centre: .8 }, two: { harm: .1, late: .9, fresh: 1.2 },
   start: [
     { id: 'hub', line: 'heads for the hubs', city: (L, at) => { const t = towns(L).findIndex(t => t.at === at); return beside(L, at) * (t < 0 ? 1 : 1 + .1 * Math.min(3, L.w[t] - 1)); } },
     { id: 'pass', line: 'heads for the passes and narrow places', city: beside }
