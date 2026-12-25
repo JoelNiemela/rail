@@ -33,7 +33,7 @@ aside p{margin:0 0 8px}.soft{color:var(--soft);font-size:14px}
 .pl{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:7px 8px;border-radius:8px}
 .pl.on{background:var(--tint)}.pl i{width:20px;height:20px;border-radius:50% 50% 50% 4px;background:var(--c)}
 .pl b{font:400 24px/1 'Patrick Hand',cursive}
-#seats i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets table{width:100%;border-collapse:collapse}#nets th,#nets td{padding:4px 0 4px 8px;text-align:right;font-weight:400}#nets th[scope=row]{text-align:left}#nets tr>:first-child{padding-left:8px}#nets i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets td:last-child{font-weight:700}
+#seats i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets table{width:100%;border-collapse:collapse}#nets th,#nets td{padding:4px 0 4px 8px;text-align:right;font-weight:400}#nets th[scope=row]{text-align:left}#nets tr>:first-child{padding-left:8px}#nets i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:8px}#nets td:last-child{font-weight:700}#nets .all>*{border-top:2px solid var(--soft)}
 .dice{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .die{display:flex;align-items:center;gap:10px;text-align:left;padding:8px;line-height:1.2}.die svg{width:44px;flex:none}
 .stat{border:2px solid var(--rule);border-radius:8px;padding:6px 10px}.stat b{font:400 34px/1 'Patrick Hand',cursive;margin-right:6px}

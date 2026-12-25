@@ -87,10 +87,10 @@ function lay(S, net) { // put a kept network on the board, leaving out what the 
   for (const i of net.ferries) if (S.map.ferries?.[i]) S.ferries[i] = 0;
   return '';
 }
-function score(S, who = 0) { // who: in a game with others, the player whose own track and ferries count
+function score(S, who = 0) { // who: in a game with others, the player whose own track and ferries count; -1: everybody's as one network, where two tracks side by side cost twice
   const m = S.map, n = m.towns.length, { best, trips, par } = survey(m), edges = []; let length = 0, sum = 0, joined = 0, apart = m.towns.map(t => t.at);
-  for (const k in S.lines) { if (!S.lines[k].includes(who)) continue; const [a, b] = k.split('_').map(Number), c = cost(m, a, b); length += c; edges.push([a, b, c]); }
-  for (const i in S.ferries) { if (S.ferries[i] !== who) continue; const f = m.ferries[i], c = ferryLength(m, i); length += c; edges.push([f.path[0], f.path.at(-1), c]); }
+  for (const k in S.lines) { const L = S.lines[k]; if (who >= 0 && !L.includes(who)) continue; const [a, b] = k.split('_').map(Number), c = cost(m, a, b); length += who < 0 ? c * L.length : c; edges.push([a, b, c]); }
+  for (const i in S.ferries) { if (who >= 0 && S.ferries[i] !== who) continue; const f = m.ferries[i], c = ferryLength(m, i); length += c; edges.push([f.path[0], f.path.at(-1), c]); }
   if (edges.length) {
     const D = ways(m, edges);
     for (let i = 0; i < n; i++) { let c = 1; for (let j = 0; j < n; j++) if (j !== i && D[i * n + j] < Infinity) { c++; if (j > i) sum += D[i * n + j] ? best[i * n + j] / D[i * n + j] : 1; } if (c > 1 && c > joined) { joined = c; apart = m.towns.filter((_, j) => j !== i && D[i * n + j] === Infinity).map(t => t.at); } }

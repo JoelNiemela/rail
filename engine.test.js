@@ -182,6 +182,8 @@ function rules() {
 function networks() { // the same counters with others at the table: each player's own track and ferries only
   const Z = globalThis.Solo, m = R.PRESETS[0].map, S = R.newGame(m, { bots: [true, true, true], seed: 6 }); while (!S.ran) R.botStep(S);
   S.players.forEach((_, i) => { const G = Z.newSolo(m); Z.lay(G, { lines: Object.keys(S.lines).filter(k => S.lines[k].includes(i)), ferries: Object.keys(S.ferries).filter(f => S.ferries[f] === i).map(Number) }); assert.deepEqual(Z.score(S, i), Z.score(G)); assert(Z.score(S, i).score > 0); });
+  const all = Z.score(S, -1), each = S.players.map((_, i) => Z.score(S, i)), G = Z.newSolo(m); Z.lay(G, Z.network(S)); // everybody's as one: joined as if one player had it all, and as long as all of it together
+  assert.equal(all.length, each.reduce((s, x) => s + x.length, 0)); assert.equal(all.connectivity, Z.score(G).connectivity); assert(each.every(x => x.joined <= all.joined && x.connectivity < all.connectivity));
 }
 function stuck() { // One More Turn when nobody has joined two cities: each round still lets people build, instead of calling races for ever
   const S = R.newGame(R.PRESETS[0].map, { bots: [false, false], seed: 3, rules: { leave: 500, buildIncome: 1 } }), H = R.homes(S); R.chooseHome(S, H[0]); R.chooseHome(S, H.at(-1));

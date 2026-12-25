@@ -290,11 +290,18 @@ const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
 // Just for fun: each network measured as in single player, by the player's own track and ferries. Counted again only when it has changed.
 const nets = []; let netMap = null;
-const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; } const k = S.players.map(() => ''); for (const e in S.lines) for (const i of S.lines[e]) k[i] += e + ' '; for (const f in S.ferries) k[S.ferries[f]] += f + ' ';
-  return k.map((k, i) => !k ? NONE : nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v); };
+const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; sum = { k: '', v: NONE, ms: 0 }; } const k = S.players.map(() => ''); for (const e in S.lines) for (const i of S.lines[e]) k[i] += e + ' '; for (const f in S.ferries) k[S.ferries[f]] += f + ' ';
+  return [...k.map((k, i) => !k ? NONE : nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v), together(k.join('|'))]; };
+let sum, sumT = 0; // everybody's track as one network: every piece laid changes it, so where it takes long it waits up to a second
+function together(k) {
+  if (k === sum.k) return sum.v; if (!/\d/.test(k)) return NONE;
+  if (sum.ms > 5) sumT ||= setTimeout(() => { sumT = 0; sum.ms = 0; if (S.phase !== 'solo') panel(); }, 1000);
+  else { const t = performance.now(); sum = { k, v: Solo.score(S, -1) }; sum.ms = performance.now() - t; }
+  return sum.v;
+}
 const NONE = { joined: 0, connectivity: 0, thrift: 1, score: 0 }, ahead = () => { const m = S.map; setTimeout(function more() { if (m === S.map && !Solo.survey(m, performance.now() + 8)) setTimeout(more, 8); }, 50); }; // the map is surveyed in small pieces, before anyone has track to measure
-const netBox = () => { const now = netsNow(); return `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${S.players.map((p, i) => { const n = now[i];
-  return `<tr style="--c:var(--p${i})"><th scope="row"><i></i>${p.name}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. It does not affect who wins.</p></section>`; };
+const netBox = () => { const now = netsNow(); return `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${now.map((n, i) => { const p = S.players[i];
+  return `<tr ${p ? `style="--c:var(--p${i})"` : 'class="all"'}><th scope="row">${p ? '<i></i>' + p.name : 'Combined'}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. Combined counts everybody’s as one network. It does not affect who wins.</p></section>`; };
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
@@ -346,15 +353,12 @@ const botList = () => R.BOTS.map(b => [b.id, b.name + ' (WIP)']);
 const botTexts = () => { // each kind of bot chosen, once, below the seats
   const a = [{ id: 'random', name: 'Random bot', text: 'One of the five. Which one is told when the game is over; until then its play and the log are your clues.' }, ...R.BOTS].filter(b => setup.seats.includes(b.id));
   return `<div id="kinds" class="soft">${a.map(b => `<p><b>${esc(b.name)}</b>: ${esc(b.text.replace(/\.$/, ''))}.</p>`).join('')}</div>`; };
-const people = () => setup.seats.filter(x => x === 'human').length;
-function seatCount(kind, n) { // so many people or bots: new ones sit down last, and the last leave first; at least two play
-  const a = setup.seats, of = x => (x === 'human') === (kind === 'human'), have = a.filter(of).length; n = Math.min(n, R.NAMES.length - a.length + have);
-  for (let k = have; k < n; k++) a.push(kind); for (let k = have; k > n; k--) a.splice(a.findLastIndex(of), 1);
-  while (a.length < 2) a.push('random');
+function seatCount(n) { // so many players: new ones are random bots, and the last leave first
+  const a = setup.seats; while (a.length < n) a.push('random'); a.length = n;
 }
 const setupBox = () => `<section><details id="new"><summary>New game</summary>
   <div class="row" role="group" aria-label="Kind of game" style="margin-bottom:8px">${btn('alone', 'With others', `data-v="" aria-pressed="${!setup.solo}"`)}${btn('alone', 'Single player', `data-v="1" aria-pressed="${!!setup.solo}"`)}</div>
-  ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `<label>People${num('nPeople', people(), 0, R.NAMES.length).replace('<input', '<input data-in="count" data-v="human"')}</label><label>Bots${num('nBots', setup.seats.length - people(), 0, R.NAMES.length).replace('<input', '<input data-in="count" data-v="random"')}</label>
+  ${setup.solo ? '<p>Join the cities with as little track as you can, and beat your best score.</p>' : `<label>Players${num('nPlayers', setup.seats.length, 2, R.NAMES.length).replace('<input', '<input data-in="count"')}</label>
   <div id="seats">${setup.seats.map((x, i) => `<label style="--c:var(--p${i})"><span><i></i>${R.NAMES[i]}</span><select id="seat${i}" data-in="seat" data-v="${i}" aria-describedby="kinds">${opts([['human', 'Person'], ['random', 'Random bot'], ...botList()], x)}</select></label>`).join('')}</div>${botTexts()}
   <label>Game seed ${num('gseed', setup.seed, 1, 999999).replace('<input', '<input data-in="gseed"')}</label>
   <label>Rules<select id="ruleset" data-in="ruleset" style="max-width:220px">${opts(Object.entries(R.RULESET_NAMES), setup.ruleset)}</select></label>`}
@@ -634,7 +638,7 @@ const clampN = (e, lo, hi) => { const v = Number(e.value); return Number.isFinit
 const IN = {
   soloFerry: (e, v) => soloAct(() => Solo.ferry(S, +v, e.checked)),
   look: e => setLook({ grid: e.checked }),
-  newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { setup.seats[v] = e.value; }, count: (e, v) => seatCount(v, clampN(e, 0, R.NAMES.length) | 0), gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; seedSet = true; },
+  newMap: e => { newMap = e.value; }, ruleset: e => { setup.ruleset = e.value; }, seat: (e, v) => { setup.seats[v] = e.value; }, count: e => seatCount(clampN(e, 2, R.NAMES.length) | 0), gseed: e => { setup.seed = clampN(e, 1, 999999) | 0; seedSet = true; },
   holdBots: e => { opt.holdBots = e.checked; }, delay: e => { opt.delay = +e.value; }, pen: e => { opt.pen = +e.value; },
   coords: e => { opt.coords = e.checked; }, costs: e => { opt.costs = e.checked; }, heat: e => { opt.heat = e.checked; },
   force: (e, v) => act(() => { S.force[v] = +e.value; return ''; }), coins: (e, v) => act(() => { S.players[v].coins = clampN(e, 0, 999) | 0; return ''; }), pink: (e, v) => act(() => { S.players[v].ink = clampN(e, 0, 99) | 0; return ''; }),
