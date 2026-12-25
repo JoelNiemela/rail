@@ -103,6 +103,9 @@ MAPS: {
   'North America': 'northAmerica', 'North America (large)': 'northAmerica', 'Canada': 'canada', 'United States': 'usa', 'Western USA': 'westUsa', 'Eastern USA': 'eastUsa', 'New England': 'newEngland', 'Kentucky and Tennessee': 'kentucky', 'Washington': 'washington', 'Mexico and the Caribbean': 'caribbean',
   'South America': 'southAmerica', 'South America (large)': 'southAmerica', 'Brazil': 'brazil',
   'Oceania': 'oceania', 'Australia': 'australia', 'New South Wales': 'newSouthWales', 'South-East Australia': 'southEastAustralia', 'Western Australia': 'westernAustralia', 'New Zealand': 'newZealand', 'Otago and Southland': 'otago',
-  'Canterbury': 'newZealand'
+  'Canterbury': 'newZealand',
+  'Thailand': 'southEastAsia',
+  'Victoria': 'southEastAustralia',
+  'Queensland': 'australia'
 }
 };
