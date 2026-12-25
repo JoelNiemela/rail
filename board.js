@@ -115,7 +115,7 @@ function drawBase(m, old) {
   const c = base.getContext('2d'), q = land(m, old), on = (_, r) => { const y = pad + s * (1 + 1.5 * r); return seen(0, y - s * 1.2 - 2, W, y + s * 1.2 + 2); }, rows = q.rows.filter(on);
   c.save(); clip(c); view(c); c.fillStyle = C.sheet; c.fillRect(tile.x, tile.y, tile.w + 1, tile.h + 1); c.translate(pad, pad); c.scale(s, s); c.lineCap = c.lineJoin = 'round';
   const fill = (p, ink) => { c.fillStyle = ink; c.fill(p); }, line = (p, ink, w) => { c.strokeStyle = ink; c.lineWidth = w; c.stroke(p); };
-  for (const p of rows) { fill(p.sea, C.sea); fill(p.hill, RAIL.hill); if (m.desert) fill(p.sand, RAIL.sand); c.lineJoin = 'miter'; line(p.grid, grid ? C.soft : C.grid, grid ? Math.max(1.2 / s, .06) : 1 / s); c.lineJoin = 'round'; }
+  for (const p of rows) { fill(p.sea, C.sea); fill(p.hill, RAIL.hill); if (m.desert) fill(p.sand, RAIL.sand); c.lineJoin = 'miter'; if (grid) c.globalAlpha = .7; line(p.grid, grid ? C.soft : C.grid, grid ? Math.max(1.2 / s, .06) : 1 / s); c.globalAlpha = 1; c.lineJoin = 'round'; }
   for (const p of rows) { // coast, then relief
     if (m.abroad) { c.globalAlpha = .3; fill(p.shade, C.soft); c.globalAlpha = 1; }
     line(p.wave, RAIL.line, .05); line(p.coast, RAIL.line, .12); line(p.hatch, RAIL.line, .06);
