@@ -4130,3 +4130,656 @@ Settings: `'western-europe': C(name='Western Europe', box=[-10,36,17,58.8], km=6
 | Sassari | 3167096 | 40.72586 | 8.55552 | 91895 | 1357 | 46 | 0.30 |
 | Ajaccio | 3038334 | 41.91886 | 8.73812 | 54364 | 1283 | 46 | 0.43 |
 | Venice | 3164603 | 45.43713 | 12.33265 | 51298 | 991 | 41 | 0.40 |
+
+## Earth (huge)
+
+205x102 hexes. Generated map, not an official sheet. 160 km from hex to hex at 35 degrees; plain cylindrical map, true at 35 degrees.
+
+Made with Natural Earth. Places: GeoNames (CC BY 4.0). Heights: Mapzen terrain tiles (SRTM, GMTED2010, ETOPO1 and others). River banks: © OpenStreetMap contributors (ODbL), openstreetmap.org/copyright.
+
+Hand corrections after generation (latitude, longitude): SINK [(58.1, 7.8), (55.61, -6.24), (59.35, 24.5), (59.35, 26.24), (59.35, 28.0), (59.35, 29.76), (46.0, 36.6), (8.27, -80.0), (21.98, 87.71), (3.29, 99.12), (48.14, -69.46), (49.38, -68.59), (49.38, -66.83), (48.14, -123.9), (13.26, 42.93), (12.01, 43.8), (28.21, 34.15), (25.71, 55.22), (25.71, 56.98), (-34.08, -57.17), (-54.02, -71.22), (-41.56, 174.63)]; RISE [(9.5, -80.9), (53.1, -4.5), (34.4, 33.3), (35.7, 25.4), (-9.2, 120.2), (-9.2, 123.7), (-9.2, 125.5), (-17.53, -149.57), (9.52, -77.37), (21.98, -77.37), (-6.68, 109.66), (-0.45, 121.07), (13.26, 121.95), (48.14, 143.02), (37.74, -25.67), (35.9, 14.5), (16.24, -61.53)]; HILL [(23.2, 120.5)]; MOVE {'Dhaka': (24.5, 91.3), 'Wellington': (-40.31, 175.51), 'Medan': (3.29, 97.37), 'Djibouti': (12.01, 42.05), 'Dubai': (24.47, 54.34)}; JOIN [(-9.6, 123.2, 1.1), (-7, 112.5, 1.6), (-8, 138.5, 1.5), (-1, -50, 3), (54.5, -64, 2.5)]; LINKS [(45.6, -61.4, 1.3), (33.5, 132, 1.6), (34.5, 135, 1.5), (41.3, 140.8, 1), (11.4, 124.1, 0.6), (-7, 113, 1), (56, -5.6, 1), (41, 29, 1.5), (40.2, 26.6, 1.2), (55.6, 12, 1.6)]; UNBLOCK ['11430_11636']; OPEN [(40.6, 9.2), (39.4, 9.2)]; AT {'Tallinn EE': (58.1, 25.36), 'Wellington NZ': (-40.31, 175.51), 'Picton NZ': (-41.56, 172.9), 'Holyhead GB': (53.1, -4.5), 'Newcastle upon Tyne GB': (54.4, -1.9), 'Suez EG': (29.45, 33.2)}; OUT ['San Antonio', 'Tyumen', 'Chiang Mai', 'Whitehorse', 'Magadan']; ADD [('Athens', 'Heraklion', 261745), ('Palermo', 'Cagliari', 2525473), ('Adana', 'Nicosia', 146268)]; NAMES {'Montreal': 'Montréal', 'Yùmén': 'Yumen'}; LINES {'Ohio': (40.44, -80.0)}; RIVER_ON ['9545_9749', '9544_9545', '9339_9545', '9339_9340', '7937_7938', '4153_4358', '4154_4358', '4154_4359', '4155_4359', '4155_4360', '4155_4156', '3950_4156', '3951_4156', '3951_4157', '3951_3952']; RIVER_OFF ['9545_9750', '7936_7937', '7937_8142'].
+
+Settings: `'earth-huge': C(name='Earth (huge)', box=[-170, -55.6, 190, 70.9], flat=35, km=40030.17 * 0.8191520443 / 205, serial=1, home='all', hills=.26, rivers=24, rivermax=30, rk=2, lakerank=2, river=['Amazonas', 'Nile', 'Congo', 'Mississippi', 'Missouri', 'Yangtze', 'Huang', 'Volga', 'Danube', 'Ganges', 'Brahmaputra', 'Indus', 'Mekong', 'Ob', 'Irtysh', 'Yenisey', 'Lena', 'Amur', 'Niger', 'Zambezi', 'Orinoco', 'Paraná', 'Mackenzie', 'Dnipro', 'Rhine', 'Euphrates', 'Tigris', 'Yukon', 'Orange', 'Murray', 'Darling', 'Colorado', 'Rio Grande', 'Columbia'], dry=[], by='CONTINENT', starts=['London'], two=99, near=.5, townland=.25, straits='all', course=OLD['earth'].get('course', []), rename={}, runs=[('Any city in Europe', ['London', 'Paris'])])}`
+
+Desert: the desert areas of Natural Earth, without town hexes, their neighbours and river banks. Straits without a bridge, tunnel or causeway cannot be built across.
+
+### Ferries
+
+"In sailing lists" means that a shipping line called at the two ports one after the other, in the timetables on the page given. The ferries marked "round" go round the edge of the board and need the wrap rule.
+
+| Ferry | Real ports | What it is | Source |
+|---|---|---|---|
+| Halifax–Glasgow | Halifax - Glasgow; by Greenock, the port below Glasgow | former steamer route, in sailing lists of 1929-1964 | https://www.timetableimages.com/maritime/images/cun.htm |
+| Québec–Glasgow | Quebec - Glasgow; by Greenock, the port below Glasgow | former steamer route, in sailing lists of 1953-1967 | https://www.timetableimages.com/maritime/images/cp.htm |
+| Halifax–Cobh | Halifax - Cobh | former steamer route, in sailing lists of 1934-1959 | https://www.timetableimages.com/maritime/images/cun.htm |
+| New York–Southampton | New York City - Southampton | liner Queen Mary 2, running | https://en.wikipedia.org/wiki/RMS_Queen_Mary_2 |
+| Norfolk–Le Havre | Norfolk - Le Havre | former steamer route, 1932-1937 | https://www.ggarchives.com/OT/SteamshipLines/BaltimoreMailLine.html |
+| New York–Gibraltar | New York City - Gibraltar | former steamer route, in sailing lists of 1910-1951 | https://www.timetableimages.com/maritime/images/ael.htm |
+| Boston–Ponta Delgada | Boston - Ponta Delgada; the Azores | former steamer route, in sailing lists of 1933-1938 | https://www.timetableimages.com/maritime/images/italia.htm |
+| Ponta Delgada–Lisbon | Ponta Delgada - Lisbon; the Azores | former steamer route, in sailing lists of 1933-1971 | https://www.timetableimages.com/maritime/images/italia.htm |
+| Havana–Vigo | Havana - Vigo | former steamer route, in sailing lists of 1925-1926 | https://www.timetableimages.com/maritime/images/cgt.htm |
+| Pointe-à-Pitre–Bordeaux | Pointe-a-Pitre - Bordeaux | former steamer route, in sailing lists of 1926-1933 | https://www.timetableimages.com/maritime/images/cgt.htm |
+| Caracas–Las Palmas | La Guaira - Santa Cruz de Tenerife | former steamer route, in sailing lists of 1953-1968 | https://www.timetableimages.com/maritime/images/ccn.htm |
+| Belém–Lisbon | Belem - Lisbon; Booth Line by Madeira | former steamer route, in sailing lists of 1926 | https://www.timetableimages.com/maritime/images/booth.htm |
+| Reykjavík–Edinburgh | Reykjavik - Edinburgh; Leith, the port of Edinburgh | former steamer route, in sailing lists of 1955-1965 | https://www.timetableimages.com/maritime/images/eimskip.htm |
+| Reykjavík–Copenhagen | Reykjavik - Copenhagen | former steamer route by Leith, in sailing lists of 1955 and 1965 | https://www.timetableimages.com/maritime/images/eimskip.htm |
+| Recife–Las Palmas | Recife - Las Palmas de Gran Canaria | former steamer route, in sailing lists of 1933-1953 | https://www.timetableimages.com/maritime/images/rml.htm |
+| Rio de Janeiro–Dakar | Rio de Janeiro - Dakar | former steamer route, in sailing lists of 1928-1955 | https://www.timetableimages.com/maritime/images/italia.htm |
+| Rio de Janeiro–Cape Town | Rio de Janeiro - Cape Town | former steamer route, in sailing lists of 1937-1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Buenos Aires–Cape Town | Buenos Aires - Cape Town | former steamer route, in sailing lists of 1937-1938 | https://www.timetableimages.com/maritime/images/osk.htm |
+| Port of Spain–Cape Town | Port of Spain - Cape Town | former steamer route, in sailing lists of 1935-1937 | https://www.timetableimages.com/maritime/images/farrell.htm |
+| New Orleans–Cape Town | New Orleans - Cape Town | former steamer route, in sailing lists of 1937 | https://www.timetableimages.com/maritime/images/farrell.htm |
+| New Orleans–Rio de Janeiro | New Orleans - Rio de Janeiro | former steamer route, in sailing lists of 1933-1950 | https://www.timetableimages.com/maritime/images/delta.htm |
+| New York–San Juan | New York City - San Juan | former steamer route, in sailing lists of 1923-1970 | https://www.timetableimages.com/maritime/images/porto.htm |
+| San Juan–Santo Domingo | San Juan - Santo Domingo | former steamer route, in sailing lists of 1953-1967 | https://www.timetableimages.com/maritime/images/cte.htm |
+| Pointe-à-Pitre–Fort-de-France | Pointe-a-Pitre - Fort-de-France | former steamer route, in sailing lists of 1930-1952 | https://www.timetableimages.com/maritime/images/cgt.htm |
+| Port of Spain–Caracas | Port of Spain - La Guaira | former steamer route, in sailing lists of 1907-1974 | https://www.timetableimages.com/maritime/images/alcoa.htm |
+| Port of Spain–Georgetown | Port of Spain - Georgetown | former steamer route, in sailing lists of 1936-1962 | https://www.timetableimages.com/maritime/images/alcoa.htm |
+| Fort-de-France–Port of Spain | Fort-de-France - Port of Spain | former steamer route, in sailing lists of 1926-1933 | https://www.timetableimages.com/maritime/images/cgt.htm |
+| Miami–Havana | Miami - Havana | former steamer route, 1934 to about 1960 | https://en.wikipedia.org/wiki/SS_Florida_(1931) |
+| New Orleans–Havana | New Orleans - Havana | former steamer route, in sailing lists of 1916-1953 | https://www.timetableimages.com/maritime/images/ufc.htm |
+| Mérida–Havana | Progreso - Havana | former steamer route, in timetables of 1916-1940 | https://www.timetableimages.com/maritime/images/cml.htm |
+| Santiago de Cuba–Kingston | Santiago de Cuba - Kingston | former steamer route, in sailing lists of 1922 | https://www.timetableimages.com/maritime/images/ufc.htm |
+| Santiago de Cuba–Santo Domingo | Santiago de Cuba - Santo Domingo | former steamer route, about 1891-1927 | https://cubamemorias.com/?p=8971 |
+| Kingston–Panama City | Kingston - Colon | former steamer route, in sailing lists of 1907-1964 | https://www.timetableimages.com/maritime/images/ufc.htm |
+| Santo Domingo–Caracas | Santo Domingo - La Guaira | former steamer route, in sailing lists of 1949-1967 | https://www.timetableimages.com/maritime/images/alcoa.htm |
+| Seattle–Anchorage | Seattle - Seward | former steamer route by Ketchikan and Juneau, in timetables of 1915-1954 | https://www.timetableimages.com/maritime/images/alaska.htm |
+| Los Angeles–Panama City | Los Angeles - Panama City; Balboa, the port of Panama City | former steamer route, in sailing lists of 1924-1973 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Panama City–Lima | Panama City - Callao; Balboa, the port of Panama City | former steamer route, in sailing lists of 1923-1963 | https://www.timetableimages.com/maritime/images/psn.htm |
+| Lima–Santiago | Callao - Valparaiso | former steamer route, in sailing lists of 1941-1978 | https://www.timetableimages.com/maritime/images/csav.htm |
+| Puerto Montt–Punta Arenas | Puerto Montt - Punta Arenas | former steamer route, in sailing lists of 1930-1936 | https://www.timetableimages.com/maritime/images/psn.htm |
+| North Sydney–Port aux Basques | North Sydney - Channel-Port aux Basques | ferry, running | https://en.wikipedia.org/wiki/Marine_Atlantic |
+| North Sydney–Placentia | North Sydney - Placentia | ferry, running in summer | https://en.wikipedia.org/wiki/Marine_Atlantic |
+| San Francisco–Honolulu | San Francisco - Honolulu | former steamer route, in sailing lists of 1911-1972 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Los Angeles–Honolulu | Los Angeles - Honolulu | former steamer route, in sailing lists of 1930-1972 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Vancouver–Honolulu | Vancouver - Honolulu | former steamer route, in sailing lists of 1926-1972 | https://www.timetableimages.com/maritime/images/po.htm |
+| San Francisco–Papeete | San Francisco - Papeete | former steamer route, in sailing lists of 1913-1934 | https://www.timetableimages.com/maritime/images/union.htm |
+| Panama City–Papeete | Panama City - Papeete; Balboa, the port of Panama City | former steamer route, in sailing lists of 1914 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Vancouver–Tokyo (round) | Vancouver - Yokohama | former steamer route, in sailing lists of 1928-1935 | https://www.timetableimages.com/maritime/images/bfl.htm |
+| Seattle–Tokyo (round) | Seattle - Yokohama | former steamer route, in sailing lists of 1912-1957 | https://www.timetableimages.com/maritime/images/nyk.htm |
+| San Francisco–Tokyo (round) | San Francisco - Yokohama | former steamer route, in sailing lists of 1935 | https://www.timetableimages.com/maritime/images/aml.htm |
+| Honolulu–Tokyo (round) | Honolulu - Yokohama | former steamer route, in sailing lists of 1923-1972 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Honolulu–Osaka (round) | Honolulu - Kobe | former steamer route, in sailing lists of 1924-1958 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Honolulu–Suva (round) | Honolulu - Suva | former steamer route, in sailing lists of 1926-1972 | https://www.timetableimages.com/maritime/images/cal.htm |
+| Papeete–Suva (round) | Papeete - Suva | former steamer route, in sailing lists of 1914 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Panama City–Suva (round) | Panama City - Suva | former steamer route, in sailing lists of 1937-1938 | https://www.timetableimages.com/maritime/images/nzs.htm |
+| Sydney–Auckland | Sydney - Auckland | former steamer route, in sailing lists of 1926-1974 | https://www.timetableimages.com/maritime/images/po.htm |
+| Sydney–Wellington | Sydney - Wellington | former steamer route, in sailing lists of 1913-1970 | https://www.timetableimages.com/maritime/images/union.htm |
+| Melbourne–Bluff | Melbourne - Bluff | former steamer route by Hobart, from 1882 for about 15 years | https://en.wikipedia.org/wiki/Horseshoe_run |
+| Wellington–Picton | Wellington - Picton | ferry, running | https://www.interislander.co.nz/ |
+| Wellington–Christchurch | Wellington - Lyttelton | former steamer route, in sailing lists of 1926-1970 | https://www.timetableimages.com/maritime/images/nzs.htm |
+| Auckland–Suva | Auckland - Suva | former steamer route, in sailing lists of 1926-1974 | https://www.timetableimages.com/maritime/images/po.htm |
+| Sydney–Hobart | Sydney - Hobart | former steamer route, in sailing lists of 1959-1971 | https://www.timetableimages.com/maritime/images/orient.htm |
+| Sydney–Suva | Sydney - Suva | former steamer route, in sailing lists of 1925-1970 | https://www.timetableimages.com/maritime/images/matson.htm |
+| Sydney–Nouméa | Sydney - Noumea | former steamer route, in sailing lists of 1914-1963 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Nouméa–Port Vila | Noumea - Port-Vila | former steamer route, in sailing lists of 1914-1938 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Port Vila–Suva | Port-Vila - Suva | former steamer route, in sailing lists of 1930 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Melbourne–Devonport | Melbourne - Devonport | ferry, 1985-2022, now from Geelong | https://en.wikipedia.org/wiki/Spirit_of_Tasmania |
+| Sydney–Honiara | Sydney - Honiara; Tulagi, the old capital, across the strait from Honiara | stands for Sydney-Tulagi, former steamer route, 1900 and 1910s | https://www.solomonencyclopaedia.net/biogs/E000321b.htm |
+| Townsville–Kokopo | Townsville - Kokopo; Rabaul, beside Kokopo | former steamer route, in sailing lists of 1936 | https://www.timetableimages.com/maritime/images/ea.htm |
+| Brisbane–Port Moresby | Brisbane - Port Moresby | former steamer route, in sailing lists of 1965-1972 | https://www.timetableimages.com/maritime/images/china.htm |
+| Lae–Kokopo | Lae - Kokopo | former steamer route by Salamaua, 1934 | https://pacificislandsmonthly.com/issues/1933-12-21-nla.obj-310934486.html |
+| Kokopo–Honiara | Kokopo - Honiara | stands for Rabaul-Tulagi, former steamer route, mid-1920s | https://press-files.anu.edu.au/downloads/press/n5664/html/ch02.xhtml |
+| Darwin–Surabaya | Darwin - Surabaya | former steamer route, in sailing lists of 1934-1935 | https://www.timetableimages.com/maritime/images/burns.htm |
+| Brisbane–Hong Kong | Brisbane - Hong Kong | former steamer route, in sailing lists of 1960-1968 | https://www.timetableimages.com/maritime/images/icsn.htm |
+| Brisbane–Manila | Brisbane - Manila | former steamer route, 1965 | https://www.timetableimages.com/maritime/images/ea.htm |
+| Brisbane–Tokyo | Brisbane - Yokohama | former steamer route, in sailing lists of 1965 | https://www.timetableimages.com/maritime/images/china.htm |
+| Perth–Singapore | Perth - Singapore; Fremantle, the port of Perth | former steamer route, in sailing lists of 1959-1977 | https://www.timetableimages.com/maritime/images/po.htm |
+| Perth–Colombo | Perth - Colombo | former steamer route, in sailing lists of 1914-1972 | https://www.timetableimages.com/maritime/images/orient.htm |
+| Perth–Port Louis | Perth - Port Louis | former steamer route, in sailing lists of 1968-1971 | https://www.timetableimages.com/maritime/images/chand.htm |
+| Perth–Durban | Perth - Durban | former steamer route, in sailing lists of 1927-1972 | https://www.timetableimages.com/maritime/images/shaw.htm |
+| Perth–Cape Town | Perth - Cape Town | former steamer route, in sailing lists of 1954-1974 | https://www.timetableimages.com/maritime/images/shaw.htm |
+| Adelaide–Cape Town | Adelaide - Cape Town | former steamer route, in sailing lists of no date | https://www.timetableimages.com/maritime/images/orient.htm |
+| Melbourne–Durban | Melbourne - Durban | former steamer route, in sailing lists of 1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Port Louis–Durban | Port Louis - Durban | former steamer route, in sailing lists of 1938-1970 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Port Louis–Mombasa | Port Louis - Mombasa | former steamer route, in sailing lists of 1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Port Louis–George Town | Port Louis - George Town | former steamer route, in sailing lists of 1966-1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Toamasina–Port Louis | Toamasina - Port Louis | former steamer route by Réunion, in sailing lists of 1914-1938 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Mahajanga–Dar es Salaam | Mahajanga - Dar es Salaam | former steamer route by the Comoros, in the timetable of 1930 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Antsiranana–Maputo | Antsiranana - Maputo | former steamer route by ports of Madagascar, in the timetable of 1914 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Durban–Colombo | Durban - Colombo | former steamer route, in sailing lists of 1937-1972 | https://www.timetableimages.com/maritime/images/osk.htm |
+| Mombasa–Mumbai | Mombasa - Mumbai | former steamer route, from 1947 | https://www.trains-worldexpresses.com/webships/600/627.htm |
+| Aden–Mombasa | Aden - Mombasa | former steamer route, in sailing lists of 1925-1962 | https://www.timetableimages.com/maritime/images/ucl.htm |
+| Aden–Mumbai | Aden - Mumbai | former steamer route, in sailing lists of 1926-1965 | https://www.timetableimages.com/maritime/images/po.htm |
+| Aden–Karachi | Aden - Karachi | former steamer route, in sailing lists of 1960-1966 | https://www.timetableimages.com/maritime/images/scindia.htm |
+| Aden–Colombo | Aden - Colombo | former steamer route, in sailing lists of 1914-1957 | https://www.timetableimages.com/maritime/images/triest.htm |
+| Djibouti–Aden | Djibouti - Aden | former steamer route, in sailing lists of 1914-1950 | https://www.timetableimages.com/maritime/images/kml.htm |
+| Port Sudan–Aden | Port Sudan - Aden | former steamer route, in sailing lists of 1925-1957 | https://www.timetableimages.com/maritime/images/ucl.htm |
+| Jeddah–Port Sudan | Jeddah - Port Sudan | former steamer route, in sailing lists of 1936-1950 | https://www.timetableimages.com/maritime/images/kml.htm |
+| Port Sudan–Suez | Port Sudan - Suez | former steamer route, in sailing lists of 1929-1957 | https://www.timetableimages.com/maritime/images/ucl.htm |
+| Mumbai–Muscat | Mumbai - Muscat | former steamer route by Karachi, 1947-1982 | https://en.wikipedia.org/wiki/MV_Dwarka |
+| Bandar Abbas–Dubai | Bandar Abbas - Dubai | stands for Bandar Abbas-Khor Fakkan, ferry, present state unclear | https://gulfnews.com/uae/new-ferry-service-links-uae-iran-1.396397 |
+| Nagapattinam–Jaffna | Nagapattinam - Jaffna | ferry since 2023, with pauses | https://www.dtnext.in/news/tamilnadu/passenger-ferry-service-between-nagapattinam-and-sri-lanka-to-resume-from-march-6 |
+| Colombo–George Town | Colombo - George Town | former steamer route, in sailing lists of 1912-1968 | https://www.timetableimages.com/maritime/images/po.htm |
+| Chennai–George Town | Chennai - George Town | former steamer route Madras-Penang, until 1985 | https://andamansaravanan.blogspot.com/2012/07/nostalgic-account-of-big-indian-ocean.html |
+| Kolkata–Yangon | Kolkata - Yangon | former steamer route, in sailing lists of 1959 | https://www.timetableimages.com/maritime/images/bi.htm |
+| Yangon–George Town | Yangon - George Town | former steamer route, in sailing lists of 1959 | https://www.timetableimages.com/maritime/images/bi.htm |
+| George Town–Medan | George Town - Medan | former ferry to Belawan, the port of Medan, years not found | https://www.travel-penang-malaysia.com/ferry-penang-medan.html |
+| Singapore–Jakarta | Singapore - Jakarta | former steamer route, in sailing lists of 1926-1938 | https://www.timetableimages.com/maritime/images/kpm.htm |
+| Bandar Lampung–Jakarta | Bandar Lampung - Jakarta | stands for Bakauheni-Merak, ferry, running | https://www.metrotvnews.com/read/NrWC8gjj-arus-balik-h2-91657-penumpang-menyeberang-dari-bakauheni-ke-merak |
+| Jakarta–Pontianak | Jakarta - Pontianak | passenger ship by Belitung, running | https://www.detik.com/kalimantan/bisnis/d-8083067/jadwal-km-kelimutu-september-2025-lintas-kalimantan-sumatera-dan-jawa |
+| Surabaya–Banjarmasin | Surabaya - Banjarmasin | ferry, running | https://www.metrotvnews.com/read/bD2Cwwxv-h-5-lebaran-2026-ribuan-pemudik-berlayar-dari-banjarmasin-ke-jawa |
+| Surabaya–Makassar | Surabaya - Makassar | passenger ship, running | https://www.metrotvnews.com/read/k8oCQz2J-jadwal-lengkap-km-labobar-juli-2026-simak-rute-dan-waktu-singgah-di-20-pelabuhan |
+| Balikpapan–Makassar | Balikpapan - Makassar | former steamer route, in sailing lists of 1929-1938 | https://www.timetableimages.com/maritime/images/jcjl.htm |
+| Manila–Makassar | Manila - Makassar | former steamer route, in sailing lists of 1929-1933 | https://www.timetableimages.com/maritime/images/jcjl.htm |
+| Makassar–Ambon | Makassar - Ambon | passenger ship by Bau-Bau, running | https://en.wikipedia.org/wiki/Pelni |
+| Makassar–Kupang | Makassar - Kupang | passenger ship by Maumere, running | https://en.wikipedia.org/wiki/Pelni |
+| Surabaya–Kupang | Surabaya - Kupang | passenger ship by Denpasar and Bima, running | https://en.wikipedia.org/wiki/Pelni |
+| Ambon–Sorong | Ambon - Sorong | passenger ship, running | https://en.wikipedia.org/wiki/Pelni |
+| Manado–Sorong | Bitung - Sorong; Bitung, the port of Manado | passenger ship by Ternate, running | https://en.wikipedia.org/wiki/Pelni |
+| Ambon–Merauke | Ambon - Merauke | passenger ship by Tual and Timika, running | https://en.wikipedia.org/wiki/Pelni |
+| Manado–Davao | Manado - Davao | former steamer route, in sailing lists of 1930 | https://www.timetableimages.com/maritime/images/nyk.htm |
+| Sandakan–Zamboanga | Sandakan - Zamboanga | ferry, irregular | https://newswav.com/article/zamboanga-sandakan-ferry-service-resumes-A2610_BOdv3f |
+| Cebu–Cagayan de Oro | Cebu City - Cagayan de Oro | ferry, running | https://pamasahe.com/posts/trans-asia-shipping-lines-releases-sailing-schedule-for-june-1-to-7-2026 |
+| Manila–Cebu | Manila - Cebu City | former steamer route, in sailing lists of 1938-1957 | https://www.timetableimages.com/maritime/images/aml.htm |
+| Manila–Davao | Manila - Davao | former steamer route, in sailing lists of 1926-1930 | https://www.timetableimages.com/maritime/images/nyk.htm |
+| Manila–Singapore | Manila - Singapore | former steamer route, in sailing lists of 1924-1968 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Saigon–Manila | Ho Chi Minh City - Manila | former steamer route, 1966 | https://lastoceanliners.com/schedule/messageries-maritimes?s=Cambodge~MES |
+| Hong Kong–Manila | Hong Kong - Manila | former steamer route, in sailing lists of 1912-1972 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Hong Kong–Taipei | Hong Kong - Keelung; Keelung, the port of Taipei | former steamer route, in sailing lists of 1922-1972 | https://www.timetableimages.com/maritime/images/ea.htm |
+| Xiamen–Taipei | Xiamen - Keelung | ferry, 2018 | https://www.cna.com.tw/news/acn/201802060430.aspx |
+| Beihai–Haikou | Beihai - Haikou | ferry, running | https://en.wikivoyage.org/wiki/Beihai |
+| Zhanjiang–Haikou | Zhanjiang - Haikou | train ferry, running | https://en.wikipedia.org/wiki/Guangdong%E2%80%93Hainan_railway |
+| Taipei–Naha | Keelung - Naha | former steamer route, in sailing lists of 1933 | https://www.timetableimages.com/maritime/images/osk.htm |
+| Hong Kong–Naha | Hong Kong - Naha | former steamer route, in sailing lists of 1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Busan–Naha | Busan - Naha | former steamer route, in sailing lists of 1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+| Busan–Fukuoka | Busan - Fukuoka | ferry, running | https://en.wikipedia.org/wiki/Camellia_Line |
+| Busan–Osaka | Busan - Osaka; Kobe, beside Osaka | former steamer route, in sailing lists of 1965-1968 | https://www.timetableimages.com/maritime/images/china.htm |
+| Shanghai–Osaka | Shanghai - Osaka | ferry, passenger service suspended in December 2025 | https://english.shanghai.gov.cn/en-Latest-WhatsNew/20250717/0e925af320c24c7794f02fe904d35b79.html |
+| Shanghai–Fukuoka | Shanghai - Nagasaki | former steamer route, in sailing lists of 1922-1938 | https://www.timetableimages.com/maritime/images/cp.htm |
+| Dalian–Osaka | Dalian - Osaka; Kobe, beside Osaka | former steamer route, in sailing lists of 1923-1929 | https://www.timetableimages.com/maritime/images/osk.htm |
+| Donghae–Sakaiminato | Donghae City - Sakaiminato | ferry, by a timetable of 2023 | https://koreakonsult.com/easternDreamCruise_eng.html |
+| Vladivostok–Donghae | Vladivostok - Donghae City | ferry, by a timetable of 2023 | https://koreakonsult.com/easternDreamCruise_eng.html |
+| Korsakov–Wakkanai | Korsakov - Wakkanai | ferry, 1923-1945 and to 2015, suspended since 2019 | https://en.wikipedia.org/wiki/Port_of_Wakkanai |
+| Vanino–Korsakov | Vanino - Kholmsk | train ferry, running | https://en.wikipedia.org/wiki/Vanino%E2%80%93Kholmsk_train_ferry |
+| Vladivostok–Petropavlovsk | Vladivostok - Petropavlovsk-Kamchatsky | former Soviet passenger line, years not found | https://www.vokrugsveta.ru/travels/zhiteli-kamchatki-s-teplotoi-vspominayut-te-vremena-na-dalnem-vostoke-rossii-vozobnovlyayut-sovetskie-kruizy-id6507016/ |
+| London–Calais | Dover - Calais | ferry, running | https://en.wikipedia.org/wiki/Port_of_Dover |
+| Dublin–Holyhead | Dublin - Holyhead | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/dublin-holyhead |
+| Cobh–Roscoff | Cork - Roscoff | ferry, running, March to November | https://www.ferryhopper.com/en/ferry-routes/direct/cork-roscoff |
+| Newcastle–Bergen | Newcastle upon Tyne - Bergen | former steamer route, in sailing lists of 1936-1954 | https://www.timetableimages.com/maritime/images/bergen.htm |
+| Newcastle–Amsterdam | Newcastle upon Tyne - IJmuiden | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/newcastle-amsterdam |
+| Copenhagen–Oslo | Copenhagen - Oslo | ferry, running | https://gonordiccruiseline.com/preparing-for-your-trip/sailing-schedule/ |
+| Gdańsk–Stockholm | Gdansk - Nynäshamn | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/nynashamn-gdansk |
+| Stockholm–Riga | Stockholm - Riga | ferry, last sailing in 2020 | https://www.ferryhopper.com/en/ferry-routes/direct/stockholm-riga |
+| Stockholm–Helsinki | Stockholm - Helsinki | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/stockholm-helsinki |
+| Helsinki–Tallinn | Helsinki - Tallinn | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/tallinn-helsinki |
+| Marseille–Algiers | Marseille - Algiers | ferry, running | https://www.ferryhopper.com/fr/ferry-routes/direct/marseille-algiers |
+| Marseille–Tunis | Marseille - Tunis | former steamer route, in sailing lists of 1927-1968 | https://www.timetableimages.com/maritime/images/cgt.htm |
+| Marseille–Alexandria | Marseille - Alexandria | former steamer route, in sailing lists of 1914-1950 | https://www.timetableimages.com/maritime/images/mm.htm |
+| Barcelona–Rome | Barcelona - Civitavecchia | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/barcelona-civitavecchia |
+| Rome–Cagliari | Civitavecchia - Cagliari; Civitavecchia, the port of Rome | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/civitavecchia-cagliari |
+| Cagliari–Palermo | Cagliari - Palermo | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/cagliari-palermo |
+| Athens–Heraklion | Piraeus - Irakleion; Piraeus, the port of Athens | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/athens-to-heraklion |
+| Athens–Nicosia | Piraeus - Larnaca; Larnaca, the port of Nicosia | former steamer route, in sailing lists of 1983-1989 | https://www.timetableimages.com/maritime/images/black.htm |
+| Tel Aviv–Nicosia | Haifa - Larnaca; Haifa for Tel Aviv, Larnaca for Nicosia | former steamer route, in sailing lists of 1936-1962 | https://www.timetableimages.com/maritime/images/tml.htm |
+| Naples–Palermo | Naples - Palermo | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/ferry-naples-palermo-traghetti |
+| Naples–Alexandria | Naples - Alexandria | former steamer route, in sailing lists of 1924-1968 | https://www.timetableimages.com/maritime/images/apl.htm |
+| Valletta–Tripoli | Valletta - Tripoli | former steamer route, in sailing lists of 1936 | https://www.timetableimages.com/maritime/images/tirren.htm |
+| Siracusa–Valletta | Siracusa - Valletta | former steamer route, in sailing lists of 1936 | https://www.timetableimages.com/maritime/images/tirren.htm |
+| Athens–Alexandria | Piraeus - Alexandria | former steamer route, in sailing lists of 1930-1969 | https://www.timetableimages.com/maritime/images/adria.htm |
+| Athens–Izmir | Piraeus - Izmir | former steamer route, in sailing lists of 1930-1974 | https://www.timetableimages.com/maritime/images/tml.htm |
+| Bari–Durrës | Bari - Durres | ferry, running | https://www.ferryhopper.com/en/ferry-routes/direct/bari-durres |
+| Gibraltar–Tangier | Gibraltar - Tangier | former steamer route, in sailing lists of 1937-1966 | https://www.timetableimages.com/maritime/images/ucl.htm |
+| Casablanca–Las Palmas | Casablanca - Las Palmas de Gran Canaria | former steamer route, in sailing lists of 1938-1966 | https://www.timetableimages.com/maritime/images/frais.htm |
+| Casablanca–Dakar | Casablanca - Dakar | former steamer route, in sailing lists of 1937-1972 | https://www.timetableimages.com/maritime/images/frais.htm |
+| Odesa–Constanța | Odesa - Constanta | former steamer route, in sailing lists of 1965-1969 | https://www.timetableimages.com/maritime/images/black.htm |
+| Baku–Türkmenbaşy | Baku - Turkmenbasy | ferry from the port of Alat, running | https://www.trend.az/business/4210586.html |
+| Abidjan–Pointe-Noire | Abidjan - Pointe-Noire | former steamer route, in sailing lists of 1966 | https://www.timetableimages.com/maritime/images/ncp.htm |
+| Lagos–Cape Town | Lagos - Cape Town | former steamer route, in sailing lists of 1968 | https://www.timetableimages.com/maritime/images/ril.htm |
+
+### Towns
+
+| Town | GeoNames | Lat | Lon | Population | Hex | Number |
+|---|---|---|---|---|---|---|
+| Anchorage | 5879400 | 61.21806 | -149.90028 | 289600 | 1651 | 1 |
+| Fairbanks | 5861897 | 64.83778 | -147.71639 | 32325 | 1037 | 2 |
+| Prince George | 6113365 | 53.9166 | -122.75301 | 78943 | 2691 | 3 |
+| Vancouver | 6173331 | 49.24966 | -123.11934 | 662248 | 3511 | 4 |
+| Seattle | 5809844 | 47.60621 | -122.33207 | 780995 | 3717 | 5 |
+| Boise | 5586437 | 43.6135 | -116.20345 | 235684 | 4540 | 6 |
+| San Francisco | 5391959 | 37.77493 | -122.41942 | 827526 | 5357 | 7 |
+| Los Angeles | 5368361 | 34.05223 | -118.24368 | 3820914 | 5974 | 8 |
+| Phoenix | 5308655 | 33.44838 | -112.07404 | 1650070 | 6183 | 9 |
+| Salt Lake City | 5780993 | 40.76078 | -111.89105 | 215548 | 4953 | 10 |
+| Denver | 5419384 | 39.73915 | -104.9847 | 729019 | 5161 | 11 |
+| El Paso | 5520993 | 31.75872 | -106.48693 | 678815 | 6390 | 12 |
+| Dallas | 4684888 | 32.78306 | -96.80667 | 1326087 | 6191 | 13 |
+| Houston | 4699066 | 29.76328 | -95.36327 | 2314157 | 6807 | 14 |
+| New Orleans | 4335045 | 29.95465 | -90.07507 | 362701 | 6810 | 15 |
+| Memphis | 4641239 | 35.14953 | -90.04898 | 633104 | 5785 | 16 |
+| Kansas City | 4393217 | 39.09973 | -94.57857 | 475378 | 5167 | 17 |
+| Rapid City | 5768233 | 44.08054 | -103.23101 | 73569 | 4342 | 18 |
+| Billings | 5640350 | 45.78329 | -108.50069 | 117116 | 4135 | 19 |
+| Calgary | 5913490 | 51.05011 | -114.08529 | 1306784 | 3312 | 20 |
+| Edmonton | 5946768 | 53.55014 | -113.46871 | 1010899 | 2902 | 21 |
+| Yellowknife | 6185377 | 62.45411 | -114.37248 | 20340 | 1261 | 22 |
+| Saskatoon | 6141256 | 52.13238 | -106.66892 | 266141 | 3110 | 23 |
+| Winnipeg | 6183235 | 49.8844 | -97.14704 | 749607 | 3526 | 24 |
+| Fargo | 5059163 | 46.87719 | -96.7898 | 118523 | 3936 | 25 |
+| Minneapolis | 5037649 | 44.97997 | -93.26384 | 410939 | 4348 | 26 |
+| Chicago | 4887398 | 41.85003 | -87.65005 | 2664452 | 4761 | 27 |
+| St. Louis | 4407066 | 38.62727 | -90.19789 | 279695 | 5375 | 28 |
+| Cincinnati | 4508722 | 39.12711 | -84.51439 | 311097 | 5173 | 29 |
+| Atlanta | 4180439 | 33.749 | -84.38798 | 510823 | 5993 | 30 |
+| Jacksonville | 4160021 | 30.33218 | -81.65565 | 1009833 | 6610 | 31 |
+| Miami | 4164138 | 25.77427 | -80.19366 | 487014 | 7431 | 32 |
+| Washington | 4140963 | 38.89511 | -77.03637 | 689545 | 5177 | 33 |
+| New York | 5128581 | 40.71427 | -74.00597 | 8804190 | 4974 | 34 |
+| Boston | 4930956 | 42.35843 | -71.05977 | 653833 | 4771 | 35 |
+| Detroit | 4990729 | 42.33143 | -83.04575 | 645705 | 4764 | 36 |
+| Toronto | 6167865 | 43.65333 | -79.38389 | 2794356 | 4561 | 37 |
+| Timmins | 6166739 | 48.46686 | -81.33312 | 41788 | 3740 | 38 |
+| Thunder Bay | 6166142 | 48.38202 | -89.25018 | 108843 | 3736 | 39 |
+| Churchill | 5922111 | 58.76811 | -94.16674 | 899 | 2093 | 40 |
+| Montréal | 6077243 | 45.50884 | -73.58781 | 1762949 | 4155 | 41 |
+| Sept-Îles | 6144312 | 50.20011 | -66.38208 | 28534 | 3339 | 42 |
+| Halifax | 6324729 | 44.64269 | -63.57688 | 471559 | 4365 | 43 |
+| St. John's | 6324733 | 47.56494 | -52.70931 | 110525 | 3961 | 44 |
+| Honolulu | 5856195 | 21.30694 | -157.85833 | 350964 | 8001 | 45 |
+| Hermosillo | 4004898 | 29.08874 | -110.96677 | 812229 | 6798 | 46 |
+| La Paz (Mexico) | 4000900 | 24.14231 | -110.31316 | 250141 | 7618 | 47 |
+| Chihuahua | 4014338 | 28.63528 | -106.08889 | 925762 | 7006 | 48 |
+| Monterrey | 3995465 | 25.68435 | -100.31721 | 1135512 | 7419 | 49 |
+| Mazatlán | 3996322 | 23.22163 | -106.41885 | 381583 | 7826 | 50 |
+| Guadalajara | 4005539 | 20.67738 | -103.34749 | 1385629 | 8238 | 51 |
+| Mexico City | 3530597 | 19.42847 | -99.12766 | 12294193 | 8445 | 52 |
+| Villahermosa | 3514670 | 17.98625 | -92.93928 | 353577 | 8654 | 53 |
+| Mérida | 3523349 | 20.967 | -89.62318 | 1201000 | 8246 | 54 |
+| Guatemala City | 3598132 | 14.64072 | -90.51327 | 994938 | 9270 | 55 |
+| Managua | 3617763 | 12.13282 | -86.2504 | 973087 | 9682 | 56 |
+| Panama City | 3703443 | 8.9936 | -79.51973 | 408168 | 10096 | 57 |
+| Kingston | 3489854 | 17.99702 | -76.79358 | 937700 | 8663 | 58 |
+| Havana | 3553478 | 23.13302 | -82.38304 | 2163824 | 7840 | 59 |
+| Santiago de Cuba | 3536729 | 20.02287 | -75.82171 | 555865 | 8253 | 60 |
+| Santo Domingo | 3492908 | 18.47186 | -69.89232 | 2201941 | 8667 | 61 |
+| San Juan | 4568127 | 18.46633 | -66.10572 | 418140 | 8669 | 62 |
+| Fort-de-France | 3570675 | 14.60365 | -61.07418 | 89995 | 9286 | 63 |
+| Port of Spain | 3573890 | 10.66668 | -61.51889 | 49031 | 9902 | 64 |
+| Caracas | 3646738 | 10.48801 | -66.87919 | 3000000 | 9898 | 65 |
+| Barranquilla | 3689147 | 10.96854 | -74.78132 | 1206319 | 9894 | 66 |
+| Medellín | 3674962 | 6.245 | -75.57151 | 1999979 | 10508 | 67 |
+| Bogotá | 3688689 | 4.60971 | -74.08175 | 7674366 | 10919 | 68 |
+| Quito | 3652462 | -0.22985 | -78.52495 | 2781641 | 11736 | 69 |
+| Trujillo | 3691175 | -8.11599 | -79.02998 | 1067700 | 12966 | 70 |
+| Lima | 3936456 | -12.04318 | -77.02824 | 7737002 | 13583 | 71 |
+| Arequipa | 3947322 | -16.39899 | -71.53747 | 1195700 | 14406 | 72 |
+| Iquitos | 3696183 | -3.74814 | -73.2529 | 377609 | 12355 | 73 |
+| Rio Branco | 3662574 | -9.97472 | -67.81 | 419452 | 13382 | 74 |
+| Porto Velho | 3662762 | -8.76194 | -63.90389 | 548952 | 13180 | 75 |
+| Manaus | 3663517 | -3.10194 | -60.025 | 2219580 | 12157 | 76 |
+| Boa Vista | 3664980 | 2.81972 | -60.67333 | 419652 | 11132 | 77 |
+| Ciudad Guayana | 3645528 | 8.35122 | -62.64102 | 978202 | 10311 | 78 |
+| Georgetown | 3378644 | 6.80448 | -58.15527 | 235017 | 10518 | 79 |
+| Cayenne | 3382160 | 4.9381 | -52.33455 | 61550 | 10931 | 80 |
+| Belém | 3405870 | -1.45583 | -48.50444 | 1499641 | 11959 | 81 |
+| Santarém | 3389353 | -2.44306 | -54.70833 | 360871 | 12160 | 82 |
+| São Luís | 3388368 | -2.52972 | -44.30278 | 917237 | 12166 | 83 |
+| Fortaleza | 3399415 | -3.71722 | -38.54306 | 2400000 | 12375 | 84 |
+| Recife | 3390760 | -8.05389 | -34.88111 | 1653461 | 12991 | 85 |
+| Salvador | 3450554 | -12.97563 | -38.49096 | 2711840 | 13809 | 86 |
+| Palmas | 3474574 | -10.16745 | -48.32766 | 306296 | 13394 | 87 |
+| Brasília | 3469058 | -15.77972 | -47.92972 | 2207718 | 14214 | 88 |
+| Belo Horizonte | 3470127 | -19.92083 | -43.93778 | 2721564 | 15036 | 89 |
+| Rio de Janeiro | 3451190 | -22.90642 | -43.18223 | 6747815 | 15446 | 90 |
+| São Paulo | 3448439 | -23.5475 | -46.63611 | 12400232 | 15650 | 91 |
+| Porto Alegre | 3452925 | -30.03283 | -51.23019 | 1488252 | 16672 | 92 |
+| Campo Grande | 3467747 | -20.44278 | -54.64639 | 906092 | 15030 | 93 |
+| Cuiabá | 3465038 | -15.59611 | -56.09667 | 618124 | 14209 | 94 |
+| Santa Cruz | 3904906 | -17.78629 | -63.18117 | 1831434 | 14615 | 95 |
+| La Paz | 3911925 | -16.5 | -68.15 | 2004652 | 14408 | 96 |
+| Antofagasta | 3899539 | -23.65094 | -70.39752 | 401096 | 15431 | 97 |
+| Salta | 3838233 | -24.80645 | -65.41999 | 520683 | 15844 | 98 |
+| Asunción | 3439389 | -25.28646 | -57.647 | 1482200 | 15848 | 99 |
+| Córdoba | 3860259 | -31.40648 | -64.18853 | 2106734 | 16870 | 100 |
+| Buenos Aires | 3435910 | -34.61315 | -58.37723 | 2891082 | 17283 | 101 |
+| Bahía Blanca | 3865086 | -38.7176 | -62.26545 | 299101 | 18101 | 102 |
+| Neuquén | 3843123 | -38.95078 | -68.0592 | 231198 | 18098 | 103 |
+| Santiago | 3871336 | -33.45694 | -70.64827 | 4837295 | 17071 | 104 |
+| Concepción | 3893894 | -36.82699 | -73.04977 | 223574 | 17685 | 105 |
+| Puerto Montt | 3874960 | -41.4693 | -72.94237 | 245902 | 18505 | 106 |
+| Comodoro Rivadavia | 3860443 | -45.86256 | -67.494 | 140850 | 19328 | 107 |
+| Punta Arenas | 3874787 | -53.16282 | -70.90922 | 117430 | 20351 | 108 |
+| Reykjavík | 3413829 | 64.13548 | -21.89541 | 118918 | 1109 | 109 |
+| Dublin | 2964574 | 53.33306 | -6.24889 | 1024027 | 2963 | 110 |
+| Glasgow | 2648579 | 55.86515 | -4.25763 | 626410 | 2554 | 111 |
+| London | 2643743 | 51.50853 | -0.12574 | 8961989 | 3171 | 112 |
+| Paris | 2988507 | 48.85341 | 2.3488 | 2138551 | 3788 | 113 |
+| Bordeaux | 3031582 | 44.84124 | -0.58046 | 265328 | 4401 | 114 |
+| Lisbon | 2267057 | 38.72509 | -9.1498 | 517802 | 5216 | 115 |
+| Madrid | 3117735 | 40.4165 | -3.70256 | 3255944 | 5014 | 116 |
+| Barcelona | 3128760 | 41.38879 | 2.15899 | 1686208 | 4812 | 117 |
+| Marseille | 2995469 | 43.29695 | 5.38107 | 877215 | 4610 | 118 |
+| Milan | 3173435 | 45.46427 | 9.18951 | 1371498 | 4202 | 119 |
+| Rome | 3169070 | 41.89193 | 12.51133 | 2318895 | 4818 | 120 |
+| Palermo | 2523920 | 38.1166 | 13.3636 | 648260 | 5434 | 121 |
+| Cagliari | 2525473 | 39.23054 | 9.11917 | 149257 | 5226 | 122 |
+| Athens | 264371 | 37.98376 | 23.72784 | 664046 | 5440 | 123 |
+| Heraklion | 261745 | 35.32787 | 25.14341 | 137154 | 5851 | 124 |
+| Sofia | 727011 | 42.69751 | 23.32415 | 1152556 | 4620 | 125 |
+| Bucharest | 683506 | 44.43225 | 26.10626 | 1877155 | 4416 | 126 |
+| Belgrade | 792680 | 44.80401 | 20.46513 | 1273651 | 4413 | 127 |
+| Vienna | 2761369 | 48.20849 | 16.37208 | 1691468 | 3796 | 128 |
+| Munich | 2867714 | 48.13743 | 11.57549 | 1505005 | 3793 | 129 |
+| Amsterdam | 2759794 | 52.37403 | 4.88969 | 741636 | 3174 | 130 |
+| Berlin | 2950159 | 52.52437 | 13.41053 | 3426354 | 2974 | 131 |
+| Warsaw | 756135 | 52.22977 | 21.01178 | 1702139 | 3183 | 132 |
+| Copenhagen | 2618425 | 55.67594 | 12.56553 | 1153615 | 2564 | 133 |
+| Bergen | 3161732 | 60.39299 | 5.32415 | 294029 | 1740 | 134 |
+| Oslo | 3143244 | 59.91273 | 10.74609 | 1082575 | 1947 | 135 |
+| Stockholm | 2673730 | 59.32938 | 18.06871 | 1515017 | 1951 | 136 |
+| Trondheim | 3133880 | 63.43049 | 10.39506 | 216518 | 1332 | 137 |
+| Luleå | 604490 | 65.58415 | 22.15465 | 77832 | 929 | 138 |
+| Tromsø | 3133895 | 69.6489 | 18.95508 | 41915 | 312 | 139 |
+| Murmansk | 524305 | 68.96778 | 33.09922 | 295374 | 320 | 140 |
+| Helsinki | 658225 | 60.16952 | 24.93545 | 658864 | 1751 | 141 |
+| Riga | 456172 | 56.946 | 24.10589 | 742572 | 2365 | 142 |
+| Minsk | 625144 | 53.90019 | 27.56653 | 1742124 | 2777 | 143 |
+| Kyiv | 703448 | 50.45466 | 30.5238 | 2952301 | 3394 | 144 |
+| Odesa | 698740 | 46.48572 | 30.74383 | 907000 | 4009 | 145 |
+| Kharkiv | 706483 | 49.98177 | 36.25475 | 1421125 | 3397 | 146 |
+| Moscow | 524901 | 55.75204 | 37.61781 | 10381222 | 2578 | 147 |
+| St Petersburg | 498817 | 59.93863 | 30.31413 | 5351935 | 1754 | 148 |
+| Arkhangelsk | 581049 | 64.5461 | 40.55183 | 349742 | 1144 | 149 |
+| Nizhny Novgorod | 520555 | 56.32867 | 44.00205 | 1259013 | 2376 | 150 |
+| Rostov | 501175 | 47.21997 | 39.70769 | 1130305 | 4014 | 151 |
+| Volgograd | 472757 | 48.71378 | 44.4976 | 1013533 | 3812 | 152 |
+| Kazan | 551487 | 55.78874 | 49.12214 | 1243500 | 2585 | 153 |
+| Perm | 511196 | 58.01046 | 56.25017 | 982419 | 2179 | 154 |
+| Ukhta | 479411 | 63.56904 | 53.69141 | 102187 | 1357 | 155 |
+| Vorkuta | 1486910 | 67.50867 | 64.0667 | 80039 | 543 | 156 |
+| Tangier | 2530335 | 35.76727 | -5.79975 | 1035141 | 5833 | 157 |
+| Casablanca | 2553604 | 33.58831 | -7.61138 | 3665954 | 6242 | 158 |
+| Agadir | 2561668 | 30.42018 | -9.59815 | 698310 | 6651 | 159 |
+| Las Palmas | 2515270 | 28.10178 | -15.41573 | 383516 | 7058 | 160 |
+| Nouakchott | 2377450 | 18.08581 | -15.9785 | 1184530 | 8698 | 161 |
+| Dakar | 2253354 | 14.6937 | -17.44406 | 2646503 | 9312 | 162 |
+| Conakry | 2422465 | 9.53795 | -13.67729 | 1928389 | 10133 | 163 |
+| Monrovia | 2274895 | 6.30054 | -10.7969 | 1542549 | 10545 | 164 |
+| Abidjan | 2293538 | 5.35444 | -4.00167 | 6321017 | 10754 | 165 |
+| Bamako | 2460596 | 12.60915 | -7.97522 | 4227569 | 9522 | 166 |
+| Ouagadougou | 2357048 | 12.36566 | -1.53388 | 2415266 | 9730 | 167 |
+| Accra | 2306104 | 5.55602 | -0.1969 | 1963264 | 10756 | 168 |
+| Lagos | 2332459 | 6.45407 | 3.39467 | 15388000 | 10553 | 169 |
+| Kano | 2335204 | 12.00012 | 8.51672 | 4910000 | 9736 | 170 |
+| Niamey | 2440485 | 13.51366 | 2.1098 | 1323691 | 9528 | 171 |
+| Timbuktu | 2449067 | 16.77348 | -3.00742 | 84208 | 8909 | 172 |
+| Agadez | 2448085 | 16.97333 | 7.99111 | 149549 | 8916 | 173 |
+| Tamanghasset | 2478216 | 22.785 | 5.52278 | 81752 | 7890 | 174 |
+| In Salah | 6930641 | 27.19678 | 2.47913 | 32518 | 7272 | 175 |
+| Algiers | 2507480 | 36.73225 | 3.08746 | 2364230 | 5633 | 176 |
+| Tunis | 2464470 | 36.81897 | 10.16579 | 693210 | 5637 | 177 |
+| Tripoli | 2210247 | 32.88743 | 13.18733 | 1302947 | 6459 | 178 |
+| Sabha | 2212775 | 27.03766 | 14.42832 | 149329 | 7279 | 179 |
+| Benghazi | 88319 | 32.11486 | 20.06859 | 757490 | 6463 | 180 |
+| Cairo | 360630 | 30.06263 | 31.24967 | 9606916 | 6879 | 181 |
+| Aswan | 359792 | 24.09082 | 32.89942 | 379774 | 7700 | 182 |
+| Port Sudan | 377039 | 19.61745 | 37.21644 | 489725 | 8522 | 183 |
+| Khartoum | 379252 | 15.55177 | 32.53241 | 1974647 | 9135 | 184 |
+| El Fasher | 379555 | 13.62793 | 25.34936 | 252609 | 9541 | 185 |
+| Juba | 373303 | 4.85165 | 31.58247 | 450000 | 10979 | 186 |
+| Addis Ababa | 344979 | 9.02497 | 38.74689 | 3860000 | 10163 | 187 |
+| Djibouti | 223817 | 11.58901 | 43.14503 | 626512 | 9755 | 188 |
+| Mogadishu | 53654 | 2.03711 | 45.34375 | 2587183 | 11397 | 189 |
+| Asmara | 343300 | 15.33805 | 38.93184 | 563930 | 9139 | 190 |
+| N'Djamena | 2427123 | 12.10672 | 15.0444 | 1359526 | 9740 | 191 |
+| Bangui | 2389853 | 4.36122 | 18.55496 | 812407 | 10972 | 192 |
+| Yaoundé | 2220957 | 3.86667 | 11.51667 | 1299369 | 11173 | 193 |
+| Libreville | 2399697 | 0.39241 | 9.45356 | 846090 | 11582 | 194 |
+| Pointe-Noire | 2255414 | -4.77609 | 11.86352 | 1032000 | 12608 | 195 |
+| Kinshasa | 2314302 | -4.32758 | 15.31357 | 16000000 | 12405 | 196 |
+| Kisangani | 212730 | 0.51528 | 25.19099 | 1602144 | 11591 | 197 |
+| Kananga | 214481 | -5.89624 | 22.41659 | 1271704 | 12614 | 198 |
+| Kampala | 232422 | 0.31628 | 32.58219 | 1680600 | 11595 | 199 |
+| Nairobi | 184745 | -1.28333 | 36.81667 | 4397073 | 12008 | 200 |
+| Mombasa | 186301 | -4.05466 | 39.66359 | 1208333 | 12419 | 201 |
+| Dar es Salaam | 160263 | -6.82349 | 39.26951 | 5383728 | 12829 | 202 |
+| Mwanza | 152224 | -2.51667 | 32.9 | 1104521 | 12210 | 203 |
+| Mbeya | 154380 | -8.9 | 33.45 | 541603 | 13236 | 204 |
+| Lubumbashi | 922704 | -11.66089 | 27.47938 | 2221925 | 13642 | 205 |
+| Luanda | 2240449 | -8.83682 | 13.23432 | 2776168 | 13224 | 206 |
+| Huambo | 3348313 | -12.77611 | 15.73917 | 595304 | 13840 | 207 |
+| Windhoek | 3352136 | -22.55941 | 17.08323 | 386219 | 15481 | 208 |
+| Keetmanshoop | 3356264 | -26.57654 | 18.13359 | 23049 | 16097 | 209 |
+| Cape Town | 3369157 | -33.92584 | 18.42322 | 4772846 | 17327 | 210 |
+| Gqeberha | 964420 | -33.96109 | 25.61494 | 1050078 | 17331 | 211 |
+| Durban | 1007311 | -29.8579 | 31.0292 | 3338026 | 16514 | 212 |
+| Johannesburg | 993800 | -26.20227 | 28.04363 | 9418183 | 16103 | 213 |
+| Kimberley | 990930 | -28.73226 | 24.76232 | 142089 | 16511 | 214 |
+| Maun | 933366 | -19.98333 | 23.41667 | 85350 | 15074 | 215 |
+| Lusaka | 909137 | -15.40669 | 28.28713 | 2212301 | 14257 | 216 |
+| Harare | 890299 | -17.82772 | 31.05337 | 1542813 | 14669 | 217 |
+| Bulawayo | 894701 | -20.15 | 28.58333 | 665952 | 15077 | 218 |
+| Maputo | 1040652 | -25.96553 | 32.58322 | 1254837 | 16105 | 219 |
+| Beira | 1052373 | -19.84361 | 34.83889 | 687764 | 15081 | 220 |
+| Blantyre | 931755 | -15.78499 | 35.00854 | 902588 | 14261 | 221 |
+| Nampula | 1033356 | -15.11646 | 39.2666 | 770379 | 14263 | 222 |
+| Antsiranana | 1069129 | -12.31732 | 49.29188 | 136959 | 13859 | 223 |
+| Mahajanga | 1062663 | -15.71667 | 46.31667 | 260556 | 14268 | 224 |
+| Antananarivo | 1070940 | -18.91368 | 47.53613 | 1349501 | 14884 | 225 |
+| Toliara | 1055429 | -23.35 | 43.66667 | 178725 | 15496 | 226 |
+| Port Louis | 934154 | -20.16194 | 57.49889 | 155226 | 15094 | 227 |
+| Istanbul | 745044 | 41.01384 | 28.94966 | 15701602 | 5033 | 228 |
+| Izmir | 311046 | 38.41273 | 27.13838 | 2938292 | 5442 | 229 |
+| Ankara | 323786 | 39.91987 | 32.85427 | 3517182 | 5240 | 230 |
+| Adana | 325363 | 36.98615 | 35.32531 | 1816750 | 5651 | 231 |
+| Nicosia | 146268 | 35.17284 | 33.35397 | 200452 | 6060 | 232 |
+| Tbilisi | 611717 | 41.69143 | 44.83412 | 1331485 | 4837 | 233 |
+| Baku | 587084 | 40.37767 | 49.89201 | 2351300 | 5249 | 234 |
+| Tabriz | 113646 | 38.08 | 46.2919 | 1424641 | 5453 | 235 |
+| Mosul | 99072 | 36.335 | 43.11889 | 1683000 | 5861 | 236 |
+| Tel Aviv | 293397 | 32.08088 | 34.78057 | 432892 | 6471 | 237 |
+| Tabuk | 101628 | 28.3998 | 36.57151 | 667000 | 7087 | 238 |
+| Medina | 109223 | 24.46861 | 39.61417 | 1300000 | 7704 | 239 |
+| Jeddah | 105343 | 21.49012 | 39.18624 | 4697000 | 8319 | 240 |
+| Sanaa | 71137 | 15.35452 | 44.20646 | 1937451 | 9142 | 241 |
+| Aden | 415189 | 12.77957 | 45.03852 | 1079670 | 9552 | 242 |
+| Mukalla | 78754 | 14.54248 | 49.12424 | 594951 | 9349 | 243 |
+| Salalah | 286621 | 17.01505 | 54.09237 | 163140 | 8942 | 244 |
+| Muscat | 287286 | 23.58413 | 58.40778 | 797000 | 7920 | 245 |
+| Dubai | 292223 | 25.07725 | 55.30927 | 3790000 | 7712 | 246 |
+| Riyadh | 108410 | 24.68773 | 46.72185 | 4205961 | 7708 | 247 |
+| Kuwait City | 285787 | 29.367 | 47.97429 | 60064 | 6888 | 248 |
+| Baghdad | 98182 | 33.34058 | 44.40088 | 7216000 | 6272 | 249 |
+| Isfahan | 418863 | 32.65246 | 51.67462 | 1547164 | 6276 | 250 |
+| Shiraz | 115019 | 29.61031 | 52.53113 | 1249942 | 6891 | 251 |
+| Bandar Abbas | 141681 | 27.1865 | 56.2808 | 352173 | 7303 | 252 |
+| Tehran | 112931 | 35.69439 | 51.42151 | 7153309 | 5866 | 253 |
+| Mashhad | 124665 | 36.29807 | 59.60567 | 2307177 | 5665 | 254 |
+| Herat | 1140026 | 34.34817 | 62.19967 | 574300 | 6076 | 255 |
+| Kabul | 1138958 | 34.52813 | 69.17233 | 4434550 | 6080 | 256 |
+| Yekaterinburg | 1486209 | 56.85733 | 60.61529 | 1495066 | 2386 | 257 |
+| Orenburg | 515003 | 51.76712 | 55.09883 | 564773 | 3202 | 258 |
+| Atyrau | 610529 | 47.1048 | 51.88427 | 290700 | 4021 | 259 |
+| Aktau | 610612 | 43.66105 | 51.17392 | 147443 | 4636 | 260 |
+| Bukhara | 1217662 | 39.77026 | 64.43069 | 280187 | 5258 | 261 |
+| Tashkent | 1512569 | 41.26465 | 69.21627 | 1978028 | 5056 | 262 |
+| Qyzylorda | 1519922 | 44.85278 | 65.50917 | 354800 | 4438 | 263 |
+| Almaty | 1526384 | 43.25249 | 76.9115 | 1977011 | 4650 | 264 |
+| Astana | 1526273 | 51.1801 | 71.44598 | 1544142 | 3417 | 265 |
+| Omsk | 1496153 | 54.99244 | 73.36859 | 1172070 | 2803 | 266 |
+| Surgut | 1490624 | 61.25757 | 73.41775 | 300367 | 1573 | 267 |
+| Novy Urengoy | 1496511 | 66.08333 | 76.63333 | 94212 | 960 | 268 |
+| Norilsk | 1497337 | 69.3535 | 88.2027 | 140800 | 351 | 269 |
+| Novosibirsk | 1496747 | 55.02259 | 82.93175 | 1612833 | 2604 | 270 |
+| Krasnoyarsk | 1502026 | 56.03742 | 92.93136 | 1090811 | 2609 | 271 |
+| Bratsk | 2051523 | 56.1325 | 101.61417 | 256600 | 2409 | 272 |
+| Irkutsk | 2023469 | 52.29566 | 104.29076 | 623869 | 3230 | 273 |
+| Ulaanbaatar | 2028462 | 47.90771 | 106.88324 | 844818 | 3847 | 274 |
+| Khovd | 1516048 | 48.00556 | 91.64194 | 29800 | 3839 | 275 |
+| Dalandzadgad | 2032007 | 43.57083 | 104.425 | 24863 | 4666 | 276 |
+| Choibalsan | 2032054 | 48.07257 | 114.53264 | 44835 | 3852 | 277 |
+| Chita | 2025339 | 52.04311 | 113.49171 | 349005 | 3236 | 278 |
+| Tynda | 2014718 | 55.14941 | 124.73676 | 37335 | 2628 | 279 |
+| Mirny | 2019951 | 62.53528 | 113.96111 | 40308 | 1596 | 280 |
+| Yakutsk | 2013159 | 62.03114 | 129.72288 | 235600 | 1605 | 281 |
+| Khabarovsk | 2022890 | 48.46204 | 135.0971 | 618150 | 3863 | 282 |
+| Blagoveshchensk | 2026609 | 50.27593 | 127.52637 | 225091 | 3449 | 283 |
+| Vladivostok | 2013348 | 43.10562 | 131.87353 | 604901 | 4682 | 284 |
+| Korsakov | 2124286 | 46.63406 | 142.78288 | 35091 | 4072 | 285 |
+| Petropavlovsk | 2122104 | 53.06393 | 158.62751 | 181216 | 3057 | 286 |
+| Sapporo | 2128295 | 43.06667 | 141.35 | 1973832 | 4687 | 287 |
+| Tokyo | 1850147 | 35.6895 | 139.69171 | 9733276 | 5916 | 288 |
+| Osaka | 1853909 | 34.69379 | 135.50107 | 2753862 | 6118 | 289 |
+| Fukuoka | 1863967 | 33.6 | 130.41667 | 1612392 | 6321 | 290 |
+| Naha | 1856035 | 26.213 | 127.67851 | 317625 | 7549 | 291 |
+| Busan | 1838524 | 35.10168 | 129.03004 | 3285147 | 5910 | 292 |
+| Seoul | 1835848 | 37.566 | 126.9784 | 10349312 | 5499 | 293 |
+| Shenyang | 2034937 | 41.79222 | 123.43278 | 9070093 | 4881 | 294 |
+| Harbin | 2037013 | 45.75 | 126.65 | 10009854 | 4269 | 295 |
+| Hailar | 2037078 | 49.2 | 119.7 | 211066 | 3649 | 296 |
+| Beijing | 1816670 | 39.9075 | 116.39723 | 18960744 | 5287 | 297 |
+| Hohhot | 2036892 | 40.81056 | 111.65222 | 3446100 | 5080 | 298 |
+| Jinan | 1805753 | 36.66833 | 116.99722 | 8352574 | 5698 | 299 |
+| Shanghai | 1796236 | 31.22222 | 121.45806 | 24874500 | 6726 | 300 |
+| Taipei | 1668341 | 25.05306 | 121.52639 | 7871900 | 7750 | 301 |
+| Hong Kong | 1819729 | 22.27832 | 114.17469 | 7396076 | 8156 | 302 |
+| Nanning | 1799869 | 22.81667 | 108.31667 | 5977185 | 7948 | 303 |
+| Haikou | 1809078 | 20.03421 | 110.34651 | 3001600 | 8564 | 304 |
+| Wuhan | 1791247 | 30.58333 | 114.26667 | 13739000 | 6722 | 305 |
+| Zhengzhou | 1784658 | 34.75778 | 113.64861 | 6650532 | 6106 | 306 |
+| Xi’an | 1790630 | 34.25833 | 108.92861 | 12952907 | 6103 | 307 |
+| Guiyang | 1809461 | 26.58333 | 106.71667 | 4506134 | 7332 | 308 |
+| Kunming | 1804651 | 25.03889 | 102.71833 | 5950578 | 7535 | 309 |
+| Chengdu | 1815286 | 30.66667 | 104.06667 | 20937757 | 6716 | 310 |
+| Lanzhou | 1804430 | 36.05701 | 103.83987 | 4359446 | 5896 | 311 |
+| Golmud | 8550486 | 36.4293 | 94.82463 | 31941 | 5685 | 312 |
+| Lhasa | 1280737 | 29.65 | 91.1 | 867900 | 6913 | 313 |
+| Yumen | 13535802 | 40.29145 | 97.04541 | 15612 | 5072 | 314 |
+| Hami | 1529484 | 42.83393 | 93.50601 | 246373 | 4660 | 315 |
+| Ürümqi | 1529102 | 43.80096 | 87.60046 | 4054000 | 4451 | 316 |
+| Kashgar | 1280849 | 39.46718 | 75.98675 | 506640 | 5264 | 317 |
+| Hotan | 1281019 | 37.10927 | 79.93433 | 408894 | 5677 | 318 |
+| Lahore | 1172451 | 31.558 | 74.35071 | 13004135 | 6493 | 319 |
+| Quetta | 1167528 | 30.18414 | 67.00141 | 1565546 | 6695 | 320 |
+| Karachi | 1174872 | 24.8608 | 67.0104 | 11624219 | 7719 | 321 |
+| Ahmedabad | 1279233 | 23.02579 | 72.58727 | 6357693 | 7928 | 322 |
+| Delhi | 1273294 | 28.65195 | 77.23149 | 11034555 | 6905 | 323 |
+| Lucknow | 1264733 | 26.83928 | 80.92313 | 2472011 | 7317 | 324 |
+| Kathmandu | 1283240 | 27.70169 | 85.3206 | 1442271 | 7115 | 325 |
+| Kolkata | 1275004 | 22.56263 | 88.36304 | 4631392 | 7937 | 326 |
+| Dhaka | 1185241 | 23.7104 | 90.40744 | 10356500 | 7733 | 327 |
+| Bhubaneswar | 1275817 | 20.27241 | 85.83385 | 885363 | 8345 | 328 |
+| Nagpur | 1262180 | 21.14631 | 79.08491 | 2405665 | 8342 | 329 |
+| Mumbai | 1275339 | 19.07283 | 72.88261 | 12691836 | 8543 | 330 |
+| Hyderabad | 1269843 | 17.38405 | 78.45636 | 6993262 | 8956 | 331 |
+| Visakhapatnam | 1253102 | 17.68009 | 83.20161 | 1063178 | 8754 | 332 |
+| Chennai | 1264527 | 13.08784 | 80.27847 | 4681087 | 9572 | 333 |
+| Goa | 1263494 | 15.38914 | 73.81491 | 102345 | 9159 | 334 |
+| Kochi | 1273874 | 9.93988 | 76.26022 | 633553 | 9980 | 335 |
+| Colombo | 1248991 | 6.93548 | 79.84868 | 648034 | 10597 | 336 |
+| Mandalay | 1311874 | 21.97473 | 96.08359 | 1208099 | 8146 | 337 |
+| Yangon | 1298824 | 16.80528 | 96.15611 | 4477638 | 8966 | 338 |
+| Bangkok | 1609350 | 13.75398 | 100.50144 | 5104476 | 9584 | 339 |
+| Vientiane | 1651944 | 17.96667 | 102.6 | 840940 | 8765 | 340 |
+| Hanoi | 1581130 | 21.0245 | 105.84117 | 8053663 | 8357 | 341 |
+| Da Nang | 1583992 | 16.06778 | 108.22083 | 1276000 | 9178 | 342 |
+| Saigon | 1566083 | 10.82302 | 106.62965 | 14002598 | 9997 | 343 |
+| Hat Yai | 1610780 | 7.00836 | 100.47668 | 191696 | 10608 | 344 |
+| Kuala Lumpur | 1735161 | 3.1412 | 101.68653 | 1453975 | 11224 | 345 |
+| Singapore | 1880252 | 1.28967 | 103.85007 | 5638700 | 11636 | 346 |
+| Medan | 1214520 | 3.58333 | 98.66667 | 2486283 | 11222 | 347 |
+| Padang | 1633419 | -0.94924 | 100.35427 | 942938 | 11838 | 348 |
+| Palembang | 1633070 | -2.91673 | 104.7458 | 1801367 | 12251 | 349 |
+| Jakarta | 1642911 | -6.21462 | 106.84513 | 8540121 | 12867 | 350 |
+| Surabaya | 1625822 | -7.24917 | 112.75083 | 3018022 | 12871 | 351 |
+| Kupang | 2057087 | -10.17083 | 123.60694 | 474801 | 13491 | 352 |
+| Makassar | 1622786 | -5.14861 | 119.43194 | 1474393 | 12669 | 353 |
+| Manado | 1636544 | 1.48218 | 124.84892 | 458582 | 11647 | 354 |
+| Banjarmasin | 1650213 | -3.31987 | 114.59075 | 657663 | 12256 | 355 |
+| Pontianak | 1630789 | -0.03194 | 109.325 | 686019 | 11843 | 356 |
+| Balikpapan | 1650527 | -1.26753 | 116.82887 | 695287 | 12053 | 357 |
+| Kota Kinabalu | 1733432 | 5.9749 | 116.0724 | 500421 | 10823 | 358 |
+| Davao | 1715348 | 7.07306 | 125.61278 | 1848947 | 10623 | 359 |
+| Cebu | 1717512 | 10.31672 | 123.89071 | 965332 | 10007 | 360 |
+| Manila | 1701668 | 14.6042 | 120.9822 | 1600000 | 9390 | 361 |
+| Ambon | 1651531 | -3.69583 | 128.18333 | 347288 | 12264 | 362 |
+| Sorong | 1626542 | -0.87956 | 131.26104 | 219958 | 11856 | 363 |
+| Jayapura | 2082600 | -2.53371 | 140.71813 | 410852 | 12271 | 364 |
+| Merauke | 2082539 | -8.49958 | 140.40613 | 116864 | 13091 | 365 |
+| Port Moresby | 2088122 | -9.47723 | 147.15089 | 283733 | 13300 | 366 |
+| Lae | 2092740 | -6.72333 | 146.99611 | 76255 | 12890 | 367 |
+| Kokopo | 2093685 | -4.3432 | 152.26867 | 26273 | 12483 | 368 |
+| Honiara | 2108502 | -9.43333 | 159.95 | 56298 | 13308 | 369 |
+| Port Vila | 2135171 | -17.73648 | 168.31366 | 35901 | 14747 | 370 |
+| Nouméa | 2139521 | -22.27407 | 166.44884 | 93060 | 15566 | 371 |
+| Suva | 2198148 | -18.13683 | 178.42531 | 77366 | 14753 | 372 |
+| Papeete | 4033936 | -17.5347 | -149.56843 | 26357 | 14566 | 373 |
+| Cairns | 2172797 | -16.92366 | 145.76613 | 153075 | 14529 | 374 |
+| Rockhampton | 2151437 | -23.38032 | 150.50595 | 81021 | 15557 | 375 |
+| Brisbane | 2174003 | -27.46794 | 153.02809 | 2780063 | 16378 | 376 |
+| Sydney | 2147714 | -33.86785 | 151.20732 | 5638830 | 17402 | 377 |
+| Melbourne | 2158177 | -37.814 | 144.96332 | 5435590 | 18014 | 378 |
+| Hobart | 2163355 | -42.87936 | 147.32941 | 254930 | 18835 | 379 |
+| Adelaide | 2078025 | -34.92866 | 138.59863 | 1469163 | 17600 | 380 |
+| Broken Hill | 2173911 | -31.9652 | 141.4512 | 17456 | 16987 | 381 |
+| Longreach | 2159630 | -23.44212 | 144.24921 | 3690 | 15553 | 382 |
+| Mount Isa | 2065594 | -20.72523 | 139.49727 | 18317 | 15140 | 383 |
+| Weipa | 2144209 | -12.62346 | 141.87883 | 2830 | 13912 | 384 |
+| Darwin | 2073124 | -12.46113 | 130.84185 | 139902 | 13906 | 385 |
+| Tennant Creek | 2060436 | -19.6497 | 134.19147 | 3080 | 14933 | 386 |
+| Alice Springs | 2077895 | -23.69748 | 133.88362 | 25912 | 15753 | 387 |
+| Coober Pedy | 2073985 | -29.01415 | 134.75495 | 2106 | 16573 | 388 |
+| Ceduna | 2074685 | -32.1266 | 133.67271 | 2091 | 16983 | 389 |
+| Kalgoorlie | 2068823 | -30.74614 | 121.4742 | 29072 | 16770 | 390 |
+| Perth | 2063523 | -31.95224 | 115.8614 | 2384371 | 16973 | 391 |
+| Geraldton | 2070998 | -28.77897 | 114.61459 | 38595 | 16562 | 392 |
+| Newman | 2064768 | -23.35644 | 119.73553 | 12316 | 15539 | 393 |
+| Port Hedland | 2063042 | -20.31215 | 118.61059 | 15298 | 15129 | 394 |
+| Broome | 2075720 | -17.95538 | 122.23922 | 14660 | 14721 | 395 |
+| Auckland | 2193733 | -36.84853 | 174.76349 | 1547200 | 17826 | 396 |
+| Wellington | 2179537 | -41.28664 | 174.77557 | 381900 | 18441 | 397 |
+| Christchurch | 2192362 | -43.53333 | 172.63333 | 419200 | 18849 | 398 |
+| Dunedin | 2191562 | -45.87416 | 170.50361 | 132800 | 19258 | 399 |
+
+### Ports
+
+| Port | GeoNames | Lat | Lon | Hex |
+|---|---|---|---|---|
+| Tallinn | 588409 | 59.43696 | 24.75353 | 2161 |
+| Edinburgh | 2650225 | 55.95206 | -3.19648 | 2555 |
+| Newcastle | 2641673 | 54.97328 | -1.61396 | 2760 |
+| Gdańsk | 3099434 | 54.35227 | 18.64912 | 2772 |
+| Holyhead | 2646686 | 53.30621 | -4.63211 | 2964 |
+| Cobh | 2965260, 2965140 | 51.85046 | -8.2948 | 3166 |
+| Southampton | 2637487 | 50.90395 | -1.40428 | 3170 |
+| Calais | 3029162 | 50.95194 | 1.85635 | 3378 |
+| Le Havre | 3003796 | 49.49346 | 0.10785 | 3581 |
+| Vanino | 2119932 | 49.09821 | 140.25207 | 3661 |
+| Port aux Basques | 5919815 | 47.57286 | -59.13808 | 3753 |
+| Placentia | 6105892 | 47.2332 | -53.96483 | 3756 |
+| Roscoff | 2982809 | 48.72381 | -3.98709 | 3785 |
+| Québec | 6325494 | 46.81228 | -71.21454 | 3951 |
+| North Sydney | 6090698 | 46.20777 | -60.25489 | 4162 |
+| Constanța | 680963 | 44.18073 | 28.63432 | 4417 |
+| Wakkanai | 2127515 | 45.40944 | 141.67389 | 4482 |
+| Vigo | 3105976 | 42.23282 | -8.72264 | 4806 |
+| Durrës | 3185728 | 41.32355 | 19.45469 | 4822 |
+| Naples | 3172394 | 40.85216 | 14.26811 | 5025 |
+| Bari | 3182351 | 41.12066 | 16.86982 | 5026 |
+| Türkmenbaşy | 601594 | 40.02216 | 52.95517 | 5252 |
+| Dalian | 1814087 | 38.91222 | 121.60222 | 5291 |
+| Ponta Delgada | 6941014 | 37.73952 | -25.66874 | 5412 |
+| Siracusa | 2523083 | 37.07542 | 15.28664 | 5435 |
+| Norfolk | 4776222 | 36.84681 | -76.28522 | 5587 |
+| Gibraltar | 2411585 | 36.14474 | -5.35257 | 5628 |
+| Donghae | 1892823 | 37.54389 | 129.10694 | 5704 |
+| Valletta | 2562305 | 35.89968 | 14.5148 | 5845 |
+| Sakaiminato | 1853174 | 35.53774 | 133.23094 | 6117 |
+| Alexandria | 361058 | 31.20176 | 29.91582 | 6674 |
+| Suez | 359796 | 29.97371 | 32.52627 | 6880 |
+| Xiamen | 1790645 | 24.47979 | 118.08187 | 7748 |
+| Beihai | 1816705 | 21.48349 | 109.11549 | 8153 |
+| Zhanjiang | 1784990 | 21.23391 | 110.38749 | 8154 |
+| Pointe-à-Pitre | 3578599 | 16.23638 | -61.53459 | 8876 |
+| Nagapattinam | 1262260 | 10.76377 | 79.84313 | 9982 |
+| Jaffna | 1242833 | 9.66845 | 80.00742 | 10392 |
+| Zamboanga | 1679432 | 6.91028 | 122.07389 | 10417 |
+| Cagayan de Oro | 1721080 | 8.48222 | 124.64722 | 10418 |
+| George Town | 1735106 | 5.41123 | 100.33543 | 10814 |
+| Sandakan | 1734052 | 5.8402 | 118.1179 | 10824 |
+| Bandar Lampung | 1624917 | -5.42917 | 105.26111 | 12661 |
+| Toamasina | 1053384 | -18.1492 | 49.40234 | 14679 |
+| Townsville | 2146142 | -19.26639 | 146.80569 | 14940 |
+| Devonport | 2168943 | -41.17695 | 146.35152 | 18630 |
+| Picton | 6243776 | -41.29067 | 174.00801 | 18645 |
+| Bluff | 2206939 | -46.6 | 168.33333 | 19462 |
