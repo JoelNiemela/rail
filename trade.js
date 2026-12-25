@@ -216,5 +216,5 @@ function botTurn(S) {
 const check = S => { const T = S.trade, n = S.map.towns.length; for (const o of [T?.twice, T?.since]) for (const k in o || {}) if (!k.includes(':')) { if (S.lines[k]) o[of(k, S.lines[k][0])] = o[k]; delete o[k]; } // saved when each stretch had one owner
   // a saved game that fits its map
   return !!T && T.rounds > 0 && T.link > 0 && Array.isArray(T.order) && T.order.length === S.players.length && T.order.every(i => S.players[i]) && T.busy > 0 && Array.isArray(T.pull) && T.pull.length === n && T.pull.every(x => x > 0) && !!T.twice && !!T.since && S.players.every(p => [p.coins, p.debt, p.trains].every(Number.isFinite) && TUNE.fares[p.fare] > 0 && Array.isArray(p.worth)); };
-root.Trade = { TUNE, newTrade, facts, reach, wayTo, plan, withWay, draw, erase, ferry, build, double, fare, borrow, repay, credit, canBorrow, part, lanes, suggested, loanSize, buyTrain, trainPrice, endTurn, want, flows, networkOf, ideas, botTurn, worth, check, over };
+root.Trade = { TUNE, newTrade, facts, reach, wayTo, plan, withWay, draw, erase, ferry, build, double, fare, borrow, repay, credit, canBorrow, part, joined, lanes, suggested, loanSize, buyTrain, trainPrice, endTurn, want, flows, networkOf, ideas, botTurn, worth, check, over };
 })(globalThis);

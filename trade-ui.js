@@ -3,7 +3,7 @@
 const T = root.Trade, R = root.Rail, Solo = root.Solo;
 root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say, esc, btn, opts, render, paint, pct }
   const { esc, btn, say } = a, S = () => a.S(), city = c => esc(S().map.towns[c].name), arrow = (x, y) => city(x) + ' – ' + city(y);
-  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, memo = { tip: 0 };
+  let sel = null, erasing = false, traffic = true, last = -1, first = -1, before = null, drew = false, port = -1, memo = { tip: 0 };
   const mine = () => !T.over(S()) && !S().players[S().turn].bot;
   const once = (k, fn) => { const s = S(), tip = a.tip(); if (memo.s !== s || memo.tip !== tip || memo.turn !== s.turn || memo.lap !== s.trade.lap) memo = { s, tip, turn: s.turn, lap: s.trade.lap }; return k in memo ? memo[k] : (memo[k] = fn()); }; // worked out once until something changes
   const flows = () => once('flows', () => T.flows(S())), ideas = () => once('ideas', () => T.ideas(S(), 10)), net = (F, i) => F.income[i] - F.upkeep[i];
@@ -33,10 +33,15 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
       <div class="row">${w.build ? btn('tBuild', 'Build for ' + w.build, `class="go" ${poor ? 'disabled' : ''}`) : ''}${btn('tDrop', 'Close')}</div>${poor ? `<p class="soft">You are ${short} short.${T.canBorrow(s) >= short ? ' The bank would lend you that.' : ''}</p>` : ''}</div>`;
   }
   const row = (d, title, right, note, on) => `<button class="offer" data-do="tPick" data-v="${d}" aria-pressed="${!!on}"><span>${title}</span><b>${right}</b><span class="soft">${note}</span></button>`;
+  function ferries() { // those still for sale that can be bought now, the ones at the player's own track first
+    const s = S(), all = s.map.ferries || []; if (!all.length) return ''; const own = new Set(Object.keys(s.lines).filter(k => s.lines[k].includes(s.turn)).flatMap(k => k.split('_').map(Number))), at = f => [f.path[0], f.path.at(-1)];
+    const free = all.map((f, i) => ({ f, i, mine: at(f).filter(h => own.has(h)).length, c: Solo.ferryLength(s.map, i) })).filter(x => s.ferries[x.i] === undefined), can = free.filter(x => at(x.f).some(h => T.joined(s, h))).sort((x, y) => y.mine - x.mine || x.i - y.i), left = free.length - Math.min(6, can.length);
+    return `<section><h2>Ferries for sale</h2>${can.slice(0, 6).map(x => `<button class="offer" data-do="tFerry" data-v="${x.i}" ${x.c > s.players[s.turn].coins ? 'disabled' : ''}><span>${esc(x.f.name)}</span><b>${x.c}</b><span class="soft">${x.c > s.players[s.turn].coins ? `${x.c - s.players[s.turn].coins} short; ` : ''}${x.mine > 1 ? 'your track reaches both ports' : x.mine ? 'your track reaches a port' : 'sails from a city'}</span></button>`).join('')}<p class="soft">${free.length ? `${left ? left + (can.length ? ' more' : '') + ' for sale. ' : ''}Tap a dashed line on the board, or drag from port to port. A port that is not a city needs your track first.` : 'All are sold.'}</p></section>`;
+  }
   const end = h => { const c = T.facts(S().map).city[h]; return c >= 0 ? city(c) : 'junction'; };
   function list() {
     const s = S(), I = ideas(), is = x => sel && sel.from === x.from && sel.to === x.to && !!sel.direct === !!x.direct, full = crowded();
-    return `<section><h2>Lines worth a look</h2>${I.filter(x => x.each >= .05).slice(0, 8).map(x => row([x.from, x.to, x.direct ? 1 : 0], arrow(x.from, x.to), '+' + x.each.toFixed(1), `a round, roughly; ${x.direct ? 'direct; ' : ''}new track ${x.way.build}`, is(x))).join('') || '<p class="soft">Nothing worth it is in reach.</p>'}<p class="soft">Tap any two cities on the board to plan another.</p></section>${full.length ? `<section><h2>Your fullest lines</h2>${full.map((x, i) => `<button class="offer" data-do="tDouble" data-v="${i}" ${x.cost > s.players[s.turn].coins ? 'disabled' : ''}><span>${end(x.a)} – ${end(x.b)}</span><b>${a.pct(x.full)}</b><span class="soft">full; tap to lay a second track for ${x.cost}</span></button>`).join('')}</section>` : ''}`;
+    return `<section><h2>Lines worth a look</h2>${I.filter(x => x.each >= .05).slice(0, 8).map(x => row([x.from, x.to, x.direct ? 1 : 0], arrow(x.from, x.to), '+' + x.each.toFixed(1), `a round, roughly; ${x.direct ? 'direct; ' : ''}new track ${x.way.build}`, is(x))).join('') || '<p class="soft">Nothing worth it is in reach.</p>'}<p class="soft">Tap any two cities on the board to plan another.</p></section>${full.length ? `<section><h2>Your fullest lines</h2>${full.map((x, i) => `<button class="offer" data-do="tDouble" data-v="${i}" ${x.cost > s.players[s.turn].coins ? 'disabled' : ''}><span>${end(x.a)} – ${end(x.b)}</span><b>${a.pct(x.full)}</b><span class="soft">full; tap to lay a second track for ${x.cost}</span></button>`).join('')}</section>` : ''}${ferries()}`;
   }
   const chart = () => { const s = S(), n = s.players[0].worth.length; if (n < 2) return ''; const all = s.players.flatMap(p => p.worth), lo = Math.min(0, ...all), hi = Math.max(1, ...all), x = i => 4 + i / (n - 1) * 292, y = v => 96 - (v - lo) / (hi - lo) * 90;
     return `<section><details id="tMoney" ${T.over(s) ? 'open' : ''}><summary>Money over time</summary><svg viewBox="0 0 300 100" role="img" aria-label="Coins less debt after each round, up to ${hi}" style="width:100%"><path d="M4 ${y(0)}H296" stroke="var(--rule)"/>${s.players.map((p, i) => `<polyline points="${p.worth.map((v, k) => x(k).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--p${i})" stroke-width="2.5"/>`).join('')}</svg><p class="soft">Coins less debt, after each round. The top is ${hi}.</p></details></section>`; };
@@ -69,17 +74,22 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
     return x;
   };
   function press(h) {
-    if (!mine()) return; const s = S(); first = last = h.i; drew = false; before = null;
-    if (s.map.t[h.i] === '~') { last = -1; const f = (s.map.ferries || []).map((_, i) => i).filter(i => s.map.ferries[i].path.includes(h.i)); if (f.length > 1) say('Several ferries sail here. Tap nearer one of the ports.', true); else if (f.length) { const q = s.map.ferries[f[0]]; if (s.ferries[f[0]] === undefined && !a.act(() => T.ferry(S(), f[0]))) return a.render(); say(q.name + (s.ferries[f[0]] === s.turn ? ' is yours.' : ' belongs to ' + s.players[s.ferries[f[0]]].name + '.')); } return a.render(); }
+    if (!mine()) return; const s = S(); first = last = h.i; drew = false; before = null; port = -1;
+    if (s.map.t[h.i] === '~') { last = -1; const f = (s.map.ferries || []).map((_, i) => i).filter(i => s.map.ferries[i].path.includes(h.i)); if (f.length > 1) say('Several ferries sail here. Tap nearer one of the ports.', true); else if (f.length) { const q = s.map.ferries[f[0]]; if (s.ferries[f[0]] === undefined && !a.act(() => T.ferry(S(), f[0]))) return a.paint(); say(q.name + (s.ferries[f[0]] === s.turn ? ' is yours.' : ' belongs to ' + s.players[s.ferries[f[0]]].name + '.')); } return a.paint(); } // lifting renders: twice would wipe the message
     before = a.snap();
   }
   function drag(h) { // one stroke is one step of undo
-    if (!mine() || last < 0 || !before) return; let err = '', done = 0; const s = S();
+    if (!mine() || last < 0 || !before) return; let err = '', done = 0; const s = S(), sea = s.map.t[h.i] === '~', ends = (f, x) => f.path[0] === x || f.path.at(-1) === x;
+    if (port < 0 && sea && !erasing && s.map.ferries?.some(f => ends(f, last))) port = last;
+    if (port >= 0) { // over the water from a port: the ferry is bought at the other one
+      if (sea) return; const i = h.i === port ? -1 : s.map.ferries.findIndex(f => ends(f, port) && ends(f, h.i)); if (i < 0) { if (h.i === port) port = -1; return; }
+      last = h.i; port = -1; const no = T.ferry(s, i); if (no) return say(no, true); if (!drew) { drew = true; a.push(before); } say(s.map.ferries[i].name + ' is yours. You have ' + s.players[s.turn].coins + ' coins left.'); return a.paint();
+    }
     while (last !== h.i) { const to = Solo.toward(s.map, last, h.i), own = s.lines[R.key(last, to)]?.includes(s.turn); if (erasing ? own : !own) { err = erasing ? T.erase(s, last, to) : T.draw(s, last, to); if (!err) done++; } last = err ? h.i : to; }
     if (err) say(err, true); else if (done) say('You have ' + s.players[s.turn].coins + ' coins left.'); if (done && !drew) { drew = true; a.push(before); } a.paint();
   }
   function lift() {
-    const s = S(), c = first >= 0 && !drew && last === first ? T.facts(s.map).city[first] : -1; first = last = -1; before = null; if (c < 0) return;
+    const s = S(), c = first >= 0 && !drew && last === first && port < 0 ? T.facts(s.map).city[first] : -1; first = last = -1; before = null; if (c < 0) return;
     sel = !sel || sel.to >= 0 ? { from: c, to: -1 } : sel.from === c ? null : { from: sel.from, to: c };
   }
 
@@ -87,7 +97,7 @@ root.TradeUI = a => { // a: { S(), tip(), act(fn, hard), hist, before(snap), say
   const DO = {
     tBorrow: () => act(T.borrow), tRepay: () => act(T.repay), tTrain: () => act(T.buyTrain), tFare: v => act(s => T.fare(s, +v)), tDirect: v => { sel = { ...sel, direct: !!v }; }, tDouble: v => { const x = crowded()[+v]; if (x) act(s => T.double(s, x.keys)); },
     tPick: v => { const [from, to, d] = v.split(',').map(Number); sel = sel && sel.from === from && sel.to === to && !!sel.direct === !!d ? null : { from, to, direct: !!d }; },
-    tDrop: () => { sel = null; }, tErase: () => { erasing = !erasing; }, tTraffic: () => { traffic = !traffic; },
+    tDrop: () => { sel = null; }, tFerry: v => { if (act(s => T.ferry(s, +v))) say(S().map.ferries[+v].name + ' is yours.'); }, tErase: () => { erasing = !erasing; }, tTraffic: () => { traffic = !traffic; },
     tBuild: () => withPlan(q => act(s => T.build(s, q.way))),
     tEnd: () => { sel = null; erasing = false; act(T.endTurn, true); }
   };
