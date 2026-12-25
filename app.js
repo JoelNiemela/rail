@@ -1,6 +1,6 @@
 // Inkrail interface: play controls, test tools and the map editor.
 {
-const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv');
+const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv'), sheet = $('#sheet');
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
@@ -12,7 +12,9 @@ const MAPS = () => { try { return JSON.parse(localStorage.getItem(LIB)) || {}; }
 
 // ---------- saving ----------
 const pack = () => { const { map, ...rest } = offline || S; return { S: rest, map, draft, tab, opt, setup, gen }; };
-let saveT; const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} }, 300); };
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(SAVE, JSON.stringify(pack())); } catch {} };
+const persist = () => { if (net && tab !== 'map') return; /* online, only the map editor has anything new to keep */ saveT ||= setTimeout(save, 500); }; // not put off by the next move: bots may not pause for long
+addEventListener('pagehide', () => { if (saveT) save(); });
 function unpack(d) {
   const map = R.checkMap(d.map), g = JSON.parse(JSON.stringify(d.S ?? null), (k, v) => typeof v === 'string' ? v.replace(/[<>&"']/g, '') : v);
   if (!g || !Array.isArray(g.players) || !g.players.length || g.players.length > R.NAMES.length || !g.rules || !g.lines || !Array.isArray(g.used)) throw Error('That is not a saved game.');
@@ -187,7 +189,7 @@ const soloInfo = () => { const n = soloNow, top = n.score === best.score && n.sc
   <div class="ord"><span>Thrift<br><span class="soft">Track length ${n.length}, par ${n.par}</span></span><b>${pct(n.thrift)}</b></div>
   ${soloAsk ? `<p>Take up all your track?${best.score ? ' Your best network is kept.' : ''}</p><div class="row">${btn('clearYes', 'Start over', 'class="go"')}${btn('clearNo', 'Keep it')}</div>`
     : `<div class="row">${btn('best', 'Bring back my best', top || !best.net ? 'disabled' : '')}${btn('clear', 'Start over', n.length || Object.keys(S.ferries).length ? '' : 'disabled')}</div>`}`; };
-const soloBox = () => `<section id="soloBox">${soloInfo()}</section>${S.map.ferries?.length ? `<section><details id="soloFerries"><summary>Ferries</summary>${S.map.ferries.map((f, i) => `<label class="ck"><input type="checkbox" id="sf${i}" data-in="soloFerry" data-v="${i}" ${S.ferries[i] !== undefined ? 'checked' : ''}>${esc(f.name)}, length ${Solo.ferryLength(S.map, i)}</label>`).join('')}</details></section>` : ''}`;
+const soloFerries = () => S.map.ferries?.length ? `<section><details id="soloFerries"><summary>Ferries</summary>${S.map.ferries.map((f, i) => `<label class="ck"><input type="checkbox" id="sf${i}" data-in="soloFerry" data-v="${i}" ${S.ferries[i] !== undefined ? 'checked' : ''}>${esc(f.name)}, length ${Solo.ferryLength(S.map, i)}</label>`).join('')}</details></section>` : '';
 const soloHow = () => { const r = R.RULES, n = soloNow; return `<section><details id="how"><summary>How to play</summary><ul>
   <li>Join the cities with as little track as you can. Draw anywhere, and take up what you do not need. There are no turns and no money.</li>
   <li>The score is connectivity times thrift, out of 10000.</li>
@@ -202,7 +204,7 @@ function soloTray() {
   $('#soloNow').innerHTML = `<b>${soloNow.score}</b> connectivity ${pct(soloNow.connectivity)}, track ${soloNow.length}`;
   for (const b of $('#solo').querySelectorAll('button')) { const d = b.dataset; if (d.do === 'tool') b.setAttribute('aria-pressed', d.v === tool); else b.disabled = !(d.do === 'undo' ? hist : redo).length; }
 }
-function soloLive() { measure(); soloTray(); $('#soloBox').innerHTML = soloInfo(); paint(); persist(); } // while drawing: only what changes
+function soloLive() { measure(); soloTray(); $('#soloBox').innerHTML = soloInfo(); shown = []; paint(); persist(); } // while drawing: only what changes
 function soloAct(fn) { soloAsk = false; return act(fn); }
 function startSolo(map) {
   leave(); S = Solo.newSolo(R.cloneMap(map));
@@ -239,7 +241,7 @@ function start(map, alone = setup.solo) {
   if (alone) return startSolo(map);
   leave(); if (!seedSet) setup.seed = newSeed(); seedSet = false;
   S = R.newGame(R.cloneMap(map), { bots: botSeats(), seed: setup.seed | 0, rules: setup.rules, ruleset: setup.ruleset });
-  hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render();
+  hist = []; redo = []; from = -1; tab = 'play'; opt.holdBots = false; via = -1; choice = 0; if (newMap !== 'r') newMap = null; render(); ahead();
 }
 const botSeats = () => setup.seats.map(x => x !== 'human' && x);
 const human = () => S.phase !== 'over' && (net ? net.v >= 0 && S.turn === net.seat : !S.players[S.turn].bot);
@@ -273,10 +275,11 @@ const scores = () => `<section class="scores"><h2>${S.ran ? `Race ${S.ran} <span
   <div class="pl ${i === S.turn && S.phase !== 'over' ? 'on' : ''}" style="--c:var(--p${i})"><i></i><span>${p.name}${seatTag(p, i) && ` <span class="soft">${seatTag(p, i)}</span>`}</span><span class="soft">${S.phase === 'act' && p.ink ? p.ink + ' to build' : ''}</span><span><b>${p.coins}</b><span class="unit"> coins</span></span></div>`).join('')}</section>`;
 // Just for fun: each network measured as in single player, by the player's own track and ferries. Counted again only when it has changed.
 const nets = []; let netMap = null;
-const netOf = i => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; } let k = ''; for (const e in S.lines) if (S.lines[e].includes(i)) k += e + ' '; for (const f in S.ferries) if (S.ferries[f] === i) k += f + ' ';
-  return nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v; };
-const netBox = () => `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${S.players.map((p, i) => { const n = netOf(i);
-  return `<tr style="--c:var(--p${i})"><th scope="row"><i></i>${p.name}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. It does not affect who wins.</p></section>`;
+const netsNow = () => { if (netMap !== S.map) { netMap = S.map; nets.length = 0; } const k = S.players.map(() => ''); for (const e in S.lines) for (const i of S.lines[e]) k[i] += e + ' '; for (const f in S.ferries) k[S.ferries[f]] += f + ' ';
+  return k.map((k, i) => !k ? NONE : nets[i]?.k === k ? nets[i].v : (nets[i] = { k, v: Solo.score(S, i) }).v); };
+const NONE = { joined: 0, connectivity: 0, thrift: 1, score: 0 }, ahead = () => { const m = S.map; setTimeout(function more() { if (m === S.map && !Solo.survey(m, performance.now() + 8)) setTimeout(more, 8); }, 50); }; // the map is surveyed in small pieces, before anyone has track to measure
+const netBox = () => { const now = netsNow(); return `<section id="nets"><h2>Networks <span class="soft">just for fun</span></h2><table><tr class="soft"><td></td><th scope="col">Cities</th><th scope="col">Connectivity</th><th scope="col">Thrift</th><th scope="col">Score</th></tr>${S.players.map((p, i) => { const n = now[i];
+  return `<tr style="--c:var(--p${i})"><th scope="row"><i></i>${p.name}</th><td>${n.joined}</td><td>${pct(n.connectivity)}</td><td>${pct(n.thrift)}</td><td>${n.score}</td></tr>`; }).join('')}</table><p class="soft">Measured as in single player, on each player’s own track and ferries, out of 10000. It does not affect who wins.</p></section>`; };
 function turnActions(p) {
   if (S.phase === 'home') return '<p>Pick a starting city: ' + R.homes(S).map(town).join(', ') + '.</p>';
   if (S.phase === 'roll') return btn('roll', S.rules.ownDie ? 'Roll to build' : 'Roll for everyone', 'class="go"');
@@ -315,7 +318,7 @@ const rulesText = () => { const r = S.rules; return `<section><details id="how">
 const mapCredit = () => { const v = newMap ?? inPlay(), c = v.startsWith('p:') && R.PRESETS[v.slice(2)].credit; return c ? `<p class="soft">${esc(c)}</p>` : ''; };
 let newMap = null; // null until chosen, then follows the map in play
 const layouts = new WeakMap(), layout = m => { let t = layouts.get(m); if (!t) layouts.set(m, t = JSON.stringify({ ...R.checkMap(m), name: '' })); return t; }; // worked out once for each map, as the panel asks at every move
-const inPlay = () => { const i = R.PRESETS.findIndex(p => layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
+const inPlay = () => { const i = R.PRESETS.findIndex(p => p.map.w === S.map.w && p.map.h === S.map.h && layout(p.map) === layout(S.map)); return i < 0 ? '' : 'p:' + i; };
 const KINDS = [['official', 'Official maps'], ['fan', 'Fan-made maps'], ['made', 'Generated for this game'], ['wip', 'Work in progress'], ['private', 'Private maps']]; // a preset with no kind is official
 const mapChoices = () => { const now = inPlay(), saved = Object.keys(MAPS()), v = newMap ?? now, P = R.PRESETS.map((p, i) => [p.kind || 'official', 'p:' + i, p.name]);
   return (now ? '' : opts([['', 'Current map: ' + S.map.name]], v)) + KINDS.map(([k, t]) => { const a = P.filter(p => p[0] === k).map(p => p.slice(1)); return a.length ? `<optgroup label="${t}">${opts(a, v)}</optgroup>` : ''; }).join('')
@@ -421,12 +424,14 @@ function slide(e) {
 }
 
 // ---------- rendering ----------
-let panelTab = '';
+let panelTab = '', shown = []; // the sections as last written: only those that differ are written again. Emptied when the page may show something else, as after typing in it
 function panel() {
   const side = $('#side'), open = [...side.querySelectorAll('details[open]')].map(d => d.id), keep = {};
   if (panelTab === tab) for (const id of ['sj', 'mj', 'of', 'ot', 'op', 'sn', 'sp', 'code']) { const e = $('#' + id); if (e) keep[id] = e.value; }
   const foc = document.activeElement?.id, act_ = document.activeElement?.dataset?.do, top = side.querySelector('.log')?.scrollTop;
-  side.innerHTML = tab === 'play' && solo() ? soloBox() + setupBox() + onlineBox() + lookBox() + soloHow() : tab === 'play' ? scores() + turnBox() + raceBox() + netBox() + onlineBox() + (net ? '' : setupBox()) + lookBox() + rulesText() + log() : tab === 'test' ? scores() + turnBox() + raceBox() + testPanel() : mapPanel() + lookBox();
+  const parts = (tab === 'play' && solo() ? [`<section id="soloBox">${soloInfo()}</section>`, soloFerries(), setupBox(), onlineBox(), lookBox(), soloHow()] : tab === 'play' ? [scores(), turnBox(), raceBox(), netBox(), onlineBox(), net ? '' : setupBox(), lookBox(), rulesText(), log()] : tab === 'test' ? [scores(), turnBox(), raceBox(), testPanel()] : [mapPanel(), lookBox()]).filter(Boolean);
+  if (panelTab === tab && tab !== 'test' && tab !== 'map' && parts.length === shown.length) { const was = [...side.children]; parts.forEach((h, i) => { if (h !== shown[i]) was[i].outerHTML = h; }); } else side.innerHTML = parts.join('');
+  shown = parts;
   for (const id of open) { const d = document.getElementById(id); if (d) d.open = true; }
   for (const id in keep) { const e = $('#' + id); if (e && (e.tagName !== 'SELECT' || [...e.options].some(o => o.value === keep[id]))) e.value = keep[id]; }
   if (foc && foc !== 'cv') document.getElementById(foc)?.focus({ preventScroll: true }); else if (act_) side.querySelector(`[data-do="${act_}"]`)?.focus({ preventScroll: true });
@@ -449,12 +454,13 @@ function fit(at) { // at: the point of the window that stays put when the size c
   if (full && !same) zoom = 1;
   const w = fitWidth(m), k = [w, zoom, shape, full].join();
   if (k !== fitted) {
-    const b = box.getBoundingClientRect(), [x, y] = at || [b.left + b.width / 2, b.top + b.height / 2], o = cv.getBoundingClientRect(), fx = (x - o.left) / o.width, fy = (y - o.top) / o.height;
+    const b = box.getBoundingClientRect(), [x, y] = at || [b.left + b.width / 2, b.top + b.height / 2], o = sheet.getBoundingClientRect(), fx = (x - o.left) / o.width, fy = (y - o.top) / o.height;
     fitted = k; fittedMap = shape; B.size(cv, m, w, zoom, full ? 0 : undefined);
-    if (same) { const n = cv.getBoundingClientRect(); box.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y); }
+    if (same) { const n = sheet.getBoundingClientRect(); box.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y); }
   }
-  paint();
+  B.place(); paint();
 }
+$('#scroll').addEventListener('scroll', () => { if (B.place()) paint(); });
 function hintsFor(i) {
   if (i < 0 || !R.touches(S, S.turn, i)) return [];
   return R.neighbours(S.map)[i].filter(j => j >= 0 && S.map.t[j] !== '~' && !S.lines[R.key(i, j)]?.includes(S.turn)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j, S.rules), ok: !R.canDraw(S, i, j) }));
@@ -641,7 +647,7 @@ const IN = {
   brushSize: e => { brushSize = +e.value; }, gen: (e, v) => { gen[v] = +e.value; }, mapName: e => { editMap({ name: e.value.trim() || 'Untitled' }); },
   townName: (e, v) => { markMap(); editMap({ towns: draft.towns.map((t, i) => i === +v ? { ...t, name: e.value.trim() || t.name } : t) }); }
 };
-document.addEventListener('change', e => { const f = IN[e.target.dataset?.in]; if (f) { f(e.target, e.target.dataset.v); render(); } });
+document.addEventListener('change', e => { const f = IN[e.target.dataset?.in]; if (f) { shown = []; f(e.target, e.target.dataset.v); render(); } });
 document.addEventListener('input', e => { if (e.target.type === 'range') { const o = e.target.nextElementSibling; if (o?.tagName === 'OUTPUT') o.textContent = e.target.value; } });
 document.addEventListener('keydown', e => {
   if (/INPUT|SELECT|TEXTAREA|SUMMARY/.test(e.target.tagName)) return;
@@ -665,7 +671,7 @@ function boot(d) {
   const theme = () => { B.colours(); paint(); };
   const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-  document.fonts?.ready.then(() => paint());
+  document.fonts?.addEventListener('loadingdone', theme);
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => pack());
