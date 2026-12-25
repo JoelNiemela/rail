@@ -21,7 +21,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;padding:0 m
 #board{position:sticky;top:12px}
 #frame{background:linear-gradient(var(--metal),var(--metal2));padding:10px;border-radius:12px;box-shadow:0 10px 0 -2px light-dark(#0002,#0006)}
 #scroll{overflow:auto;border-radius:4px;background:var(--sheet);max-height:calc(100vh - 170px)}
-canvas{display:block;margin:auto}
+#sheet{position:relative;margin:auto}canvas{display:block;margin:auto}#cv{position:absolute}
 #tray{display:flex;justify-content:flex-end;gap:8px;padding-top:10px;flex-wrap:wrap}
 #solo[hidden]{display:none}#solo{flex:1}#soloNow{margin:0 auto 0 4px;color:#fff;font-weight:600}#soloNow b{font:400 28px/1 'Patrick Hand',cursive;margin-right:4px}
 #zoom,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -58,7 +58,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}details ul{padding-left:2
 .full{overflow:hidden}
 .full body{position:fixed;inset:0;display:grid;gap:0 8px;grid-template:"map map head" auto "map map side" minmax(0,1fr) "msg tray side" auto / minmax(180px,1fr) minmax(0,auto) 340px}
 .full main,.full #board,.full #frame{display:contents}.full h1{display:none}
-.full #scroll{grid-area:map;display:flex;max-height:none;border-radius:0}.full #scroll:focus-visible{outline-offset:-3px}.full canvas{flex:none}
+.full #scroll{grid-area:map;display:flex;max-height:none;border-radius:0}.full #scroll:focus-visible{outline-offset:-3px}.full #sheet{flex:none}
 .full header{grid-area:head;padding:8px 8px 8px 0}.full nav button{padding:6px 10px}
 .full #side{grid-area:side;overflow:auto;border-radius:12px 0 0 0;padding:0 14px}
 .full #msg{grid-area:msg;margin:0;padding:6px 0 6px 12px;align-self:center;line-height:1.3}

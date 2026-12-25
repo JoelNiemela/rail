@@ -1,6 +1,6 @@
 // Inkrail interface: play controls, test tools and the map editor.
 {
-const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv');
+const R = globalThis.Rail, B = globalThis.Board, Solo = globalThis.Solo, $ = s => document.querySelector(s), cv = $('#cv'), sheet = $('#sheet');
 const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const SAVE = 'inkrail-1', LIB = 'inkrail-maps-1';
 let tab = 'play', S, draft, zoom = 1, brush = 'M', brushSize = 1, gen = { seed: 7, sea: 25, rough: 25, towns: 29, rivers: 14, w: 39, h: 35 };
@@ -439,12 +439,13 @@ function fit(at) { // at: the point of the window that stays put when the size c
   if (full && !same) zoom = 1;
   const w = fitWidth(m), k = [w, zoom, shape, full].join();
   if (k !== fitted) {
-    const b = box.getBoundingClientRect(), [x, y] = at || [b.left + b.width / 2, b.top + b.height / 2], o = cv.getBoundingClientRect(), fx = (x - o.left) / o.width, fy = (y - o.top) / o.height;
+    const b = box.getBoundingClientRect(), [x, y] = at || [b.left + b.width / 2, b.top + b.height / 2], o = sheet.getBoundingClientRect(), fx = (x - o.left) / o.width, fy = (y - o.top) / o.height;
     fitted = k; fittedMap = shape; B.size(cv, m, w, zoom, full ? 0 : undefined);
-    if (same) { const n = cv.getBoundingClientRect(); box.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y); }
+    if (same) { const n = sheet.getBoundingClientRect(); box.scrollBy(n.left + fx * n.width - x, n.top + fy * n.height - y); }
   }
-  paint();
+  B.place(); paint();
 }
+$('#scroll').addEventListener('scroll', () => { if (B.place()) paint(); });
 function hintsFor(i) {
   if (i < 0 || !R.touches(S, S.turn, i)) return [];
   return R.neighbours(S.map)[i].filter(j => j >= 0 && S.map.t[j] !== '~' && !S.lines[R.key(i, j)]?.includes(S.turn)).map(j => ({ a: i, b: j, c: R.trackCost(S.map, i, j, S.rules), ok: !R.canDraw(S, i, j) }));
@@ -655,7 +656,7 @@ function boot(d) {
   const theme = () => { B.colours(); paint(); };
   const mo = new MutationObserver(theme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme);
-  document.fonts?.ready.then(() => paint());
+  document.fonts?.addEventListener('loadingdone', theme);
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => pack());
